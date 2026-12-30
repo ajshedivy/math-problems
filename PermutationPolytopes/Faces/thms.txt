@@ -1,0 +1,53 @@
+/-! ### The results -/
+
+/-- **Conjecture 4.4 is true for `Q₁`**: no face `F` of a permutation polytope has the combinatorial
+type of `Q₁`. -/
+theorem conjecture_4_4_Q₁ (n : ℕ) (G : Subgroup (Equiv.Perm (Fin n))) (F : Set (Matrix (Fin n) (Fin n) ℝ))
+    (hF : IsExposed ℝ (permPolytope G) F) : IsEmpty (Faces F ≃o FacesOfFacets Q₁) := by
+  @@A1
+
+/-- **Conjecture 4.4 is true for `Q₂`**: no face `F` of a permutation polytope has the combinatorial
+type of `Q₂`. -/
+theorem conjecture_4_4_Q₂ (n : ℕ) (G : Subgroup (Equiv.Perm (Fin n))) (F : Set (Matrix (Fin n) (Fin n) ℝ))
+    (hF : IsExposed ℝ (permPolytope G) F) : IsEmpty (Faces F ≃o FacesOfFacets Q₂) := by
+  @@A2
+
+/-- **Conjecture 5.6 is true**, in a stronger form. Let `F₁` and `F₂` be centrally symmetric faces of
+permutation polytopes, neither of them a single point. Then their free sum is affinely equivalent, and
+so combinatorially equivalent, to a face `F` of a permutation polytope. -/
+theorem conjecture_5_6 (n₁ n₂ : ℕ) (G₁ : Subgroup (Equiv.Perm (Fin n₁)))
+    (G₂ : Subgroup (Equiv.Perm (Fin n₂))) (F₁ : Set (Matrix (Fin n₁) (Fin n₁) ℝ))
+    (F₂ : Set (Matrix (Fin n₂) (Fin n₂) ℝ)) (hF₁ : IsExposed ℝ (permPolytope G₁) F₁)
+    (hF₂ : IsExposed ℝ (permPolytope G₂) F₂) (z₁ : Matrix (Fin n₁) (Fin n₁) ℝ)
+    (z₂ : Matrix (Fin n₂) (Fin n₂) ℝ) (hz₁ : CentrallySymmetric F₁ z₁)
+    (hz₂ : CentrallySymmetric F₂ z₂) (h₁ : F₁.Nontrivial) (h₂ : F₂.Nontrivial) :
+    ∃ (Ω : Type) (_ : Fintype Ω) (_ : DecidableEq Ω) (H : Subgroup (Equiv.Perm Ω))
+      (F : Set (Matrix Ω Ω ℝ)), IsExposed ℝ (permPolytope H) F ∧
+      ∃ f : Matrix (Fin n₁) (Fin n₁) ℝ × Matrix (Fin n₂) (Fin n₂) ℝ →ᵃ[ℝ] Matrix Ω Ω ℝ,
+        Set.InjOn f (freeSum F₁ z₁ F₂ z₂) ∧ f '' freeSum F₁ z₁ F₂ z₂ = F := by
+  @@S
+
+/-- **The "only if" half of Conjecture 5.7 is true.** Let `F` be a face of a permutation polytope. If
+the wedge over a face `F'` of `F` is combinatorially equivalent to a face `Q` of some permutation
+polytope, then the complement of `F'` in `F` is a face of `F`. -/
+theorem conjecture_5_7_only_if (n : ℕ) (G : Subgroup (Equiv.Perm (Fin n)))
+    (F : Set (Matrix (Fin n) (Fin n) ℝ)) (hF : IsExposed ℝ (permPolytope G) F)
+    (h : Matrix (Fin n) (Fin n) ℝ →ᵃ[ℝ] ℝ) (h0 : ∀ x ∈ F, 0 ≤ h x)
+    (k : ℕ) (H : Subgroup (Equiv.Perm (Fin k))) (Q : Set (Matrix (Fin k) (Fin k) ℝ))
+    (hQ : IsExposed ℝ (permPolytope H) Q) (hW : CombEquiv (wedge F h) Q) :
+    IsExposed ℝ F (complement F h) := by
+  @@O
+
+/-- **The "if" half of Conjecture 5.7 is false.** Let `F` be the permutation polytope of the symmetric
+group on three points, that is, the Birkhoff polytope `B₃`. There is a face `F'` of `F`, given by an
+affine function `h`, whose complement is a face of `F`, such that the wedge over `F'` is not
+combinatorially equivalent to a face of any permutation polytope. -/
+theorem conjecture_5_7_if_false :
+    ∃ h : Matrix (Fin 3) (Fin 3) ℝ →ᵃ[ℝ] ℝ,
+      (∀ x ∈ permPolytope (⊤ : Subgroup (Equiv.Perm (Fin 3))), 0 ≤ h x) ∧
+      IsExposed ℝ (permPolytope ⊤) (complement (permPolytope ⊤) h) ∧
+      ∀ (k : ℕ) (H : Subgroup (Equiv.Perm (Fin k))) (Q : Set (Matrix (Fin k) (Fin k) ℝ)),
+        IsExposed ℝ (permPolytope H) Q → ¬ CombEquiv (wedge (permPolytope ⊤) h) Q := by
+  @@I
+
+end PermPolytope

@@ -1,0 +1,28 @@
+module
+
+public import Mathlib.Analysis.Convex.Exposed
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
+
+/-!
+# Permutation polytopes that need more than `2d` points
+
+The *permutation polytope* `P(G)` of a permutation group `G` is the convex hull of the permutation
+matrices of its elements. B. Baumeister, C. Haase, B. Nill and A. Paffenholz, *On permutation
+polytopes*, Adv. Math. 222 (2009), 431-452, arXiv:0709.1615, made two conjectures about the number of
+points needed for a permutation polytope of dimension `d` (numbering of the arXiv version):
+
+* Conjecture 5.1: every `d`-dimensional permutation polytope is combinatorially equivalent to `P(G)`
+  for some group `G` of permutations of `2d` points.
+* Conjecture 5.2: every faithful permutation representation of a finite group whose polytope has
+  dimension `d` is stably equivalent to one on at most `2d` points.
+
+Both are false. The group `Z_2^5 × Z_3^2` acts on `60` points with a polytope of dimension at most `29`,
+and `60` points are needed in both senses.
+-/
+

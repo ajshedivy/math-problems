@@ -1,0 +1,17 @@
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Order.Bounds.Basic
+public import CyclicColoring.Transfer
+
+@[expose] public section
+
+/-!
+# Interval cyclic edge-colorings with many colors: the proofs
+
+The definitions and statements are those of `CyclicColoring/Challenge.lean`. The proofs are in
+`CyclicColoring/Main.lean`, where the colors are residues modulo `t`. This file translates between
+the colors `1, ..., t` and the residues.
+-/
+

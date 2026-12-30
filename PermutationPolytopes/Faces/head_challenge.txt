@@ -1,0 +1,28 @@
+module
+
+public import Mathlib.Analysis.Convex.Exposed
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
+
+/-!
+# Which polytopes are faces of permutation polytopes?
+
+The *permutation polytope* `P(G)` of a permutation group `G` is the convex hull of the permutation
+matrices of its elements. The theorems below answer three conjectures of B. Baumeister, C. Haase,
+B. Nill and A. Paffenholz, *On permutation polytopes*, Adv. Math. 222 (2009), 431-452,
+arXiv:0709.1615, about the polytopes that occur as faces of permutation polytopes (numbering of the
+arXiv version):
+
+* Conjecture 4.4, that two types of four-dimensional polytopes, `Q₁` and `Q₂`, do not occur: true.
+* Conjecture 5.6, that free sums of centrally symmetric faces occur: true.
+* Conjecture 5.7, that the wedge over a face `F'` of a face `F` occurs if, or only if, the complement
+  of `F'` in `F` is a face of `F`: "only if" is true, "if" is false.
+
+Two points of interpretation matter. `Q₁` and `Q₂` are defined in Table 2 of the paper by their facets;
+the lists used here are our reading of that table. And the counterexample to "if" is a wedge over a
+face that is not a facet.
+-/
+

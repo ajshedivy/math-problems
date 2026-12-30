@@ -1,0 +1,16 @@
+name = "math-problems"
+version = "0.1.0"
+defaultTargets = ["CyclicColoring", "PermutationPolytopes"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0d82bbd214ae1c2eea21ef3954448dfa8ca8b35e"
+
+[[lean_lib]]
+name = "CyclicColoring"
+globs = ["CyclicColoring.+"]
+
+[[lean_lib]]
+name = "PermutationPolytopes"
+globs = ["PermutationPolytopes.+"]

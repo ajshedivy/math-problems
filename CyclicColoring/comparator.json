@@ -1,0 +1,17 @@
+{
+  "challenge_module": "CyclicColoring.Challenge",
+  "solution_module": "CyclicColoring.Solution",
+  "theorem_names": [
+    "CyclicColoring.conjecture_40",
+    "CyclicColoring.conjecture_41",
+    "CyclicColoring.degree_bound",
+    "CyclicColoring.complete_graph",
+    "CyclicColoring.complete_bipartite_graph"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

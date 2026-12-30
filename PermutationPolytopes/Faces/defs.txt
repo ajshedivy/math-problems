@@ -1,0 +1,57 @@
+namespace PermPolytope
+
+/-! ### Polytopes and their faces -/
+
+/-- The faces of a polytope `P`, the empty face and `P` itself included, ordered by inclusion. For a
+polytope the faces are exactly the subsets exposed by linear functionals. -/
+abbrev Faces {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] (P : Set E) : Type _ :=
+  {F : Set E // IsExposed ℝ P F}
+
+/-- Two polytopes are combinatorially equivalent: their face lattices are isomorphic. -/
+def CombEquiv {E E' : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [AddCommGroup E']
+    [Module ℝ E'] [TopologicalSpace E'] (P : Set E) (Q : Set E') : Prop :=
+  Nonempty (Faces P ≃o Faces Q)
+
+/-- The permutation polytope `P(G)` of a permutation group `G`: the convex hull of the permutation
+matrices of the elements of `G`. -/
+def permPolytope {Ω : Type*} [DecidableEq Ω] (G : Subgroup (Equiv.Perm Ω)) : Set (Matrix Ω Ω ℝ) :=
+  convexHull ℝ {M | ∃ g ∈ G, M = g.permMatrix ℝ}
+
+/-- The face lattice of a polytope with vertices `0, ..., m - 1` and the given facets. A set `A` of
+vertices is the vertex set of a face exactly when it is everything or an intersection of facets, that
+is, when it contains every vertex that lies on all the facets containing `A`. -/
+abbrev FacesOfFacets {m : ℕ} (facets : List (Finset (Fin m))) : Type :=
+  {A : Finset (Fin m) // ∀ v, (∀ F ∈ facets, A ⊆ F → v ∈ F) → v ∈ A}
+
+/-- The facets of `Q₁`, a four-dimensional polytope with 7 vertices and 11 facets. -/
+def Q₁ : List (Finset (Fin 7)) :=
+  [{0,1,2,3,4}, {1,2,3,4,5}, {0,1,2,5}, {1,3,5,6}, {0,1,3,6}, {0,1,5,6}, {0,2,5,6}, {2,4,5,6},
+    {0,2,4,6}, {3,4,5,6}, {0,3,4,6}]
+
+/-- The facets of `Q₂`, a four-dimensional polytope with 8 vertices and 15 facets. -/
+def Q₂ : List (Finset (Fin 8)) :=
+  [{0,1,2,3,4,5}, {2,4,5,6}, {1,3,5,6}, {1,2,5,6}, {0,1,2,6}, {0,1,3,7}, {0,1,6,7}, {0,2,6,7},
+    {0,2,4,7}, {0,3,4,7}, {2,4,6,7}, {1,3,6,7}, {3,5,6,7}, {4,5,6,7}, {3,4,5,7}]
+
+/-- `F` is centrally symmetric with center `z`: the reflection in `z` maps `F` to itself. -/
+def CentrallySymmetric {E : Type*} [AddCommGroup E] [Module ℝ E] (F : Set E) (z : E) : Prop :=
+  ∀ x ∈ F, (2 : ℝ) • z - x ∈ F
+
+/-- The free sum of the centrally symmetric polytopes `F₁` and `F₂` with centers `z₁` and `z₂`: move
+the centers to the origin, put the two polytopes into complementary subspaces, and take the convex
+hull. -/
+def freeSum {E₁ E₂ : Type*} [AddCommGroup E₁] [Module ℝ E₁] [AddCommGroup E₂] [Module ℝ E₂]
+    (F₁ : Set E₁) (z₁ : E₁) (F₂ : Set E₂) (z₂ : E₂) : Set (E₁ × E₂) :=
+  convexHull ℝ ((fun x => (x - z₁, 0)) '' F₁ ∪ (fun x => (0, x - z₂)) '' F₂)
+
+/-- The wedge `{(x, y) : x ∈ F, 0 ≤ y ≤ h x}`, where `h` is an affine function that is nonnegative on
+the polytope `F`. If `F'` is the face `{x ∈ F : h x = 0}` of `F`, this is a wedge over the face `F'`
+of `F`. -/
+def wedge {E : Type*} [AddCommGroup E] [Module ℝ E] (F : Set E) (h : E →ᵃ[ℝ] ℝ) : Set (E × ℝ) :=
+  {q | q.1 ∈ F ∧ 0 ≤ q.2 ∧ q.2 ≤ h q.1}
+
+/-- The complement in `F` of its face `{x ∈ F : h x = 0}`, in the sense of polytopes: the convex hull
+of the vertices of `F` that are not on that face. -/
+def complement {E : Type*} [AddCommGroup E] [Module ℝ E] (F : Set E) (h : E →ᵃ[ℝ] ℝ) : Set E :=
+  convexHull ℝ {x ∈ F.extremePoints ℝ | h x ≠ 0}
+

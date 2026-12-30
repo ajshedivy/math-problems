@@ -1,0 +1,25 @@
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Order.Bounds.Basic
+
+@[expose] public section
+
+/-!
+# Interval cyclic edge-colorings with many colors
+
+An *interval cyclic `t`-coloring* of a finite simple graph is a proper edge-coloring with the colors
+`1, ..., t`, all of them used, in which the colors at every vertex are consecutive modulo `t`.
+`W_c(G)` is the greatest `t` for which `G` has such a coloring.
+
+P. A. Petrosyan and S. T. Mkhitaryan, *Interval cyclic edge-colorings of graphs*, Discrete Math. 339
+(2016), 1848-1860, arXiv:1411.0290, conjectured that a connected graph `G` that has one satisfies
+
+* `W_c(G) ≤ |V(G)|` if `G` is triangle-free (Conjecture 40), and
+* `W_c(G) ≤ 2|V(G)| - 3` if `G` has at least two vertices (Conjecture 41).
+
+(Numbering of the arXiv version.) The theorems below state both, a bound in terms of the largest
+degree, and two families of graphs for which the bounds are attained.
+-/
+

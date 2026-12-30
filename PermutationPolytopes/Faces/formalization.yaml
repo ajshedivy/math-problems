@@ -1,0 +1,136 @@
+version: "v0.4"
+
+project:
+  name: "Which polytopes are faces of permutation polytopes? Conjectures 4.4, 5.6 and 5.7 of 'On permutation polytopes'"
+  description: >-
+    The permutation polytope P(G) of a permutation group G is the convex hull of the permutation matrices of
+    its elements. This development answers three conjectures of Baumeister, Haase, Nill and Paffenholz (Adv.
+    Math. 222 (2009), arXiv:0709.1615) about the polytopes that occur as faces of permutation polytopes.
+    Conjecture 4.4, that two combinatorial types Q_1 and Q_2 of four-dimensional polytopes do not occur, is
+    true, for the facet lists of Q_1 and Q_2 as we read them in Table 2 of the paper. Conjecture 5.6, that
+    free sums of centrally symmetric faces occur, is true, even up to affine equivalence. Conjecture 5.7
+    says that the wedge over a face F' of a face F occurs if, or only if, the complement of F' in F is a
+    face. The "only if" half is true. The "if" half is false: a wedge over a triangle in the Birkhoff
+    polytope B_3 does not occur, although the complement of the triangle is a face. That triangle is not a
+    facet, so the case where F' is a facet is not decided. The proofs were found and formalized by an AI
+    system and have not been reviewed by a human expert.
+  authors:
+    - name: "Adam Shedivy"
+      orcid: "0009-0005-7840-689X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Adam Shedivy"
+      orcid: "0009-0005-7840-689X"
+
+classification:
+  arxiv: [math.CO, math.GR]
+  msc2020: [52B12, 52B05, 20B05]
+
+sources:
+  - title: "Answers to Conjectures 4.4, 5.6 and 5.7 of 'On permutation polytopes'"
+    type: original-proof
+    relationship: other
+    note: >-
+      The proofs were found together with this formalization.
+      We searched the web, the citing papers listed by Semantic Scholar, titles in OpenAlex, and public code
+      repositories, and found no earlier answer. Most citing papers are known to us by title only, and one
+      that claims to prove an open conjecture on the equivalence of permutation polytopes (S. A. Salman and
+      B. A. Hamid, 2017) could not be read. This is weak evidence and does not establish priority.
+  - title: "On permutation polytopes"
+    authors: ["Barbara Baumeister", "Christian Haase", "Benjamin Nill", "Andreas Paffenholz"]
+    id: "arXiv:0709.1615"
+    type: paper
+    location: "Advances in Mathematics 222 (2009), no. 2, 431-452; https://arxiv.org/abs/0709.1615"
+    relationship: background
+    note: "Source of the definitions and of the conjectures. We read the arXiv version through text-extraction tools and have not compared the wording with the printed article. The polytopes Q_1 and Q_2 are defined in its Table 2."
+    author_endorsement: not-contacted
+  - title: "Faces of Birkhoff polytopes"
+    authors: ["Andreas Paffenholz"]
+    id: "arXiv:1304.3948"
+    type: paper
+    location: "Electronic Journal of Combinatorics 22 (2015), no. 1, P1.67; https://arxiv.org/abs/1304.3948"
+    relationship: background
+    note: "Defines the wedge over an arbitrary face, not only over a facet, and studies wedges of faces of Birkhoff polytopes."
+  - title: "Six open items of 'On permutation polytopes'"
+    type: other
+    location: "https://github.com/ajshedivy/math-problems/tree/main/papers/permutation-polytopes"
+    relationship: background
+    note: "Our own write-up of the hand proofs, in the main branch of this repository. Not refereed."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete for the five stated theorems. Not decided: whether the "if" half of Conjecture 5.7 holds when
+    the face F' is a facet of F. Question 5.5 of the same paper is answered in our write-up but is not part
+    of this development.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: autonomous
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        AI agents with a Lean toolchain, Mathlib, web search and small search programs. They chose the
+        problem, found the proof, wrote the Lean files and the prose, and checked each other's work.
+      prompting_notes: >-
+        Adam Shedivy asked for open problems to be worked on, asked for proofs in Lean, and set no
+        mathematical direction.
+  notes: >-
+    The mathematics, the Lean files and this text were produced by Claude, an AI system made by Anthropic,
+    at the request of Adam Shedivy, who is responsible for the submission. No human mathematician has
+    reviewed the proofs or the statements.
+
+fidelity:
+  divergences: >-
+    (1) Q_1 and Q_2 are given by facet lists read from Table 2 of the paper by a text-extraction tool. The
+    lists reproduce the f-vectors printed there, (7,19,23,11) and (8,25,32,15), by a computation outside
+    Lean. If the printed table differs, the two theorems on Conjecture 4.4 say nothing about the
+    conjecture. (2) We found no definition of "wedge" in the paper. We use the standard one, over an
+    arbitrary face; the "if" half of Conjecture 5.7 is refuted only in this reading, because the face in
+    the counterexample is not a facet. (3) Conjecture 5.6 is proved for faces with more than one point; the
+    free sum of a point and a face is that face. (4) The four-dimensionality of Q_1 and Q_2 is not used
+    and not proved.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Claude (separate sessions of the same AI system)"
+  notes: >-
+    Separate sessions of the same AI system read the hand proofs, rebuilt the main Lean files from source,
+    and compared an earlier version of the formal statements with the published wording.
+    The statements in Challenge.lean were rewritten afterwards for this submission and have been checked
+    only by the session that wrote them. There has been no review by a human expert.
+
+alignment:
+  namespace: PermPolytope
+  statements:
+    - source: "arXiv:0709.1615, Conjecture 4.4, polytope Q_1"
+      lean: PermPolytope.conjecture_4_4_Q₁
+      module: PermutationPolytopes.Faces.Solution
+      status: proved
+      note: "For the facet list in the definition Q₁."
+    - source: "arXiv:0709.1615, Conjecture 4.4, polytope Q_2"
+      lean: PermPolytope.conjecture_4_4_Q₂
+      module: PermutationPolytopes.Faces.Solution
+      status: proved
+      note: "For the facet list in the definition Q₂."
+    - source: "arXiv:0709.1615, Conjecture 5.6"
+      lean: PermPolytope.conjecture_5_6
+      module: PermutationPolytopes.Faces.Solution
+      status: proved
+      note: "Stronger: affine equivalence in place of combinatorial equivalence."
+    - source: "arXiv:0709.1615, Conjecture 5.7, only if"
+      lean: PermPolytope.conjecture_5_7_only_if
+      module: PermutationPolytopes.Faces.Solution
+      status: proved
+    - source: "arXiv:0709.1615, Conjecture 5.7, if"
+      lean: PermPolytope.conjecture_5_7_if_false
+      module: PermutationPolytopes.Faces.Solution
+      status: disproved
+      note: "By a wedge over a face that is not a facet."
+
+acknowledgements: "Lean 4 and Mathlib. The definitions and conjectures are due to B. Baumeister, C. Haase, B. Nill and A. Paffenholz."

@@ -1,0 +1,155 @@
+version: "v0.4"
+
+project:
+  name: "Interval cyclic edge-colorings with many colors: Conjectures 40 and 41 of Petrosyan and Mkhitaryan"
+  description: >-
+    An interval cyclic t-coloring of a finite simple graph is a proper edge-coloring with colors 1, ..., t,
+    all of them used, in which the colors at every vertex are consecutive modulo t. Let W_c(G) be the
+    greatest t for which G has such a coloring. Petrosyan and Mkhitaryan (Discrete Math. 339 (2016),
+    arXiv:1411.0290) conjectured that a connected graph G that has one satisfies W_c(G) <= |V(G)| if it is
+    triangle-free (Conjecture 40), and W_c(G) <= 2|V(G)| - 3 if it has at least two vertices
+    (Conjecture 41). Both are proved here, without assuming connectedness, together with the bound
+    W_c(G) <= 2|V(G)|(D-1)/D for graphs with all degrees at most D, where D >= 2. The bounds are attained:
+    W_c(K_n) = 2n - 3 for every positive multiple n of 6, and W_c(K_{m,n}) = m + n for m, n >= 2. The
+    proofs were found and formalized by an AI system and have not been reviewed by a human expert.
+  authors:
+    - name: "Adam Shedivy"
+      orcid: "0009-0005-7840-689X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Adam Shedivy"
+      orcid: "0009-0005-7840-689X"
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C15, 05C35]
+
+sources:
+  - title: "Proof of Conjectures 40 and 41 on interval cyclic edge-colorings"
+    type: original-proof
+    location: "https://github.com/ajshedivy/math-problems/tree/main/papers/interval-cyclic-colorings"
+    relationship: other
+    note: >-
+      The proof was found together with this formalization; the location is our own write-up, which is not
+      refereed. We searched the web, OpenAlex, public code repositories and AI preprint sites, and read six
+      of the seven papers we found that cite the source paper, and found no earlier proof. That does not
+      establish priority.
+  - title: "Interval cyclic edge-colorings of graphs"
+    authors: ["P. A. Petrosyan", "S. T. Mkhitaryan"]
+    id: "arXiv:1411.0290"
+    type: paper
+    location: "Discrete Mathematics 339 (2016), no. 7, 1848-1860; https://arxiv.org/abs/1411.0290"
+    relationship: background
+    note: >-
+      Source of the definition and of both conjectures (numbering of the arXiv version, the only one we
+      could read). It also contains the lower bound W_c(K_{m,n}) >= m + n and a coloring of K_6 with 9
+      colors.
+    author_endorsement: not-contacted
+  - title: "Some bounds on the number of colors in interval and cyclic interval edge colorings of graphs"
+    authors: ["C. J. Casselgren", "H. H. Khachatrian", "P. A. Petrosyan"]
+    id: "arXiv:1611.07011"
+    type: paper
+    location: "Discrete Mathematics 341 (2018), no. 3, 627-637; https://arxiv.org/abs/1611.07011"
+    relationship: background
+    note: >-
+      Restates both conjectures and proves special cases and weaker general bounds. Its Lemma 2.5 cuts a
+      cyclic coloring open along one period; our proof is a small step beyond that lemma and uses many
+      periods.
+  - title: "Interval colorings of edges of a multigraph"
+    authors: ["A. S. Asratian", "R. R. Kamalian"]
+    id: "arXiv:1401.8079"
+    type: paper
+    location: "Applied Mathematics 5, Yerevan State University (1987), 25-34 (in Russian); translation https://arxiv.org/abs/1401.8079"
+    relationship: background
+    note: >-
+      The bound for ordinary interval colorings of triangle-free graphs, which the proof uses on a long
+      strip of the unrolled graph. It is proved again in the Lean files.
+  - title: "The Takagi function and the maximum span of interval edge-colorings"
+    authors: ["Y.-C. Lin"]
+    id: "arXiv:2612.05310"
+    type: paper
+    location: "https://arxiv.org/abs/2612.05310 (preprint, 4 December 2026)"
+    relationship: background
+    note: >-
+      Stronger bounds for ordinary interval colorings. With the unrolling step used here they would give
+      most of the results, though not Conjecture 41 for complete graphs. The preprint does not mention
+      cyclic colorings as far as we could see. Its proofs were not checked and are not used.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete for the five stated theorems. Not formalized: the rings of complete graphs of our write-up
+    other than K_n with 6 | n, and the remarks on how sharp the degree bound is. The value of W_c(K_n) for
+    other n is open as far as we know.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: autonomous
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        AI agents with a Lean toolchain, Mathlib, web search and small search programs. They chose the
+        problem, found the proof, wrote the Lean files and the prose, and checked each other's work.
+      prompting_notes: >-
+        Adam Shedivy asked for open problems to be worked on, asked for proofs in Lean, and set no
+        mathematical direction.
+  notes: >-
+    The mathematics, the Lean files and this text were produced by Claude, an AI system made by Anthropic,
+    at the request of Adam Shedivy, who is responsible for the submission. No human mathematician has
+    reviewed the proofs or the statements.
+
+fidelity:
+  divergences: >-
+    The conjectures are stated for connected graphs that have an interval cyclic coloring. Here
+    connectedness is dropped, and the bounds are stated for every t for which a t-coloring exists, which is
+    the same as a bound for the greatest such t. Conjecture 41 is written t + 3 <= 2|V(G)|, and the degree
+    bound D t <= 2(D-1)|V(G)|, to avoid subtraction and division of natural numbers.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Claude (separate sessions of the same AI system)"
+  notes: >-
+    Separate sessions of the same AI system read the hand proofs, rebuilt the main Lean files from source,
+    and compared an earlier version of the formal statements with the published wording.
+    The statements in Challenge.lean were rewritten afterwards for this submission and have been checked
+    only by the session that wrote them. There has been no review by a human expert.
+
+alignment:
+  namespace: CyclicColoring
+  statements:
+    - source: "arXiv:1411.0290, definition of an interval cyclic t-coloring"
+      lean: CyclicColoring.IsColoring
+      module: CyclicColoring.Challenge
+      status: defined
+      note: "Colors 1, ..., t. The colors at a vertex of degree d are (a + i) mod t + 1 for i < d."
+    - source: "arXiv:1411.0290, Conjecture 40"
+      lean: CyclicColoring.conjecture_40
+      module: CyclicColoring.Solution
+      status: proved
+      note: "Without the assumption that the graph is connected."
+    - source: "arXiv:1411.0290, Conjecture 41"
+      lean: CyclicColoring.conjecture_41
+      module: CyclicColoring.Solution
+      status: proved
+      note: "Without the assumption that the graph is connected."
+    - source: "not in the source paper"
+      lean: CyclicColoring.degree_bound
+      module: CyclicColoring.Solution
+      status: proved
+    - source: "arXiv:1411.0290, a case of Problem 3"
+      lean: CyclicColoring.complete_graph
+      module: CyclicColoring.Solution
+      status: proved
+      note: "Only for n divisible by 6. The case n = 6 is an example in the source paper."
+    - source: "arXiv:1411.0290, a case of Problem 4"
+      lean: CyclicColoring.complete_bipartite_graph
+      module: CyclicColoring.Solution
+      status: proved
+      note: "Follows at once from Conjecture 40 and the lower bound in the source paper."
+
+acknowledgements: "Lean 4 and Mathlib. The definitions and conjectures are due to P. A. Petrosyan and S. T. Mkhitaryan."

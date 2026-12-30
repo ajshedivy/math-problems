@@ -1,0 +1,25 @@
+namespace CyclicColoring
+
+universe u
+variable {V : Type u} [Fintype V]
+
+/-- `IsColoring G t c`: the map `c`, read only on the edges of `G`, is an *interval cyclic
+`t`-coloring* of `G`. This is the definition of Petrosyan and Mkhitaryan, with the colors
+`1, ..., t`. Values of `c` on pairs that are not edges play no role. -/
+structure IsColoring (G : SimpleGraph V) [DecidableRel G.Adj] (t : ℕ) (c : Sym2 V → ℕ) : Prop where
+  /-- Every edge has a color between `1` and `t`. -/
+  range : ∀ e ∈ G.edgeSet, 1 ≤ c e ∧ c e ≤ t
+  /-- The coloring is proper: distinct edges at a common vertex have distinct colors. -/
+  proper : ∀ v u w : V, G.Adj v u → G.Adj v w → u ≠ w → c s(v, u) ≠ c s(v, w)
+  /-- Each of the colors `1, ..., t` is used. -/
+  surj : ∀ k, 1 ≤ k → k ≤ t → ∃ e ∈ G.edgeSet, c e = k
+  /-- At each vertex `v`, of degree `d`, the colors of the edges are `d` consecutive colors in the
+  cyclic order `1, 2, ..., t, 1, ...`, starting from some color `(a mod t) + 1`. -/
+  interval : ∀ v : V, ∃ a : ℕ,
+    {k | ∃ u, G.Adj v u ∧ c s(v, u) = k} = {k | ∃ i < G.degree v, k = (a + i) % t + 1}
+
+/-- The set of all `t ≥ 1` for which `G` has an interval cyclic `t`-coloring. When this set is not
+empty its greatest element is the number that Petrosyan and Mkhitaryan call `W_c(G)`. -/
+def colorCounts (G : SimpleGraph V) [DecidableRel G.Adj] : Set ℕ :=
+  {t | 1 ≤ t ∧ ∃ c : Sym2 V → ℕ, IsColoring G t c}
+

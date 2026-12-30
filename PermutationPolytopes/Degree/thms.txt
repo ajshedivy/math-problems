@@ -1,0 +1,34 @@
+/-! ### The results -/
+
+/-- A permutation group on `60` points whose polytope has dimension at most `29`, such that every
+permutation group with a combinatorially equivalent polytope acts on at least `60` points. -/
+theorem needs_sixty_points : ∃ G : Subgroup (Equiv.Perm (Fin 60)), dim (permPolytope G) ≤ 29 ∧
+    ∀ (n : ℕ) (G' : Subgroup (Equiv.Perm (Fin n))),
+      CombEquiv (permPolytope G) (permPolytope G') → 60 ≤ n := by
+  @@P1
+
+/-- **Conjecture 5.1 is false**, already in its combinatorial form: it is not true that for every
+permutation group `G`, with `d = dim P(G)`, some group of permutations of `2d` points has a polytope
+combinatorially equivalent to `P(G)`. -/
+theorem conjecture_5_1_false : ¬ ∀ (m : ℕ) (G : Subgroup (Equiv.Perm (Fin m))),
+    ∃ G' : Subgroup (Equiv.Perm (Fin (2 * dim (permPolytope G)))),
+      CombEquiv (permPolytope G) (permPolytope G') := by
+  @@C1
+
+/-- A faithful permutation representation on `60` points of a finite abelian group, with a polytope of
+dimension at most `29`, such that every stably equivalent permutation representation, faithful or not,
+has at least `60` points. -/
+theorem needs_degree_sixty : ∃ (G : Type) (_ : CommGroup G) (_ : Finite G)
+    (ρ : G →* Equiv.Perm (Fin 60)), Function.Injective ρ ∧ dim (permPolytope ρ.range) ≤ 29 ∧
+      ∀ (n : ℕ) (ρ' : G →* Equiv.Perm (Fin n)), StablyEquiv ρ ρ' → 60 ≤ n := by
+  @@P2
+
+/-- **Conjecture 5.2 is false**: it is not true that every faithful permutation representation `ρ` of a
+finite group is stably equivalent to a permutation representation on `n ≤ 2d` points, where `d` is the
+dimension of the permutation polytope of `ρ`. -/
+theorem conjecture_5_2_false : ¬ ∀ (G : Type) [Group G] [Finite G] (m : ℕ)
+    (ρ : G →* Equiv.Perm (Fin m)), Function.Injective ρ →
+      ∃ n ≤ 2 * dim (permPolytope ρ.range), ∃ ρ' : G →* Equiv.Perm (Fin n), StablyEquiv ρ ρ' := by
+  @@C2
+
+end PermPolytope

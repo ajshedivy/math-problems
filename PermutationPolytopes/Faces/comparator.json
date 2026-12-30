@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PermutationPolytopes.Faces.Challenge",
+  "solution_module": "PermutationPolytopes.Faces.Solution",
+  "theorem_names": [
+    "PermPolytope.conjecture_4_4_Q₁",
+    "PermPolytope.conjecture_4_4_Q₂",
+    "PermPolytope.conjecture_5_6",
+    "PermPolytope.conjecture_5_7_only_if",
+    "PermPolytope.conjecture_5_7_if_false"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

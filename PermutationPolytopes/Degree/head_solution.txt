@@ -1,0 +1,23 @@
+module
+
+public import Mathlib.Analysis.Convex.Exposed
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.Topology.Instances.Matrix
+public import PermutationPolytopes.Defs
+public import PermutationPolytopes.Geometry
+public import PermutationPolytopes.DegreeMain
+
+@[expose] public section
+
+/-!
+# Permutation polytopes that need more than `2d` points: the proofs
+
+The definitions and statements are those of `PermutationPolytopes/Degree/Challenge.lean`; the first
+three definitions are in `PermutationPolytopes/Defs.lean`. The main arguments are in
+`PermutationPolytopes/DegreeMain.lean`. They use sets of vertices in place of faces and matrices of
+functions in place of Mathlib's representation theory. This file translates.
+-/
+

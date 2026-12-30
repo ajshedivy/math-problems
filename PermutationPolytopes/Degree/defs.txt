@@ -1,0 +1,48 @@
+namespace PermPolytope
+
+/-! ### Polytopes -/
+
+/-- The faces of a polytope `P`, the empty face and `P` itself included, ordered by inclusion. For a
+polytope the faces are exactly the subsets exposed by linear functionals. -/
+abbrev Faces {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] (P : Set E) : Type _ :=
+  {F : Set E // IsExposed ℝ P F}
+
+/-- Two polytopes are combinatorially equivalent: their face lattices are isomorphic. -/
+def CombEquiv {E E' : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [AddCommGroup E']
+    [Module ℝ E'] [TopologicalSpace E'] (P : Set E) (Q : Set E') : Prop :=
+  Nonempty (Faces P ≃o Faces Q)
+
+/-- The permutation polytope `P(G)` of a permutation group `G`: the convex hull of the permutation
+matrices of the elements of `G`. -/
+def permPolytope {Ω : Type*} [DecidableEq Ω] (G : Subgroup (Equiv.Perm Ω)) : Set (Matrix Ω Ω ℝ) :=
+  convexHull ℝ {M | ∃ g ∈ G, M = g.permMatrix ℝ}
+
+/-- The dimension of a polytope: the dimension of its affine hull, that is, of the space spanned by the
+differences of its points. -/
+noncomputable def dim {E : Type*} [AddCommGroup E] [Module ℝ E] (P : Set E) : ℕ :=
+  Module.finrank ℝ (vectorSpan ℝ P)
+
+/-! ### Permutation representations -/
+
+/-- The linear representation on the functions `Ω → ℂ` given by an action `ρ` of `G` on `Ω`:
+`(g • f) a = f (g⁻¹ • a)`. -/
+def permRep {G : Type*} [Group G] {Ω : Type*} (ρ : G →* Equiv.Perm Ω) :
+    Representation ℂ G (Ω → ℂ) where
+  toFun g := LinearMap.funLeft ℂ ℂ (ρ g⁻¹)
+  map_one' := by ext; simp [LinearMap.funLeft]
+  map_mul' g h := by ext; simp [LinearMap.funLeft]
+
+/-- `σ` occurs in the permutation representation of `ρ`: there is a nonzero `G`-equivariant linear map
+into it. For irreducible `σ` this says that `σ` is a constituent. -/
+def Occurs {G : Type*} [Group G] {W : Type*} [AddCommGroup W] [Module ℂ W]
+    (σ : Representation ℂ G W) {Ω : Type*} (ρ : G →* Equiv.Perm Ω) : Prop :=
+  ∃ f : σ.IntertwiningMap (permRep ρ), f ≠ 0
+
+/-- Two permutation representations of `G` are stably equivalent: they have the same nontrivial
+irreducible constituents over `ℂ` (multiplicities are ignored). By Theorem 2.4 of the paper this is
+equivalent to its definition. -/
+def StablyEquiv {G : Type} [Group G] {Ω Ω' : Type} (ρ : G →* Equiv.Perm Ω)
+    (ρ' : G →* Equiv.Perm Ω') : Prop :=
+  ∀ (W : Type) [AddCommGroup W] [Module ℂ W] (σ : Representation ℂ G W), σ.IsIrreducible →
+    (∃ g, σ g ≠ 1) → (Occurs σ ρ ↔ Occurs σ ρ')
+

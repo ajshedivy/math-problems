@@ -1,0 +1,113 @@
+version: "v0.4"
+
+project:
+  name: "Permutation polytopes that need more than 2d points: Conjectures 5.1 and 5.2 of 'On permutation polytopes' are false"
+  description: >-
+    The permutation polytope P(G) of a permutation group G is the convex hull of the permutation matrices of
+    its elements. Baumeister, Haase, Nill and Paffenholz (Adv. Math. 222 (2009), arXiv:0709.1615)
+    conjectured that every d-dimensional permutation polytope is combinatorially equivalent to P(G) for a
+    group G of permutations of 2d points (Conjecture 5.1), and that every faithful permutation
+    representation of a finite group whose polytope has dimension d is stably equivalent to a permutation
+    representation on at most 2d points (Conjecture 5.2). Both are false. An action of the group
+    Z_2^5 x Z_3^2 on 60 points has a polytope of dimension at most 29, every permutation group with a
+    combinatorially equivalent polytope acts on at least 60 points, and so does every stably equivalent
+    representation. The proofs were found and formalized by an AI system and have not been reviewed by a
+    human expert.
+  authors:
+    - name: "Adam Shedivy"
+      orcid: "0009-0005-7840-689X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Adam Shedivy"
+      orcid: "0009-0005-7840-689X"
+
+classification:
+  arxiv: [math.CO, math.GR]
+  msc2020: [52B12, 52B05, 20B05, 20C15]
+
+sources:
+  - title: "Counterexamples to Conjectures 5.1 and 5.2 of 'On permutation polytopes'"
+    type: original-proof
+    relationship: other
+    note: >-
+      The counterexample and its proof were found together with this formalization.
+      We searched the web, the citing papers listed by Semantic Scholar, titles in OpenAlex, and public code
+      repositories, and found no earlier answer. Most citing papers are known to us by title only, and one
+      that claims to prove an open conjecture on the equivalence of permutation polytopes (S. A. Salman and
+      B. A. Hamid, 2017) could not be read. This is weak evidence and does not establish priority.
+  - title: "On permutation polytopes"
+    authors: ["Barbara Baumeister", "Christian Haase", "Benjamin Nill", "Andreas Paffenholz"]
+    id: "arXiv:0709.1615"
+    type: paper
+    location: "Advances in Mathematics 222 (2009), no. 2, 431-452; https://arxiv.org/abs/0709.1615"
+    relationship: background
+    note: "Source of the definitions and of the conjectures. We read the arXiv version through text-extraction tools and have not compared the wording with the printed article."
+    author_endorsement: not-contacted
+  - title: "Six open items of 'On permutation polytopes'"
+    type: other
+    location: "https://github.com/ajshedivy/math-problems/tree/main/papers/permutation-polytopes"
+    relationship: background
+    note: "Our own write-up of the hand proofs, in the main branch of this repository. Not refereed."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete for the four stated theorems. The dimension is proved to be at most 29, which is all that is
+    needed; it is in fact 29. Not formalized: that every pair (s, t) with t >= 2 and s >= t + 2 gives an
+    example for the group Z_2^s x Z_3^t, and that no linear bound C d holds in place of 2d in
+    Conjecture 5.2. Both have hand proofs in our write-up.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: autonomous
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        AI agents with a Lean toolchain, Mathlib, web search and small search programs. They chose the
+        problem, found the proof, wrote the Lean files and the prose, and checked each other's work.
+      prompting_notes: >-
+        Adam Shedivy asked for open problems to be worked on, asked for proofs in Lean, and set no
+        mathematical direction.
+  notes: >-
+    The mathematics, the Lean files and this text were produced by Claude, an AI system made by Anthropic,
+    at the request of Adam Shedivy, who is responsible for the submission. No human mathematician has
+    reviewed the proofs or the statements.
+
+fidelity:
+  divergences: >-
+    Stable equivalence is defined by having the same nontrivial irreducible constituents over the complex
+    numbers; by Theorem 2.4 of the source paper this is equivalent to the definition there. The
+    representation in Conjecture 5.2 is assumed faithful, as in the paper, but the stably equivalent
+    representations are not, which makes the refutation stronger. Conjecture 5.1 also has a form with
+    lattice equivalence in place of combinatorial equivalence. Lattice equivalent polytopes are
+    combinatorially equivalent, so that form is false too; this last remark is not formalized.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Claude (separate sessions of the same AI system)"
+  notes: >-
+    Separate sessions of the same AI system read the hand proofs, rebuilt the main Lean files from source,
+    and compared an earlier version of the formal statements with the published wording. The first conjecture was also refuted by a separate, mostly computational argument.
+    The statements in Challenge.lean were rewritten afterwards for this submission and have been checked
+    only by the session that wrote them. There has been no review by a human expert.
+
+alignment:
+  namespace: PermPolytope
+  statements:
+    - source: "arXiv:0709.1615, Conjecture 5.1"
+      lean: PermPolytope.conjecture_5_1_false
+      module: PermutationPolytopes.Degree.Solution
+      status: disproved
+      note: "The explicit form is PermPolytope.needs_sixty_points."
+    - source: "arXiv:0709.1615, Conjecture 5.2"
+      lean: PermPolytope.conjecture_5_2_false
+      module: PermutationPolytopes.Degree.Solution
+      status: disproved
+      note: "The explicit form is PermPolytope.needs_degree_sixty."
+
+acknowledgements: "Lean 4 and Mathlib. The definitions and conjectures are due to B. Baumeister, C. Haase, B. Nill and A. Paffenholz."

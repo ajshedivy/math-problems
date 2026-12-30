@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PermutationPolytopes.Degree.Challenge",
+  "solution_module": "PermutationPolytopes.Degree.Solution",
+  "theorem_names": [
+    "PermPolytope.needs_sixty_points",
+    "PermPolytope.conjecture_5_1_false",
+    "PermPolytope.needs_degree_sixty",
+    "PermPolytope.conjecture_5_2_false"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

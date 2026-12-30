@@ -1,0 +1,25 @@
+module
+
+public import Mathlib.Analysis.Convex.Exposed
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.Topology.Instances.Matrix
+public import PermutationPolytopes.Defs
+public import PermutationPolytopes.Geometry
+public import PermutationPolytopes.Facets
+public import PermutationPolytopes.FreeSum
+public import PermutationPolytopes.WedgeOnlyIf
+public import PermutationPolytopes.WedgeIf
+
+@[expose] public section
+
+/-!
+# Which polytopes are faces of permutation polytopes? The proofs
+
+The definitions and statements are those of `PermutationPolytopes/Faces/Challenge.lean`; the first
+three definitions are in `PermutationPolytopes/Defs.lean`. The main arguments are in the files
+`Facets.lean` (4.4), `FreeSum.lean` (5.6), `WedgeOnlyIf.lean` and `WedgeIf.lean` (5.7) of
+`PermutationPolytopes/`. They work with sets of vertices in place of faces, and with a list of the faces
+of a wedge in place of the wedge. This file translates, and proves that the list is right.
+-/
+

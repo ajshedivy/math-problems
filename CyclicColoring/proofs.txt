@@ -1,0 +1,110 @@
+@@lemmas
+/-- Colors `1, ..., t` read modulo `t`. -/
+theorem toResidues {G : SimpleGraph V} [DecidableRel G.Adj] {t : ℕ} (ht : 1 ≤ t) {c : Sym2 V → ℕ}
+    (h : IsColoring G t c) :
+    CyclicInterval.IsCyclicIntervalColoring G t (fun e => ((c e : ℕ) : ZMod t)) := by
+  have : NeZero t := ⟨by omega⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro v u w hu hw hne heq
+    have h1 := h.range s(v, u) hu
+    have h2 := h.range s(v, w) hw
+    apply h.proper v u w hu hw hne
+    have h3 := (ZMod.natCast_eq_natCast_iff _ _ _).1 heq
+    have h4 : (c s(v, u) : ℤ) ≡ c s(v, w) [ZMOD t] := (Int.natCast_modEq_iff).2 h3
+    obtain ⟨k, hk⟩ := h4.dvd
+    have : k = 0 := by
+      have ht' : (0 : ℤ) < t := by exact_mod_cast ht
+      have a1 : (t : ℤ) * k < t * 1 := by omega
+      have a2 : (t : ℤ) * (-1) < t * k := by omega
+      have b1 := lt_of_mul_lt_mul_left a1 ht'.le
+      have b2 := lt_of_mul_lt_mul_left a2 ht'.le
+      omega
+    subst this
+    omega
+  · intro x
+    have hv := ZMod.val_lt x
+    rcases Nat.eq_zero_or_pos x.val with h0 | h0
+    · obtain ⟨e, he, hc⟩ := h.surj t ht le_rfl
+      refine ⟨e, he, ?_⟩
+      simp only [hc, ZMod.natCast_self]
+      exact ((ZMod.val_eq_zero x).1 h0).symm
+    · obtain ⟨e, he, hc⟩ := h.surj x.val h0 hv.le
+      refine ⟨e, he, ?_⟩
+      simp only [hc, ZMod.natCast_val, ZMod.cast_id', id]
+  · intro v _
+    obtain ⟨a, ha⟩ := h.interval v
+    refine ⟨(a : ZMod t) + 1, ?_⟩
+    ext x
+    constructor
+    · rintro ⟨u, hu, rfl⟩
+      have : c s(v, u) ∈ {k | ∃ i < G.degree v, k = (a + i) % t + 1} := ha ▸ ⟨u, hu, rfl⟩
+      obtain ⟨i, hi, hk⟩ := this
+      refine ⟨i, hi, ?_⟩
+      simp only [hk]
+      push_cast [ZMod.natCast_mod]
+      ring
+    · rintro ⟨i, hi, rfl⟩
+      have : (a + i) % t + 1 ∈ {k | ∃ u, G.Adj v u ∧ c s(v, u) = k} := ha ▸ ⟨i, hi, rfl⟩
+      obtain ⟨u, hu, hk⟩ := this
+      refine ⟨u, hu, ?_⟩
+      simp only [hk]
+      push_cast [ZMod.natCast_mod]
+      ring
+
+/-- Residues modulo `t` written as the colors `1, ..., t`. -/
+theorem ofResidues {G : SimpleGraph V} [DecidableRel G.Adj] {t : ℕ} (ht : 1 ≤ t)
+    {c : Sym2 V → ZMod t} (h : CyclicInterval.IsCyclicIntervalColoring G t c) :
+    IsColoring G t (fun e => (c e - 1).val + 1) := by
+  have : NeZero t := ⟨by omega⟩
+  refine ⟨fun e _ => ⟨by omega, ZMod.val_lt _⟩, ?_, ?_, ?_⟩
+  · intro v u w hu hw hne heq
+    apply h.proper v u w hu hw hne
+    have h1 : (c s(v, u) - 1).val = (c s(v, w) - 1).val := by simpa using heq
+    exact sub_left_injective (ZMod.val_injective t h1)
+  · intro k h1 h2
+    obtain ⟨e, he, hc⟩ := h.surj (k : ZMod t)
+    refine ⟨e, he, ?_⟩
+    have : ((k : ZMod t) - 1) = ((k - 1 : ℕ) : ZMod t) := by rw [Nat.cast_sub h1, Nat.cast_one]
+    simp only [hc, this, ZMod.val_natCast]
+    rw [Nat.mod_eq_of_lt (by omega)]; omega
+  · intro v
+    rcases Nat.eq_zero_or_pos (G.degree v) with h0 | h0
+    · refine ⟨0, Set.ext fun k => ⟨?_, ?_⟩⟩
+      · rintro ⟨u, hu, -⟩
+        exact absurd ((G.degree_pos_iff_exists_adj v).2 ⟨u, hu⟩) (by omega)
+      · rintro ⟨i, hi, -⟩; omega
+    · obtain ⟨a, ha⟩ := h.interval v h0
+      have key : ∀ i : ℕ, (a + i - 1).val = ((a - 1).val + i) % t := by
+        intro i
+        have : a + i - 1 = (((a - 1).val + i : ℕ) : ZMod t) := by
+          push_cast [ZMod.natCast_val, ZMod.cast_id', id]; ring
+        rw [this, ZMod.val_natCast]
+      refine ⟨(a - 1).val, Set.ext fun k => ⟨?_, ?_⟩⟩
+      · rintro ⟨u, hu, rfl⟩
+        have : c s(v, u) ∈ {x | ∃ i : ℕ, i < G.degree v ∧ x = a + i} := ha ▸ ⟨u, hu, rfl⟩
+        obtain ⟨i, hi, hk⟩ := this
+        exact ⟨i, hi, by simp only [hk, key]⟩
+      · rintro ⟨i, hi, rfl⟩
+        have : a + i ∈ {x | ∃ u, G.Adj v u ∧ c s(v, u) = x} := ha ▸ ⟨i, hi, rfl⟩
+        obtain ⟨u, hu, hk⟩ := this
+        exact ⟨u, hu, by simp only [hk, key]⟩
+
+theorem colorCounts_eq (G : SimpleGraph V) [DecidableRel G.Adj] : colorCounts G =
+    {t | 1 ≤ t ∧ ∃ c : Sym2 V → ZMod t, CyclicInterval.IsCyclicIntervalColoring G t c} :=
+  Set.ext fun _ => ⟨fun ⟨ht, _, hc⟩ => ⟨ht, _, toResidues ht hc⟩,
+    fun ⟨ht, _, hc⟩ => ⟨ht, _, ofResidues ht hc⟩⟩
+@@P40
+obtain ⟨h1, c, hc⟩ := ht
+  exact CyclicInterval.conjecture40 G t h1 _ (toResidues h1 hc) hG
+@@P41
+obtain ⟨h1, c, hc⟩ := ht
+  exact CyclicInterval.conjecture41 G t h1 _ (toResidues h1 hc) hV
+@@PD
+obtain ⟨h1, c, hc⟩ := ht
+  exact CyclicInterval.degree_bound G t h1 _ (toResidues h1 hc) D hD hdeg
+@@PK
+rw [colorCounts_eq]
+  exact CyclicInterval.Kn n hn h6
+@@PB
+rw [colorCounts_eq]
+  exact CyclicInterval.Wc_completeBipartite m n hm hn
