@@ -1,0 +1,82 @@
+(18,6,5,7)     ours    186 derived    192  gap 3.1% | published
+(18,6,6,8)     ours   1068 derived   1092  gap 2.2% | published
+(19,6,6,8)     ours   1701 derived   1720  gap 1.1% | published
+(20,6,6,8)     ours   2440 derived   2514  gap 2.9% | published
+(20,7,6,8)     ours    589 derived    598  gap 1.5% | published
+(21,6,6,8)     ours   3496 derived   3574  gap 2.2% | published
+(22,5,4,5)     ours    510 derived    517  gap 1.4% | published
+(22,5,5,7)     ours   2702 derived   2710  gap 0.3% | published
+(22,6,6,8)     ours   4900 derived   5000  gap 2.0% | published
+(23,5,5,7)     ours   3509 derived   3517  gap 0.2% | published
+(23,6,6,8)     ours   6803 derived   7107  gap 4.3% | published
+(24,6,5,7)     ours    956 derived   1036  gap 7.7% | published
+(24,6,5,8)     ours    497 derived    562  gap 11.6% | published
+(24,6,6,8)     ours   9012 derived  10521  gap 14.3% | published
+(25,4,4,6)     ours   1698 derived   1700  gap 0.1% | published
+(25,6,5,6)     ours   2948 derived   3129  gap 5.8% | published
+(25,6,5,7)     ours   1316 derived   1335  gap 1.4% | published
+(25,6,5,8)     ours    686 derived    738  gap 7.0% | published
+(25,6,6,8)     ours  12432 derived  14140  gap 12.1% | published
+(26,6,5,6)     ours   3771 derived   4009  gap 5.9% | published
+(26,6,5,7)     ours   1641 derived   1686  gap 2.7% | published
+(26,6,5,8)     ours    872 derived    929  gap 6.1% | published
+(26,6,6,8)     ours  16938 derived  18500  gap 8.4% | published
+(26,7,6,8)     ours   4118 derived   4202  gap 2.0% | published
+(27,4,4,6)     ours   2389 derived   2398  gap 0.4% | published
+(27,6,5,6)     ours   4709 derived   5076  gap 7.2% | published
+(27,6,5,7)     ours   2119 derived   2120  gap 0.0% | published
+(27,6,6,8)     ours  22250 derived  24255  gap 8.3% | published
+(27,7,6,8)     ours   5348 derived   5888  gap 9.2% | (1,0,0,0)x(26,7,6,8)=4202 + (1,1,1,1)x(26,6,5,7)=1686
+(28,4,4,6)     ours   2803 derived   2810  gap 0.2% | published
+(28,5,5,7)     ours  11336 derived  11437  gap 0.9% | published
+(28,6,5,6)     ours   5814 derived   6342  gap 8.3% | published
+(28,6,5,7)     ours   2482 derived   2766  gap 10.3% | (1,0,0,0)x(27,6,5,7)=2120 + (1,1,1,1)x(27,5,4,6)=646
+(28,6,6,8)     ours  28986 derived  31530  gap 8.1% | published
+(28,7,5,6)     ours   2136 derived   2178  gap 1.9% | published
+(28,7,6,8)     ours   6918 derived   8008  gap 13.6% | (1,0,0,0)x(27,7,6,8)=5888 + (1,1,1,1)x(27,6,5,7)=2120
+(29,5,5,7)     ours  14096 derived  14247  gap 1.1% | (1,0,0,0)x(28,5,5,7)=11437 + (1,1,1,1)x(28,4,4,6)=2810
+(29,6,5,6)     ours   6888 derived   7811  gap 11.8% | published
+(29,6,5,7)     ours   3212 derived   3526  gap 8.9% | (1,0,0,0)x(28,6,5,7)=2766 + (1,1,1,1)x(28,5,4,6)=760
+(29,6,6,8)     ours  37620 derived  40104  gap 6.2% | published
+(29,7,5,6)     ours   2796 derived   2677 <<BEATEN gap -4.4% | published
+(29,7,6,8)     ours   9210 derived  10462  gap 12.0% | (3,0,0,0)x(26,7,6,7)=8712 + (3,2,2,2)x(26,5,4,6)=1602 + (3,3,3,3)x(26,4,3,5)=148
+(30,5,5,7)     ours  16502 derived  17456  gap 5.5% | published
+(30,6,5,6)     ours   8627 derived   9463  gap 8.8% | published
+(30,6,5,7)     ours   3833 derived   4430  gap 13.5% | (1,0,0,0)x(29,6,5,7)=3526 + (1,1,1,1)x(29,5,4,6)=904
+(30,6,6,8)     ours  49860 derived  51155  gap 2.5% | published
+(30,7,6,8)     ours  12094 derived  12523  gap 3.4% | (4,0,0,0)x(26,7,6,7)=8712 + (4,2,2,2)x(26,5,4,6)=3204 + (4,4,3,3)x(26,3,3,5)=572 + (4,4,4,4)x(26,3,2,4)=35
+(31,6,5,6)     ours  10296 derived  11429  gap 9.9% | published
+(31,6,5,7)     ours   4598 derived   5495  gap 16.3% | (1,0,0,0)x(30,6,5,7)=4430 + (1,1,1,1)x(30,5,4,6)=1065
+(31,6,6,8)     ours  57716 derived  68611  gap 15.9% | (1,0,0,0)x(30,6,6,8)=51155 + (1,1,1,1)x(30,5,5,7)=17456
+(31,7,6,8)     ours  13949 derived  15588  gap 10.5% | published
+(32,5,5,7)     ours  23778 derived  25174  gap 5.5% | published
+(32,6,5,6)     ours  12076 derived  13742  gap 12.1% | published
+(32,6,5,7)     ours   5568 derived   5695  gap 2.2% | published
+(33,5,5,7)     ours  28424 derived  29904  gap 4.9% | published
+(33,6,5,6)     ours  14303 derived  16403  gap 12.8% | published
+(34,5,5,7)     ours  33784 derived  35331  gap 4.4% | published
+(34,6,5,6)     ours  17488 derived  19526  gap 10.4% | published
+(35,6,5,6)     ours  20638 derived  23033  gap 10.4% | published
+(36,6,5,6)     ours  23250 derived  27038  gap 14.0% | published
+(36,6,5,7)     ours  10684 derived  12093  gap 11.7% | (1,0,0,0)x(35,6,5,7)=9935 + (1,1,1,1)x(35,5,4,6)=2158
+(36,6,5,8)     ours   5963 derived   6926  gap 13.9% | (4,0,0,0)x(32,6,5,7)=5695 + (4,2,2,2)x(32,4,3,6)=1104 + (4,4,3,3)x(32,2,2,5)=112 + (4,4,4,4)x(32,2,1,4)=15
+(37,6,5,6)     ours  26585 derived  31536  gap 15.7% | published
+(38,5,5,7)     ours  61616 derived  78047  gap 21.1% | (1,0,0,0)x(37,5,5,7)=65279 + (1,1,1,1)x(37,4,4,6)=12768
+(38,6,5,6)     ours  31276 derived  36680  gap 14.7% | published
+(38,6,5,8)     ours   8976 derived   9138  gap 1.8% | published
+(39,6,5,6)     ours  36165 derived  42128  gap 14.2% | published
+(39,6,5,8)     ours   8610 derived  10274  gap 16.2% | published
+(40,6,5,6)     ours  38028 derived  48210  gap 21.1% | published
+(40,6,5,8)     ours  10722 derived  11877  gap 9.7% | published
+(41,6,5,6)     ours  45294 derived  54988  gap 17.6% | published
+(42,6,5,6)     ours  52998 derived  62421  gap 15.1% | published
+(43,6,5,6)     ours  58846 derived  70974  gap 17.1% | published
+(44,6,5,6)     ours  66526 derived  80162  gap 17.0% | published
+(45,6,5,6)     ours  74151 derived  90437  gap 18.0% | published
+(46,6,5,6)     ours  86459 derived 101636  gap 14.9% | published
+(47,6,5,6)     ours  99799 derived 114030  gap 12.5% | published
+(48,6,5,6)     ours 104448 derived 127522  gap 18.1% | published
+(49,6,5,6)     ours 117352 derived 142351  gap 17.6% | published
+(50,6,5,6)     ours 134873 derived 158810  gap 15.1% | published
+(51,6,5,6)     ours 153826 derived 176877  gap 13.0% | published
+probe T(9,4,3)=34 (known 30) T(10,4,3)=50 (known 43... check) (24,4,4,6)=1410

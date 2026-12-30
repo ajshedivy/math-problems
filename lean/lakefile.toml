@@ -1,0 +1,70 @@
+name = "math-problems"
+version = "0.1.0"
+defaultTargets = ["CyclicEdgeColoring", "PermutationPolytopes", "LinearTuran", "PartiteSaturation", "ExtendedCube", "RadoNumbers", "EdgePolytopes", "NotFirst"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0d82bbd214ae1c2eea21ef3954448dfa8ca8b35e"
+
+[[lean_lib]]
+name = "Coverings"
+srcDir = "Coverings"
+roots = ["C21_6_5", "C36_5_3", "Check21", "Check36"]
+
+[[lean_lib]]
+name = "CyclicEdgeColoring"
+srcDir = "CyclicEdgeColoring"
+roots = ["Cyc", "CycBridge", "PaperForm"]
+
+[[lean_lib]]
+name = "EdgePolytopes"
+srcDir = "EdgePolytopes"
+roots = ["EdgeRoot", "EdgeRoot_unconditional"]
+
+[[lean_lib]]
+name = "ExtendedCube"
+srcDir = "ExtendedCube"
+roots = ["EC", "ECBridge"]
+
+[[lean_lib]]
+name = "GirthFive"
+srcDir = "GirthFive"
+roots = ["Cage202", "Extra242", "Firm1", "Firm2", "GirthFive", "Provisional"]
+
+[[lean_lib]]
+name = "LinearTuran"
+srcDir = "LinearTuran"
+roots = ["Turan", "TuranAudit"]
+
+[[lean_lib]]
+name = "Lottery649"
+srcDir = "Lottery649"
+roots = ["CheckK49b", "K49b", "K49b_Closed0", "K49b_Closed1", "K49b_Data", "K49b_R0", "K49b_R1", "K49b_R2", "K49b_R3", "K49b_R4", "K49b_R5", "K49b_R6", "K49b_R7", "K49b_Reps", "K49b_S0", "K49b_S1", "K49b_S2", "K49b_S3", "K49b_T0", "K49b_T1", "K49b_T2", "K49b_T3", "Lotto", "Sym"]
+
+[[lean_lib]]
+name = "NotFirst"
+srcDir = "NotFirst"
+roots = ["DiffPoset", "Hegarty", "HegartyBridge", "Hued", "HuedAudit", "MS"]
+
+[[lean_lib]]
+name = "PartiteSaturation"
+srcDir = "PartiteSaturation"
+roots = ["C24", "PS"]
+
+[[lean_lib]]
+name = "PermutationPolytopes"
+srcDir = "PermutationPolytopes"
+roots = ["FreeSum56", "FreeSumSanity", "OnlyIf57", "OnlyIfSanity", "Poly", "PolySanity", "Q12", "Q55", "Wedge57"]
+
+[[lean_lib]]
+name = "RadoNumbers"
+srcDir = "RadoNumbers"
+roots = ["Rado", "RadoBridge"]
+
+[[lean_lib]]
+name = "TernaryCodes"
+srcDir = "TernaryCodes"
+roots = ["Code72", "DerivedP70", "DerivedP71", "DerivedS70", "DerivedS71", "Neg"]
+# These files use `native_decide`, which this Lean version refuses unless it is allowed here.
+leanOptions = { trustEvalAsAxioms = true }

@@ -1,0 +1,572 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\title{Two conjectures on partite saturation\\ of complete graphs are false}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Girão, Kittipassorn and Popielarz studied the least number of edges in a $K_r$-partite-saturated $k$-partite graph with $n$ vertices in each part. This number is $\alpha(k,r)n+o(n)$, and they bounded $\alpha(k,r)$ from above by means of a second parameter: $\beta_2(k,r)$, the least order of a $K_r$-free $k$-partite graph in which any $k-2$ parts contain a $K_{r-1}$. They conjectured that $\beta_2(k,r)=4r-k-2$ for $2\le r<k<2r-1$ (Conjecture 13) and that $\alpha(k,r)=(k-1)(4r-k-6)$ for $5<r<k<2r-4$ (Conjecture 24). We show that both are false. Conjecture 13 holds exactly when $k=2r-2$ or $(k,r)\in\{(5,4),(6,5)\}$; the two sporadic values rest on a finite computation. Conjecture 24 fails for every pair in the published range $5<r<k<2r-4$; the first case is $\alpha(7,6)\le 60$ instead of $66$. We also show that $\beta_2(2r-3,r)=2r$ for $r\ge5$ and, with a small exact computation, that $\beta_2(k,k-1)\le(5k-7)/2$ for odd $k\ge7$, where Conjecture 13 predicts $3k-6$. The disproofs of both conjectures are verified in Lean; the values for which Conjecture 13 is true and the last two results are not.
+\end{abstract}
+\aistatement
+
+\section{Introduction}
+
+\subsection{Definitions and the published statements}
+A \emph{$k$-partite graph} here is a graph together with a fixed partition of its vertex set into $k$ independent sets, called \emph{parts}. Parts may be empty; Girão, Kittipassorn and Popielarz use this themselves when they add empty parts to a graph. Two vertices in different parts form a \emph{cross pair}. A cross pair that is not an edge is a \emph{cross non-edge}. We write $\alpha(H)$ for the independence number of a graph $H$; this should not be confused with the function $\alpha(k,r)$ below.
+
+A $k$-partite graph $G$ is \emph{$K_r$-partite-saturated} if it is $K_r$-free and adding any cross non-edge creates a $K_r$. Let $\mathrm{sat}(n,k,r)$ be the least number of edges of a $K_r$-partite-saturated $k$-partite graph with exactly $n$ vertices in each part. The following is from \cite{GKP}.
+\begin{itemize}[leftmargin=1.5em]
+\item For $k\ge r\ge3$, $\alpha(k,r)$ is the minimum number of edges between $X$ and its complement, over all $K_r$-partite-saturated $k$-partite graphs $G$ and all independent sets $X$ of $G$ with exactly one vertex in each part. Theorem 1 of \cite{GKP} states that $\mathrm{sat}(n,k,r)=\alpha(k,r)n+o(n)$.
+\item For $k\ge r\ge2$ and $1\le i\le k-r+1$, $\beta_i(k,r)$ is ``the minimum number of vertices in a $K_r$-free $k$-partite graph such that the subgraph'' induced by any $k-i$ parts contains a $K_{r-1}$. We need only $i=2$, so $k\ge r+1$.
+\end{itemize}
+The two parameters are linked by Proposition 7 of \cite{GKP}, whose upper bound is $\alpha(k,r)\le(k-1)\beta_2(k,r-1)$. Proposition 12 there is the bound $\beta_2(k,r)\le4r-k-2$ for $2\le r<k<2r-1$, and Corollary 17 is $\beta_2(k,r)=2r-1$ for $k\ge2r-1$. The two conjectures are as follows.
+
+\begin{conjecture}[{\cite[Conjecture 13]{GKP}}]\label{c13}
+$\beta_2(k,r)=4r-k-2$ for $2\le r<k<2r-1$.
+\end{conjecture}
+\begin{conjecture}[{\cite[Conjecture 24]{GKP}}]\label{c24}
+$\alpha(k,r)=(k-1)(4r-k-6)$ for $5<r<k<2r-4$.
+\end{conjecture}
+The right-hand side in Conjecture~\ref{c24} is $(k-1)$ times the value that Conjecture~\ref{c13} predicts for $\beta_2(k,r-1)$, and it is an upper bound for $\alpha(k,r)$ by the results just quoted.
+
+\subsection{Results}
+
+\begin{theorem}\label{t1}
+Let $2\le r<k<2r-1$. Then $\beta_2(k,r)=4r-k-2$ if and only if $k=2r-2$ or $(k,r)\in\{(5,4),(6,5)\}$. For all other pairs in this range, $\beta_2(k,r)\le4r-k-3$.
+\end{theorem}
+The equalities $\beta_2(5,4)=9$ and $\beta_2(6,5)=12$ depend on a computer search (Section~\ref{sec:small}); everything else in Theorem~\ref{t1} is proved by hand, using Hajnal's theorem on $\alpha$-critical graphs.
+
+\begin{theorem}\label{t2}
+$\alpha(k,r)\le(k-1)(4r-k-7)<(k-1)(4r-k-6)$ for all $6\le r\le k\le2r-5$ with $(k,r)\ne(6,6)$. In particular Conjecture~\ref{c24} fails for every pair in its range $5<r<k<2r-4$.
+\end{theorem}
+\begin{theorem}\label{t3}
+$\beta_2(2r-2,r)=2r$ for $r\ge3$, and $\beta_2(2r-3,r)=2r$ for $r\ge5$.
+\end{theorem}
+\begin{theorem}[computer assisted]\label{t4}
+$\beta_2(k,k-1)\le(5k-7)/2$ for every odd $k\ge7$.
+\end{theorem}
+The value predicted by Conjecture~\ref{c13} for $\beta_2(k,k-1)$ is $3k-6$. Proposition 20 of \cite{GKP}, in our notation, says that either $\beta_2(k,k-1)=3k-6$ for all $k\ge3$, or $\beta_2(k,k-1)\le(c+o(1))k$ for some constant $c<3$. The first alternative fails, already because $\beta_2(7,6)\le14$ by Theorem~\ref{t1}, so the second one holds. Theorem~\ref{t4} shows that $c=5/2$ is possible.
+
+\begin{remark}[The range of Conjecture~\ref{c24}]\label{rem:thesis}
+According to the checking session described in Section~\ref{sec:checks}, Popielarz's thesis \cite{Pop} states this conjecture as its Conjecture 2.24 with the wider range $5\le r\le k\le2r-4$. That version is false too, by Theorem~\ref{t2}, but we do not settle every pair in it. The pairs left are $k=2r-4$ (for every $r\ge5$), $(5,5)$ and $(6,6)$. In each of these, $\beta_2(k,r-1)$ equals the value in Conjecture~\ref{c13}, by Theorem~\ref{t1}, so Proposition 7 of \cite{GKP} gives exactly the conjectured number and nothing smaller. We therefore speak only of every pair in the \emph{published} range.
+\end{remark}
+
+\subsection{Organisation}
+Section~\ref{sec:lemmas} contains two constructions that make new graphs from old. Section~\ref{sec:graphs} prints four explicit graphs, with certificates that can be checked by hand. Section~\ref{sec:fail} combines them. Section~\ref{sec:lower} proves the lower bounds, Section~\ref{sec:alpha} treats Conjecture~\ref{c24}, and Section~\ref{sec:five} proves Theorem~\ref{t4}. Sections~\ref{sec:lean} and \ref{sec:checks} describe the formal and computer checks, and the last two sections treat related work and limits.
+
+\section{Two constructions}\label{sec:lemmas}
+
+\begin{definition}
+Let $k\ge2$, $r\ge1$, $N\ge0$. A $k$-partite graph is \emph{$(k,r,N)$-good} if it has $N$ vertices, is $K_r$-free, and still contains a $K_{r-1}$ after the deletion of any two parts.
+\end{definition}
+Here $K_0$ is the empty clique, contained in every graph. For $k>r\ge2$, $\beta_2(k,r)$ is the least $N$ for which a $(k,r,N)$-good graph exists. If $r\ge2$, adding an isolated vertex to some part of a $(k,r,N)$-good graph gives a $(k,r,N+1)$-good graph, so a good graph exists for every $N\ge\beta_2(k,r)$. In a good graph a $K_{r-1}$ also survives the deletion of just one part, as we may delete a second part as well. Hence adding an empty part keeps a graph good, and
+\begin{equation}\label{eq:mono}
+\beta_2(k+1,r)\le\beta_2(k,r)\qquad(k>r\ge2).
+\end{equation}
+It is convenient to say that a $(k,r,N)$-good graph \emph{saves} $4r-k-2-N$. Conjecture~\ref{c13} says that no good graph in its range has positive saving.
+
+\begin{lemma}\label{lemA}
+For $i=1,2$ let $G_i$ be a $(k_i,r_i,N_i)$-good graph, with $k_i\ge2$ and $r_i\ge1$. Then there is a $(k_1+k_2,\;r_1+r_2+1,\;N_1+N_2+6)$-good graph. Its saving is the sum of the savings of $G_1$ and $G_2$.
+\end{lemma}
+For $k_i=r_i+1$ this is Lemma 21 of \cite{GKP}.
+\begin{proof}
+Let $A_i\ne B_i$ be two parts of $G_i$. Take the disjoint union of $G_1$ and $G_2$ with all $k_1+k_2$ parts, and join every vertex of $G_1$ to every vertex of $G_2$. Add new vertices $x_i,y_i$ to $A_i$ and $z_i$ to $B_i$, for $i=1,2$. Join each new vertex to all old vertices outside its own part. Among the new vertices take the six edges
+\[x_1z_1,\quad x_2z_2,\quad y_1y_2,\quad y_1z_2,\quad z_1y_2,\quad z_1z_2 .\]
+Each of them joins two different parts. They form the $4$-cycle $y_1y_2z_1z_2$ with a pendant edge at $z_1$ and one at $z_2$, so there is no triangle among the new vertices. Call the result $G$.
+
+\emph{Clique number.} A clique of $G$ has at most $r_1-1$ vertices in $G_1$, at most $r_2-1$ in $G_2$ and at most $2$ new vertices, hence at most $r_1+r_2$ in total. So $G$ is $K_{r_1+r_2+1}$-free.
+
+\emph{Deleting two parts $P,Q$.} We need a clique with $r_1+r_2$ vertices that avoids $P$ and $Q$. If $uu'$ is an edge between new vertices, $C_1$ is an $(r_1-1)$-clique of $G_1$, $C_2$ is an $(r_2-1)$-clique of $G_2$, and neither clique meets the parts of $u$ and $u'$, then $C_1\cup C_2\cup\{u,u'\}$ is a clique of that size.
+
+If $P$ and $Q$ are both parts of $G_1$, take $u=x_2$ and $u'=z_2$, let $C_1$ avoid $P$ and $Q$, and let $C_2$ avoid $A_2$ and $B_2$. The case that both are parts of $G_2$ is symmetric.
+
+If $P$ is a part of $G_1$ and $Q$ is a part of $G_2$, let $u=y_1$ if $P\ne A_1$ and $u=z_1$ if $P=A_1$; let $u'=y_2$ if $Q\ne A_2$ and $u'=z_2$ if $Q=A_2$. In all four cases $uu'$ is one of the six edges, $u\notin P$ and $u'\notin Q$. Let $C_1$ avoid $P$ and the part of $u$, and let $C_2$ avoid $Q$ and the part of $u'$. These cliques exist because $G_1$ and $G_2$ are good.
+
+\emph{Saving.} $4(r_1+r_2+1)-(k_1+k_2)-2=\sum_{i=1}^2(4r_i-k_i-2)+6$.
+\end{proof}
+
+The graph with two empty parts and no vertices is $(2,1,0)$-good and saves $0$. Lemma~\ref{lemA} with this graph as $G_1$ turns a $(k,r,N)$-good graph into a $(k+2,r+2,N+6)$-good graph with the same saving.
+
+\begin{lemma}\label{lemB}
+Let $r\ge2$ and $k\ge3$. If there is a $(k,r,N)$-good graph, then there is a $(k+2,r+1,N+2)$-good graph. The saving is the same.
+\end{lemma}
+\begin{proof}
+Start with a $(k,r,N)$-good graph and add cross non-edges as edges, one at a time, as long as the graph stays $K_r$-free. The final graph $G$ is still $(k,r,N)$-good.
+
+We claim that $G$ has a cross non-edge. As $r\ge2$ and $G$ contains a $K_{r-1}$, it has a vertex $v$. Let $T$ be an $(r-1)$-clique of $G$ avoiding the part of $v$. If all cross pairs were edges, $T\cup\{v\}$ would be a $K_r$, a contradiction. Let $ab$ be a cross non-edge. By the choice of $G$, adding $ab$ creates a $K_r$, so there is an $(r-2)$-clique $C$ all of whose vertices are adjacent to both $a$ and $b$.
+
+Construct $G'$ from $G$ as follows. Add the edge $ab$. Add two new parts $\{x\}$ and $\{y\}$. Join $x$ to all old vertices except $a$, and $y$ to all old vertices except $b$. Do not join $x$ and $y$.
+
+\emph{Clique number.} Let $Q$ be a clique of $G'$. It contains at most one of $x,y$. If $x\in Q$, then $a\notin Q$, so $Q\setminus\{x\}$ is a clique of $G$ and $|Q|\le(r-1)+1=r$. The case $y\in Q$ is symmetric. If $x,y\notin Q$, then $Q\setminus\{a\}$ is a clique of $G$, and again $|Q|\le r$. So $G'$ is $K_{r+1}$-free.
+
+\emph{Deleting two parts.} We need a clique with $r$ vertices in each case.
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item $\{x\}$ and $\{y\}$ deleted: take $C\cup\{a,b\}$.
+\item $\{x\}$ and an old part $P$ deleted: take an $(r-1)$-clique of $G$ that avoids $P$ and the part of $b$ (if $b\in P$, avoid $P$ and any other part), and add $y$.
+\item $\{y\}$ and an old part $P$ deleted: the same with $a$ and $x$ in place of $b$ and $y$.
+\item Two old parts deleted: take an $(r-1)$-clique $K$ of $G$ avoiding them. As $ab$ is not an edge of $G$, $K$ does not contain both $a$ and $b$. Add $x$ if $a\notin K$, and $y$ otherwise.
+\end{itemize}
+
+\emph{Saving.} $4(r+1)-(k+2)-2=(4r-k-2)+2$.
+\end{proof}
+
+\section{Four explicit graphs}\label{sec:graphs}
+
+\begin{proposition}\label{prop:graphs}
+There are $(7,5,10)$-, $(8,6,13)$-, $(7,6,14)$- and $(8,7,17)$-good graphs. Each of them saves $1$.
+\end{proposition}
+We print the graphs. In each, the vertices are $0,1,\dots,N-1$, a hyphen joins the two ends of an edge or non-edge and consecutive vertices of a cycle, and the parts are $V_1,V_2,\dots$ in the order listed. \emph{Every cross pair is an edge except those in the list of cross non-edges.} The proof has two parts for each graph.
+
+\emph{$K_r$-freeness.} Let $\overline G$ be the complement of $G$ on all $N$ vertices; its edges are the cross non-edges and all pairs inside parts. A clique of $G$ is an independent set of $\overline G$. If the vertex set is covered by disjoint sets, each of which carries an odd cycle of $\overline G$ or is an edge of $\overline G$, then an independent set has at most $\ell$ vertices on a cycle of length $2\ell+1$ and at most $1$ on an edge. We print such covers.
+
+\emph{Cliques after deletion of two parts.} The tables list $(r-1)$-cliques of $G$. An entry ``$125:\{4,6,8,9\}$'' means that $\{4,6,8,9\}$ is a clique of $G$ that misses the parts $V_1$, $V_2$ and $V_5$, and so survives the deletion of any two of these. To check a table, check that no cross non-edge lies inside a listed clique, that a clique has at most one vertex in each part and misses the parts shown, and that every pair of indices occurs in some entry.
+
+\subsection{The \texorpdfstring{$(7,5,10)$}{(7,5,10)}-good graph}
+Parts: $\{0,1\},\{2,3\},\{4,5\},\{6\},\{7\},\{8\},\{9\}$. The $10$ cross non-edges are
+\[0\text{-}2,\ \ 0\text{-}8,\ \ 1\text{-}7,\ \ 1\text{-}9,\ \ 2\text{-}6,\ \ 3\text{-}4,\ \ 3\text{-}9,\ \ 4\text{-}7,\ \ 5\text{-}6,\ \ 5\text{-}8 .\]
+The complement $\overline G$ has $13$ edges: the two $5$-cycles $0\text{-}2\text{-}6\text{-}5\text{-}8$ and $1\text{-}7\text{-}4\text{-}3\text{-}9$, and the three edges $0\text{-}1$, $2\text{-}3$, $4\text{-}5$ inside parts (Figure~\ref{fig:h}). So $\alpha(\overline G)\le2+2=4$ and $G$ is $K_5$-free. The $4$-cliques are:
+\begin{center}\small\begin{tabular}{r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l}
+125 & $\{4,6,8,9\}$ & 236 & $\{0,6,7,9\}$ & 357 & $\{1,3,6,8\}$ \\
+134 & $\{2,7,8,9\}$ & 246 & $\{0,5,7,9\}$ & 457 & $\{1,2,4,8\}$ \\
+137 & $\{3,6,7,8\}$ & 256 & $\{0,4,6,9\}$ & 467 & $\{0,3,5,7\}$ \\
+146 & $\{2,5,7,9\}$ & 257 & $\{1,4,6,8\}$ & \multicolumn{2}{l}{} \\
+\end{tabular}\end{center}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9,every node/.style={circle,draw,inner sep=1.5pt,minimum size=15pt,font=\small}]
+\node (v0) at (90:3.2) {0};\node (v2) at (210:3.2) {2};\node (v5) at (330:3.2) {5};
+\node (v1) at (90:1.45) {1};\node (v3) at (210:1.45) {3};\node (v4) at (330:1.45) {4};
+\node (v8) at (30:1.75) {8};\node (v6) at (270:1.75) {6};
+\node (v9) at (150:0.72) {9};\node (v7) at (30:0.72) {7};
+\draw (v0)--(v2)--(v6)--(v5)--(v8)--(v0);
+\draw (v1)--(v7)--(v4)--(v3)--(v9)--(v1);
+\draw[line width=2pt] (v0)--(v1) (v2)--(v3) (v4)--(v5);
+\end{tikzpicture}
+\caption{The complement of the $(7,5,10)$-good graph. Thick edges join vertices of the same part; the vertices $6,7,8,9$ are parts on their own. It is a triangular prism with four edges subdivided once.}\label{fig:h}
+\end{figure}
+
+\subsection{The \texorpdfstring{$(8,6,13)$}{(8,6,13)}-good graph}
+Parts: $\{0,1,2\},\{3,4,5\},\{6,7\},\{8\},\{9\},\{10\},\{11\},\{12\}$. The $14$ cross non-edges are
+\[0\text{-}6,\ 0\text{-}9,\ 1\text{-}5,\ 1\text{-}11,\ 2\text{-}7,\ 2\text{-}12,\ 3\text{-}8,\ 3\text{-}9,\ 4\text{-}10,\ 4\text{-}12,\ 5\text{-}10,\ 5\text{-}11,\ 6\text{-}8,\ 7\text{-}10 .\]
+The vertex set is covered by the cycles $0\text{-}6\text{-}8\text{-}3\text{-}9$, $\;1\text{-}5\text{-}11$ and $2\text{-}7\text{-}10\text{-}4\text{-}12$ of $\overline G$, so $\alpha(\overline G)\le2+1+2=5$. The $5$-cliques are:
+\begin{center}\small\begin{tabular}{r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l}
+123 & $\{8,9,10,11,12\}$ & 237 & $\{1,8,9,10,12\}$ & 368 & $\{2,4,8,9,11\}$ \\
+124 & $\{6,9,10,11,12\}$ & 247 & $\{1,6,9,10,12\}$ & 456 & $\{0,3,7,11,12\}$ \\
+145 & $\{3,6,10,11,12\}$ & 248 & $\{2,6,9,10,11\}$ & 567 & $\{0,5,7,8,12\}$ \\
+167 & $\{5,7,8,9,12\}$ & 256 & $\{0,7,8,11,12\}$ & 568 & $\{0,4,7,8,11\}$ \\
+168 & $\{4,7,8,9,11\}$ & 345 & $\{0,3,10,11,12\}$ & 678 & $\{1,4,7,8,9\}$ \\
+\end{tabular}\end{center}
+
+\subsection{The \texorpdfstring{$(7,6,14)$}{(7,6,14)}-good graph}\label{sec:g76}
+Parts: $\{0,1\},\{2,3\},\{4,5\},\{6,7\},\{8,9\},\{10,11\},\{12,13\}$. The $14$ cross non-edges are
+\[0\text{-}10,\ 0\text{-}13,\ 1\text{-}2,\ 1\text{-}8,\ 2\text{-}8,\ 3\text{-}4,\ 3\text{-}12,\ 4\text{-}7,\ 5\text{-}9,\ 5\text{-}11,\ 6\text{-}9,\ 6\text{-}10,\ 7\text{-}13,\ 11\text{-}12 .\]
+We show that $\alpha(\overline G)\le5$. The set $\{1,2,8\}$ is a triangle of $\overline G$, and in $\overline G$ the vertices $1,2,8$ are adjacent to $0,3,9$ respectively. Let $R$ be the set of the other $11$ vertices and let $I$ be an independent set of $\overline G$. We use the following covers by cycles and edges of $\overline G$.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Set & Cover & Bound for $|I\cap\text{set}|$\\
+\midrule
+$R$ & $0\text{-}10\text{-}6\text{-}7\text{-}13$; $\;3\text{-}4$; $\;5\text{-}9$; $\;11\text{-}12$ & $2+1+1+1=5$\\
+$R\setminus\{0\}$ & $3\text{-}4\text{-}7\text{-}13\text{-}12$; $\;5\text{-}9\text{-}6\text{-}10\text{-}11$ & $2+2=4$\\
+$R\setminus\{3\}$ & $0\text{-}10\text{-}11\text{-}12\text{-}13$; $\;4\text{-}5\text{-}9\text{-}6\text{-}7$ & $2+2=4$\\
+$R\setminus\{9\}$ & $0\text{-}10\text{-}6\text{-}7\text{-}13$; $\;3\text{-}4\text{-}5\text{-}11\text{-}12$ & $2+2=4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+If $I$ misses $\{1,2,8\}$, the first line gives $|I|\le5$. Otherwise $I$ contains exactly one of $1,2,8$, and then it does not contain $0$, $3$ or $9$ respectively; the matching line gives $|I|\le1+4=5$. So $G$ is $K_6$-free. The $5$-cliques, one for each pair of parts, are:
+\begin{center}\small\begin{tabular}{r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l}
+12 & $\{4,6,8,11,13\}$ & 24 & $\{1,4,9,10,12\}$ & 37 & $\{0,2,7,9,11\}$ \\
+13 & $\{2,7,9,10,12\}$ & 25 & $\{1,4,6,11,13\}$ & 45 & $\{1,3,5,10,13\}$ \\
+14 & $\{2,4,9,10,12\}$ & 26 & $\{0,4,6,8,12\}$ & 46 & $\{0,2,4,9,12\}$ \\
+15 & $\{2,4,6,11,13\}$ & 27 & $\{0,4,6,8,11\}$ & 47 & $\{0,2,4,9,11\}$ \\
+16 & $\{3,5,6,8,13\}$ & 34 & $\{1,3,9,10,13\}$ & 56 & $\{0,2,4,6,12\}$ \\
+17 & $\{3,5,7,8,10\}$ & 35 & $\{1,3,6,11,13\}$ & 57 & $\{0,2,4,6,11\}$ \\
+23 & $\{1,7,9,10,12\}$ & 36 & $\{0,2,7,9,12\}$ & 67 & $\{0,3,5,6,8\}$ \\
+\end{tabular}\end{center}
+
+\subsection{The \texorpdfstring{$(8,7,17)$}{(8,7,17)}-good graph}
+Parts: $\{0,1,2\},\{3,4\},\{5,6\},\{7,8\},\{9,10\},\{11,12\},\{13,14\},\{15,16\}$. The $20$ cross non-edges are
+\begin{gather*}
+0\text{-}7,\ 0\text{-}9,\ 1\text{-}4,\ 1\text{-}6,\ 1\text{-}11,\ 2\text{-}3,\ 2\text{-}5,\ 2\text{-}14,\ 3\text{-}10,\ 4\text{-}11,\\
+5\text{-}8,\ 5\text{-}13,\ 5\text{-}16,\ 6\text{-}10,\ 6\text{-}14,\ 7\text{-}9,\ 8\text{-}16,\ 12\text{-}13,\ 12\text{-}15,\ 13\text{-}15 .
+\end{gather*}
+The vertex set is covered by the cycles $0\text{-}7\text{-}9$, $\;1\text{-}4\text{-}11$, $\;2\text{-}3\text{-}10\text{-}6\text{-}14$, $\;5\text{-}8\text{-}16$ and $12\text{-}13\text{-}15$ of $\overline G$, so $\alpha(\overline G)\le1+1+2+1+1=6$ and $G$ is $K_7$-free. The $6$-cliques, one for each pair of parts, are:
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l@{\qquad}r@{\;:\;\;}l}
+12 & $\{5,7,10,11,14,15\}$ & 26 & $\{1,5,7,10,14,15\}$ & 47 & $\{2,4,6,9,12,16\}$ \\
+13 & $\{3,8,9,11,14,15\}$ & 27 & $\{2,6,8,9,11,15\}$ & 48 & $\{0,4,5,10,12,14\}$ \\
+14 & $\{3,5,9,11,14,15\}$ & 28 & $\{1,5,7,10,12,14\}$ & 56 & $\{1,3,5,7,14,15\}$ \\
+15 & $\{3,5,7,11,14,15\}$ & 34 & $\{0,4,10,12,14,16\}$ & 57 & $\{0,3,6,8,11,15\}$ \\
+16 & $\{4,5,7,10,14,15\}$ & 35 & $\{0,3,8,11,14,15\}$ & 58 & $\{0,3,6,8,11,13\}$ \\
+17 & $\{3,6,8,9,11,15\}$ & 36 & $\{0,4,8,10,14,15\}$ & 67 & $\{2,4,6,8,9,15\}$ \\
+18 & $\{3,6,8,9,11,13\}$ & 37 & $\{2,4,7,10,12,16\}$ & 68 & $\{2,4,6,8,9,13\}$ \\
+23 & $\{0,8,10,11,14,15\}$ & 38 & $\{0,4,8,10,12,14\}$ & 78 & $\{2,4,6,8,9,12\}$ \\
+24 & $\{0,5,10,11,14,15\}$ & 45 & $\{0,3,5,11,14,15\}$ & \multicolumn{2}{l}{} \\
+25 & $\{2,6,7,11,13,16\}$ & 46 & $\{0,4,5,10,14,15\}$ & \multicolumn{2}{l}{} \\
+\end{tabular}\end{center}
+
+\section{Where Conjecture~\ref{c13} fails}\label{sec:fail}
+
+\begin{proposition}\label{prop:fail}
+If $2\le r<k<2r-1$, $k\ne2r-2$ and $(k,r)\notin\{(5,4),(6,5)\}$, then $\beta_2(k,r)\le4r-k-3$.
+\end{proposition}
+\begin{proof}
+Put $c=2r-k$. The hypotheses give $c\ge3$ (as $c\ge2$ and $k\neq 2r-2$) and $r\ge c+1$ (as $r<k$). Lemma~\ref{lemB} replaces $(k,r)$ by $(k+2,r+1)$, so it keeps $c$, raises $r$ by one and keeps the saving. For a fixed $c$ it is therefore enough to find a good graph with saving $1$ at the smallest $r$ needed.
+
+\emph{$c=3$.} The pair with $r=4$ is $(5,4)$, which is excluded. For $r\ge5$ start from the $(7,5,10)$-good graph.
+
+\emph{$c=4$.} The pair with $r=5$ is $(6,5)$, which is excluded. For $r\ge6$ start from the $(8,6,13)$-good graph.
+
+\emph{$c\ge5$.} The pair with the smallest $r$ is $(c+2,c+1)$. For $c=5$ and $c=6$ it is $(7,6)$ and $(8,7)$, for which Proposition~\ref{prop:graphs} gives graphs with saving $1$. Lemma~\ref{lemA} with the $(2,1,0)$-good graph leads from $(c+2,c+1)$ to $(c+4,c+3)=((c+2)+2,(c+2)+1)$ with the same saving. By induction there is a graph with saving $1$ at $(c+2,c+1)$ for every $c\ge5$, and Lemma~\ref{lemB} gives all larger $r$.
+\end{proof}
+
+For completeness we note that the bound $\beta_2(k,r)\le4r-k-2$ of \cite[Proposition 12]{GKP} for the remaining pairs also follows from the two lemmas. The edgeless graph with three parts of one vertex is $(3,2,3)$-good, and it saves $0$. Lemma~\ref{lemA} gives $(4,3,6)$- and $(5,4,9)$-good graphs from the pairs $(2,1,0),(2,1,0)$ and $(2,1,0),(3,2,3)$, and then a $(6,5,12)$-good graph from $(2,1,0),(4,3,6)$. Lemma~\ref{lemB}, applied $r-3$ times to the $(4,3,6)$-good graph, gives a $(2r-2,r,2r)$-good graph for every $r\ge3$. Thus
+\begin{equation}\label{eq:upper}
+\beta_2(5,4)\le9,\qquad\beta_2(6,5)\le12,\qquad\beta_2(2r-2,r)\le2r\quad(r\ge3).
+\end{equation}
+
+\section{Lower bounds}\label{sec:lower}
+
+\subsection{The bound \texorpdfstring{$\beta_2(k,r)\ge2r$}{beta2(k,r) >= 2r}}
+A graph $H$ is \emph{$\alpha$-critical} if $\alpha(H-e)=\alpha(H)+1$ for every edge $e$ of $H$. We use a theorem of Hajnal \cite{Haj}, as it is stated in \cite[Theorem A]{GL}. There it reads $\deg(x)\le2\tau-n+1$ for a graph of order $n$ without isolated vertices that is critical for the vertex cover number $\tau$. As $\tau=n-\alpha$, this is the following statement.
+
+\begin{theorem}[Hajnal]\label{haj}
+Let $H$ be an $\alpha$-critical graph with $n$ vertices and no isolated vertex. Then every vertex of $H$ has degree at most $n-2\alpha(H)+1$.
+\end{theorem}
+
+\begin{proposition}\label{prop:2r}
+If $2\le r<k\le2r-2$, then $\beta_2(k,r)\ge2r$.
+\end{proposition}
+In \cite{GKP} the inequality $\beta_2(k,r)\ge2r-1$ is contained in the proof of Corollary 17; the point here is the extra $1$.
+\begin{proof}
+Suppose that there is a $(k,r,N)$-good graph with $N\le2r-1$. Adding isolated vertices, we may assume $N=2r-1$. Let $H_0$ be its complement on all $N$ vertices. Then
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\alpha(H_0)=r-1$, and
+\item $\alpha(H_0-P-Q)=r-1$ for any two parts $P,Q$.
+\end{enumerate}
+Delete edges of $H_0$ one at a time as long as the independence number stays $r-1$, and let $H$ be the final graph. Property (ii) still holds for $H$: deleting edges does not lower the independence number of $H_0-P-Q$, and it stays at most $\alpha(H)=r-1$. (The parts need not be cliques of $H$; this is not used.) By construction $H$ is $\alpha$-critical, since deleting one edge raises the independence number by at most one. Also $N=2\alpha(H)+1$.
+
+\emph{No isolated vertices.} An isolated vertex $z$ lies in every maximum independent set. Deleting the part of $z$ and any other part would lower the independence number, against (ii).
+
+\emph{Structure of $H$.} By Theorem~\ref{haj} all degrees are at most $N-2\alpha(H)+1=2$, so each component is a path with at least two vertices or a cycle. Each component is itself $\alpha$-critical. A path with $m\ge3$ vertices is not: if $m$ is odd, deleting an end edge leaves paths with $1$ and $m-1$ vertices and independence number $1+\frac{m-1}2=\lceil m/2\rceil$; if $m$ is even, deleting the second edge leaves paths with $2$ and $m-2$ vertices and independence number $\frac m2$. An even cycle is not $\alpha$-critical either, since deleting an edge gives a path with the same number of vertices and the same independence number. So each component is a $K_2$ or an odd cycle.
+
+\emph{No $K_2$ component.} If $\{u,v\}$ is a component with the single edge $uv$, every maximum independent set contains $u$ or $v$. Deleting the parts of $u$ and $v$ (and one more part, if these two are the same) would lower the independence number, against (ii).
+
+\emph{Only one cycle.} An odd cycle $C$ satisfies $|C|-2\alpha(C)=1$. Summing over the components, $N-2\alpha(H)=1$ is the number of components. So $H$ is a cycle with $2r-1$ vertices.
+
+\emph{Contradiction.} There are at most $2r-2$ parts, so some part contains two vertices $u,v$. Removing $u$ and $v$ from the cycle leaves two paths, one of them possibly empty, with $2r-3$ vertices together. Exactly one of them has an odd number of vertices. Let $w$ be an end vertex of this path. Removing $w$ as well leaves two paths of even order with $2r-4$ vertices together, and their independence numbers add up to $r-2$. Now delete the part of $u$ and $v$ and the part of $w$ (or any other part, if $w$ is in the same part). What remains is an induced subgraph of these two paths, so its independence number is at most $r-2$. This contradicts (ii).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t3}]
+The lower bounds are Proposition~\ref{prop:2r}; note that $r<2r-2$ for $r\ge3$ and $r<2r-3$ for $r\ge4$. The upper bound for $k=2r-2$ is \eqref{eq:upper}. For $k=2r-3$ and $r\ge5$, Proposition~\ref{prop:fail} gives $\beta_2(k,r)\le4r-(2r-3)-3=2r$.
+\end{proof}
+
+\subsection{The pairs \texorpdfstring{$(5,4)$ and $(6,5)$}{(5,4) and (6,5)}}\label{sec:small}
+
+\begin{proposition}[by computer]\label{prop:small}
+$\beta_2(5,4)=9$ and $\beta_2(6,5)=12$.
+\end{proposition}
+\begin{proof}
+The upper bounds are \eqref{eq:upper}. As isolated vertices may be added, it remains to show that there is no $(5,4,8)$-good and no $(6,5,11)$-good graph. In both cases $k-2=r-1$. A $K_{r-1}$ in $k-2$ parts then uses all of these parts, so no part of a good graph is empty. The order of the parts does not matter, so we need the partitions of $8$ into $5$ positive integers and those of $11$ into $6$ positive integers:
+\begin{align*}
+8&:\ 41111,\ 32111,\ 22211;\\
+11&:\ 611111,\ 521111,\ 431111,\ 422111,\ 332111,\ 322211,\ 222221.
+\end{align*}
+For $8$ vertices the number of cross pairs is $22$, $24$ and $25$ in the three cases. A program without a solver went through all $2^{22}$, $2^{24}$ and $2^{25}$ graphs and found $3\,472\,998$, $13\,034\,022$ and $24\,761\,972$ $K_4$-free ones, none of them good.
+
+For $11$ vertices, the existence of a good graph with given part sizes was written as a propositional formula. All seven formulas are unsatisfiable. The solver CaDiCaL produced a proof for each, and DRAT-trim \cite{WHH} verified all seven proofs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t1}]
+For $k=2r-2$ we have $r\ge3$ (since $r<k$) and $4r-k-2=2r=\beta_2(k,r)$ by Theorem~\ref{t3}. The two sporadic pairs are Proposition~\ref{prop:small}, as $4\cdot4-5-2=9$ and $4\cdot5-6-2=12$. All other pairs are Proposition~\ref{prop:fail}.
+\end{proof}
+
+\begin{remark}[Exact values for $r\le6$]\label{rem:exact}
+The same method shows $\beta_2(7,6)=14$ and $\beta_2(8,6)=13$, so the explicit graphs for these two pairs are smallest possible. For $(7,6)$ again $k-2=r-1$, no part is empty, and the formulas for the $11$ partitions of $13$ into $7$ positive integers are unsatisfiable. For $(8,6)$, the formulas for the $5$ partitions of $12$ into $8$ positive integers are unsatisfiable; and an $(8,6,12)$-good graph with an empty part would give a $(7,6,12)$-good graph, which does not exist by the case $(7,6)$. All $16$ proofs were verified with DRAT-trim. Together with Theorems~\ref{t1} and \ref{t3} this gives all values in the range $2\le r<k<2r-1$ with $r\le6$:
+\begin{center}
+\begin{tabular}{l*{10}{c}}
+\toprule
+$(k,r)$&$(4,3)$&$(5,4)$&$(6,4)$&$(6,5)$&$(7,5)$&$(8,5)$&$(7,6)$&$(8,6)$&$(9,6)$&$(10,6)$\\
+\midrule
+$\beta_2(k,r)$&6&9&8&12&\textbf{10}&10&\textbf{14}&\textbf{13}&\textbf{12}&12\\
+$4r-k-2$&6&9&8&12&11&10&15&14&13&12\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{remark}
+
+\section{Where Conjecture~\ref{c24} fails}\label{sec:alpha}
+
+We include a proof of the upper bound in Proposition 7 of \cite{GKP}, because everything here rests on it and because it is the form proved in Lean.
+
+\begin{proposition}[{\cite[Proposition 7]{GKP}, upper bound}]\label{prop7}
+Let $k\ge r\ge3$. If there is a $(k,r-1,N)$-good graph, then there are a $K_r$-partite-saturated $k$-partite graph $F$ and an independent set $X$ of $F$ with one vertex in each part, such that exactly $(k-1)N$ edges join $X$ to its complement. Hence $\alpha(k,r)\le(k-1)\beta_2(k,r-1)$.
+\end{proposition}
+\begin{proof}
+Let $G$ be the good graph, with parts $V_1,\dots,V_k$. Add a new vertex $x_i$ to $V_i$ for each $i$, join $x_i$ to all vertices of $G$ outside $V_i$, and let $X=\{x_1,\dots,x_k\}$ be independent. A clique contains at most one vertex of $X$ and at most $r-2$ vertices of $G$, so the graph is $K_r$-free. Now add cross non-edges between vertices of $G$ as edges, one at a time, as long as the graph stays $K_r$-free. Let $F$ be the result.
+
+We check that $F$ is saturated. A cross non-edge between two vertices of $G$ creates a $K_r$, by the choice of $F$. There is no cross non-edge between $X$ and the vertices of $G$. For $i\ne j$, $G$ contains an $(r-2)$-clique avoiding $V_i$ and $V_j$; its vertices are adjacent to $x_i$ and $x_j$, so adding $x_ix_j$ creates a $K_r$.
+
+Each of the $N$ vertices of $G$ is adjacent to exactly $k-1$ vertices of $X$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t2}]
+Let $6\le r\le k\le2r-5$ and $(k,r)\ne(6,6)$. We apply Proposition~\ref{prop:fail} to the pair $(k,s)$ with $s=r-1\ge5$. We have $s<k$, and $2s-k=2r-2-k\ge3$, so $k<2s-1$ and $k\ne2s-2$. The pair is not $(5,4)$ because $s\ge5$, and it is not $(6,5)$ because $(k,r)\ne(6,6)$. So $\beta_2(k,r-1)\le4(r-1)-k-3=4r-k-7$, and Proposition~\ref{prop7} gives $\alpha(k,r)\le(k-1)(4r-k-7)$. If $5<r<k<2r-4$, all conditions hold.
+\end{proof}
+
+\subsection{The first case without \texorpdfstring{$\alpha(k,r)$}{alpha(k,r)}}
+For $(k,r)=(7,6)$ we have $(k-1)(4r-k-6)=66$ and $\alpha(7,6)\le6\cdot10=60$. One can also see the failure directly in terms of $\mathrm{sat}(n,7,6)$, without the definition of $\alpha$ and without Theorem 1 of \cite{GKP}.
+
+\begin{proposition}\label{prop:sat76}
+$\mathrm{sat}(n,7,6)\le60n-52$ for every $n\ge3$.
+\end{proposition}
+\begin{proof}
+Let $G$ be the $(7,5,10)$-good graph of Section~\ref{sec:graphs}, with parts $V_1,\dots,V_7$. It has $42-10=32$ edges. To each $V_i$ add $n-|V_i|\ge1$ new vertices, each joined to all vertices of $G$ outside $V_i$; new vertices are not joined to each other. Every part now has $n$ vertices.
+
+The graph is $K_6$-free, since a clique has at most one new vertex and at most four vertices of $G$. A cross non-edge between new vertices in $V_i$ and $V_j$ creates a $K_6$ together with a $4$-clique of $G$ avoiding $V_i$ and $V_j$. For a cross non-edge $ab$ of $G$, the following table gives a set of five vertices that contains $a$ and $b$ and in which $ab$ is the only non-edge.
+\begin{center}\small
+\begin{tabular}{ll@{\qquad\quad}ll@{\qquad\quad}ll}
+$0\text{-}2$&$\{0,2,5,7,9\}$&$1\text{-}9$&$\{1,2,4,8,9\}$&$3\text{-}9$&$\{0,3,5,7,9\}$\\
+$0\text{-}8$&$\{0,3,6,7,8\}$&$2\text{-}6$&$\{1,2,4,6,8\}$&$4\text{-}7$&$\{0,4,6,7,9\}$\\
+$1\text{-}7$&$\{1,3,6,7,8\}$&$3\text{-}4$&$\{1,3,4,6,8\}$&$5\text{-}6$&$\{0,3,5,6,7\}$\\
+&&$5\text{-}8$&$\{2,5,7,8,9\}$&&\\
+\end{tabular}
+\end{center}
+These five vertices lie in five parts, so a new vertex in a sixth part is adjacent to all of them, and adding $ab$ creates a $K_6$. There are no other cross non-edges, so the graph is $K_6$-partite-saturated.
+
+It has $32+\sum_{i=1}^7(n-|V_i|)(10-|V_i|)$ edges. Since $\sum_i(10-|V_i|)=60$ and $\sum_i|V_i|(10-|V_i|)=3\cdot16+4\cdot9=84$, this is $60n+32-84=60n-52$.
+\end{proof}
+
+\section{The case \texorpdfstring{$k=r+1$}{k = r+1}: slope \texorpdfstring{$5/2$}{5/2}}\label{sec:five}
+
+In this section $r=k-1$. We describe a $k$-partite graph $G$ by the graph $H$ of its cross non-edges, on the same parts. For a set $D$ of parts, a \emph{transversal missing $D$} is a set of vertices with exactly one vertex in each part outside $D$ and none in the parts of $D$. A clique of $G$ with $k-|D|$ vertices is the same thing as a transversal missing some set $D$ that is independent in $H$. Therefore $G$ is $(k,k-1,N)$-good if and only if
+\begin{enumerate}[label=(\roman*),nosep]
+\item no transversal missing exactly one part is independent in $H$, and
+\item for any two parts $P,Q$, some transversal missing $\{P,Q\}$ is independent in $H$.
+\end{enumerate}
+(A $K_k$ in $G$ would contain a $K_{k-1}$, so (i) excludes both.) We then call $H$ good as well.
+
+\subsection{The extension step}
+Let $W=(a,b,c,d,e)$ be five distinct vertices of $H$ such that $ab,ac,bc,de$ are edges of $H$. We call these four edges \emph{marked}. The step produces a graph $H'$ with two more parts and five more vertices:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item delete the edges $ab,ac,de$ (the edge $bc$ stays);
+\item add new parts $P=\{p_1,p_2\}$ and $Q=\{q_1,q_2,q_3\}$;
+\item add the edges $ap_1,\ aq_1,\ p_1q_1,\ bq_2,\ cq_2,\ dq_3,\ q_3p_2,\ p_2e$.
+\end{itemize}
+The new marked vertices are $W'=(a',b',c',d',e')=(c,b,q_2,a,p_1)$. They are distinct, and $a'b'=cb$, $a'c'=cq_2$, $b'c'=bq_2$, $d'e'=ap_1$ are edges of $H'$. So the step can be repeated.
+
+\subsection{Profiles}
+Let $H^*=H-\{ab,ac,bc,de\}$. For a set $D$ of at most two parts let
+\[T(D)=\{S\cap W:\ S\text{ is a transversal missing }D\text{ that is independent in }H^*\},\]
+where a subset of $W$ is recorded by the positions $a,b,c,d,e$ of its elements. Call a subset of $W$ \emph{bad} if it contains one of the pairs $ab,ac,bc,de$. A transversal that is independent in $H^*$ is independent in $H$ if and only if its trace $S\cap W$ is not bad. So
+\begin{equation}\label{eq:good}
+H\text{ is good}\iff
+\begin{cases}\text{all elements of }T(D)\text{ are bad whenever }|D|=1,\\
+\text{some element of }T(D)\text{ is not bad whenever }|D|=2.\end{cases}
+\end{equation}
+The \emph{profile} of $(H,W)$ is the triple
+\[\bigl(T(\emptyset),\ \{T(D):|D|=1\},\ \{T(D):|D|=2\}\bigr),\]
+where the last two entries are sets of families; multiplicities are ignored. By \eqref{eq:good} the profile determines whether $H$ is good.
+
+\begin{lemma}\label{lem:transfer}
+The profile of $(H',W')$ is determined by the profile of $(H,W)$.
+\end{lemma}
+\begin{proof}
+Of the eight new edges, $ap_1,bq_2,cq_2$ are marked for $W'$, and so is the old edge $bc$. Hence
+\[H'^*=H'-\{bc,cq_2,bq_2,ap_1\}=H^*+\{aq_1,\ p_1q_1,\ dq_3,\ q_3p_2,\ p_2e\}.\]
+Let $D'$ be a set of at most two parts of $H'$ and let $D$ be the set of old parts in $D'$. A transversal $S'$ missing $D'$ consists of a transversal $S$ of the old graph missing $D$, of one vertex $p\in P$ unless $P\in D'$, and of one vertex $q\in Q$ unless $Q\in D'$. It is independent in $H'^*$ if and only if $S$ is independent in $H^*$ and the following hold:
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item if $q=q_1$, then $a\notin S$ and $p\ne p_1$;
+\item if $q=q_3$, then $d\notin S$ and $p\ne p_2$;
+\item if $p=p_2$, then $e\notin S$.
+\end{itemize}
+(A condition on $p$ or $q$ is void if that vertex is absent.) These conditions depend only on $S\cap W$, $p$ and $q$. So does the new trace $S'\cap W'$: its five positions record whether $c\in S$, $b\in S$, $q=q_2$, $a\in S$ and $p=p_1$. Hence the family $T'(D')$ for $H'$ is obtained from $T(D)$ by a map that depends only on which of $P,Q$ lie in $D'$. Write $f_{PQ},f_Q,f_P,f_0$ for this map when both new parts are used, only $Q$, only $P$, or none. Then the profile of $(H',W')$ is
+\begin{align*}
+T'(\emptyset)&=f_{PQ}(T(\emptyset)),\\
+\{T'(D'):|D'|=1\}&=\{f_{PQ}(T(D)):|D|=1\}\cup\{f_Q(T(\emptyset)),f_P(T(\emptyset))\},\\
+\{T'(D'):|D'|=2\}&=\{f_{PQ}(T(D)):|D|=2\}\cup\{f_Q(T(D)),f_P(T(D)):|D|=1\}\\&\qquad\cup\{f_0(T(\emptyset))\}.
+\end{align*}
+The right-hand sides depend only on the profile of $(H,W)$.
+\end{proof}
+
+\subsection{The starting graph and the finite check}\label{sec:start}
+Let $H_0$ be the following graph with $17$ parts and $39$ vertices. The vertices are $0,\dots,38$, numbered consecutively through the parts, whose sizes are
+\[2,2,2,2,2,2,2,2,3,2,3,2,3,2,3,2,3 .\]
+The parts with three vertices are thus $\{16,17,18\}$, $\{21,22,23\}$, $\{26,27,28\}$, $\{31,32,33\}$ and $\{36,37,38\}$. The $39$ edges of $H_0$ are
+\begin{center}\small
+\begin{tabular}{llllllllll}
+0-10 & 0-13 & 1-8 & 1-22 & 2-28 & 2-32 & 3-4 & 3-15 & 4-7 & 5-11 \\
+5-17 & 6-9 & 6-10 & 7-23 & 8-22 & 9-18 & 11-38 & 12-16 & 12-27 & 13-20 \\
+14-26 & 14-33 & 15-18 & 16-27 & 17-35 & 19-31 & 19-37 & 20-23 & 21-25 & 21-32 \\
+24-26 & 24-30 & 25-28 & 29-34 & 29-36 & 30-33 & 31-37 & 34-36 & 35-38 \\
+\end{tabular}
+\end{center}
+and $W_0=(31,19,37,29,34)$. The marked edges $31\text{-}19$, $31\text{-}37$, $19\text{-}37$ and $29\text{-}34$ are in the list.
+
+\begin{proof}[Proof of Theorem~\ref{t4}]
+Let $H_{i+1}$ be obtained from $H_i$ by the extension step. The graph $H_i$ has $17+2i$ parts and $39+5i$ vertices, and with $k=17+2i$ this is $(5k-7)/2$. The profile of $(H_0,W_0)$ was computed by an exhaustive dynamic program over the parts, without a solver. Then the map of Lemma~\ref{lem:transfer} was applied repeatedly. Number the profiles from $0$. The computation shows that profiles $0$ to $11$ all satisfy the condition in \eqref{eq:good}, and that profile $12$ equals profile $6$. By Lemma~\ref{lem:transfer} the sequence of profiles is periodic from profile $6$ on, with period dividing $6$, so all $H_i$ are good. This proves the theorem for odd $k\ge17$.
+
+For $k=7$ use the $(7,6,14)$-good graph of Section~\ref{sec:g76}. For $k=9,11,13,15$, good graphs with $19,24,29,34$ vertices are printed in Appendix~\ref{app}. They were checked from the definition by a program.
+\end{proof}
+The computation is small. Each profile has at most $5$, $20$ and $98$ elements in its three components, and the whole program runs in about a tenth of a second.
+
+\subsection{Consequences}
+\begin{corollary}\label{cor:even}
+$\beta_2(k,k-1)\le(5k-4)/2$ for every even $k\ge10$. For all $k>r\ge6$ we have $\beta_2(k,r)\le(5r+1)/2$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lemA} with the $(3,2,3)$-good graph gives $\beta_2(k,k-1)\le\beta_2(k-3,k-4)+9$. If $k\ge10$ is even, then $k-3\ge7$ is odd, and Theorem~\ref{t4} gives $\beta_2(k,k-1)\le\frac{5(k-3)-7}2+9=\frac{5k-4}2$. By \eqref{eq:mono} the second statement needs a proof only for $k=r+1$. If $r\geq 6$ is even, $\beta_2(r+1,r)\le\frac{5(r+1)-7}2=\frac{5r-2}2$. If $r\ge9$ is odd, $\beta_2(r+1,r)\le\frac{5(r+1)-4}2=\frac{5r+1}2$. For $r=7$, the $(8,7,17)$-good graph suffices, since $17\le18$.
+\end{proof}
+So $\beta_2(r+1,r)\le(\frac52+o(1))r$, while $\beta_2(r+1,r)\ge2r$ for $r\ge3$ by Proposition~\ref{prop:2r}. By Proposition~\ref{prop7}, $\alpha(k,r)\le(k-1)(5r-4)/2$ for all $k\ge r\ge7$. The lower bound in \cite[Theorem 2(i)]{GKP} is $\alpha(k,r)\ge k(2r-4)$.
+
+\section{What is proved in Lean}\label{sec:lean}
+
+Two Lean files in the accompanying repository belong to this paper. \texttt{PS.lean} treats Conjecture~\ref{c13}. \texttt{C24.lean}, which imports it, treats Conjecture~\ref{c24}; it was written by the separate session of the same AI that checked the results. They use Mathlib \cite{mathlib} at commit \texttt{0d82bbd2}. The check was made with Lean 4.38.0-rc2. While this paper was written both files were compiled once more, against the same Mathlib commit, with a Lean built from source that reports itself as version 4.38.0, commit \texttt{f0762daa}. There is no \texttt{sorry}, and for \lean{conj13_false}, \lean{alpha_lt}, \lean{conj24_false}, \lean{not_conj13} and \lean{not_conj24} Lean reports only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. All names are in the namespace \lean{PS}.
+
+\begin{center}\small
+\begin{longtable}{@{}p{0.25\textwidth}p{0.47\textwidth}p{0.2\textwidth}@{}}
+\toprule
+Result & File and theorem & In Lean\\
+\midrule\endhead
+Lemma~\ref{lemA} & \texttt{PS.lean}: \lean{lemmaA} & in full\\
+Lemma~\ref{lemB} & \texttt{PS.lean}: \lean{exists_crit}, \lean{lemmaB} & in full\\
+Proposition~\ref{prop:graphs} & \texttt{PS.lean}: \lean{has75}, \lean{has86}, \lean{has76}, \lean{has87} & in full\\
+Proposition~\ref{prop:fail} & \texttt{PS.lean}: \lean{has_lt}, \lean{conj13_false} & in full\\
+Conjecture~\ref{c13} is false & \texttt{C24.lean}: \lean{not_conj13} & in full\\
+Proposition~\ref{prop7} & \texttt{C24.lean}: \lean{alphaVal_of_has} & in full\\
+Theorem~\ref{t2} & \texttt{C24.lean}: \lean{alpha_lt} (range $6\le r\le k\le2r-5$, not $(6,6)$), \lean{conj24_false} (published range) & in full (as a strict inequality)\\
+Conjecture~\ref{c24} is false & \texttt{C24.lean}: \lean{not_conj24} & in full\\
+Theorem~\ref{t1} & only the failing pairs, as above; the equality cases are not formalised & in part\\
+Propositions~\ref{prop:2r}, \ref{prop:small}, \ref{prop:sat76} & & not at all\\
+Theorems~\ref{t3}, \ref{t4}, Corollary~\ref{cor:even} & & not at all\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\emph{How the statements are written.} \lean{Has k m N} says that there is a $(k,m+1,N)$-good graph: a finite vertex type of size $N$, a type of $k$ parts, a map from vertices to parts (so parts may be empty), no edge inside a part, no clique of size $m+1$, and for any two different parts an $m$-clique avoiding both. \lean{beta2 k r} is the infimum of $\{N:\text{\lean{Has k (r-1) N}}\}$ in the natural numbers. \lean{PSat} is partite saturation, \lean{AlphaVal k r e} says that $e$ is the number of edges between $X$ and its complement for some admissible $G$ and $X$, and \lean{alpha k r} is the infimum of these $e$. In Lean the infimum of an empty set of natural numbers is $0$, which could make an upper bound empty of content. That does not happen here, because \lean{has_lt} and \lean{alphaVal_of_has} produce actual graphs. For example, \lean{conj24_false} reads
+\begin{center}\small
+\lean{(h1 : 5 < r) (h2 : r < k) (h3 : k < 2 * r - 4) :}\\
+\lean{alpha k r < (k - 1) * (4 * r - k - 6)}.
+\end{center}
+Subtraction of natural numbers is truncated in Lean, but in these ranges no difference is negative.
+
+\section{Computer checks}\label{sec:checks}
+
+The proofs that depend on a computation are Proposition~\ref{prop:small}, Remark~\ref{rem:exact} and Theorem~\ref{t4}. The other checks are controls. File names refer to the accompanying repository.
+
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{partite.py} checks the explicit graphs (those of Section~\ref{sec:graphs} and of Appendix~\ref{app}) from the definition. It then builds a good graph by Lemmas~\ref{lemA} and \ref{lemB} for every pair $(k,r)$ with $r<k<2r-1$ and $3\le r\le10$ and checks each one. For each pair with $5<r<k<2r-4$ and $r\le9$ it builds the saturated graph of Proposition~\ref{prop7}, checks saturation, and counts the edges at $X$. All checks pass.
+\item \texttt{partite\_chain.py} carries out the finite check of Section~\ref{sec:start}, and compares the map of Lemma~\ref{lem:transfer} with a direct count for the first three steps ($k=19,21,23$).
+\item \texttt{partite\_sat.py} is the first, uncertified solver search behind Proposition~\ref{prop:small} and Remark~\ref{rem:exact}.
+\end{itemize}
+A separate session of the same AI then checked the work line by line and wrote its own programs, which share no code with the above.
+\begin{itemize}[leftmargin=1.5em]
+\item It found its own good graphs for $(7,5,10)$, $(8,6,13)$ and $(7,6,14)$ with a solver, and checked them and the graphs in \texttt{PS.lean} from the definition by listing maximal cliques.
+\item It built from its own $(7,5,10)$-good graph saturated graphs with $n=4,8,12$ vertices in each of $7$ parts and checked saturation directly. They have $60n-52$ edges.
+\item It re-implemented both lemmas and confirmed the failure of Conjecture~\ref{c13} for all $19$ failing pairs with $r\le9$ and of Conjecture~\ref{c24} for all $10$ pairs with $r\le9$.
+\item It wrote the exhaustive search for $(5,4,8)$ (\texttt{ex548.cpp}) and the certified search for $(6,5,11)$ (\texttt{lb6511.py}) that are used in Proposition~\ref{prop:small}.
+\item It re-implemented the transfer map and the dynamic program (\texttt{t4.py}). They agree with a direct computation for $k=19$ and $21$, and again profile $12$ equals profile $6$ and all profiles are good.
+\end{itemize}
+While this paper was written, \texttt{partite.py}, \texttt{partite\_chain.py}, \texttt{t4.py}, \texttt{ex548.cpp} and the certified search for $(6,5,11)$ were run again, with the same results. The certified search was extended to $(7,6,13)$ and $(8,6,12)$ for Remark~\ref{rem:exact}, by changing only the parameters in \texttt{lb6511.py}. The covers in Section~\ref{sec:graphs} that show $K_r$-freeness, and the table in Proposition~\ref{prop:sat76}, were found by program at this stage; they can be checked by hand.
+
+\section{Related work}\label{sec:related}
+
+Saturation numbers go back to Erdős, Hajnal and Moon \cite{EHM}; see the survey \cite{CFFS}. Saturation in multipartite host graphs was studied by Ferrara, Jacobson, Pfender and Wenger \cite{FJPW}, who treated triangles in balanced complete $k$-partite graphs. Roberts \cite{Rob} determined $\mathrm{sat}(n,4,4)=18n-21$ for large $n$, and bounded $\mathrm{sat}(n,r,r)$ through the least order of an $r$-partite graph that, for $s=r-1$, is the graph in the definition of $\beta_2(r,r-1)$. The functions $\alpha(k,r)$ and $\beta_i(k,r)$, the bounds quoted in the introduction, and the two conjectures are due to Girão, Kittipassorn and Popielarz \cite{GKP}. From their paper we use the reduction from $\alpha$ to $\beta_2$ and, for $k=r+1$, the construction in Lemma~\ref{lemA}.
+
+\emph{Search for earlier answers.} We found no earlier answer to either conjecture. The checking session went through the papers that OpenAlex and OpenCitations list as citing \cite{GKP} (five in all). Three of them \cite{XHL,XHLQ,CHLT} and a thesis on another topic do not discuss the conjectures. The fifth is the survey \cite{CFFS}, which repeats the bounds of \cite{GKP}. The search also covered the web, arXiv, code repositories, several public collections of machine-generated solutions of open problems, and Popielarz's thesis \cite{Pop}, which states both conjectures without an answer. MathSciNet, zbMATH, Google Scholar and Semantic Scholar were not searched, and Zenodo only through web search. A search of this kind can miss a paper, so this is weak evidence that the results are not already known.
+
+\section{Limits and open questions}\label{sec:limits}
+
+\emph{What a reader should compare with the published paper.} The text of \cite{GKP} was read in its arXiv version through a tool that returns quotations and summaries, not by looking at the PDF. The wording of both conjectures was obtained in this way more than once, with the same result. The definition of $\beta_i$ was returned as a quotation only up to the word ``subgraph''; the rest is in the tool's words. The journal version could not be read, so it should be checked that the numbering, the ranges and the definitions of $\alpha(k,r)$ and $\beta_i(k,r)$ are the same there. The wider range in the thesis (Remark~\ref{rem:thesis}) was also read through such a tool. Hajnal's theorem was taken from its statement in \cite{GL}; his paper itself was not read.
+
+\emph{What is open.} We disprove the conjectured formulas but do not replace them.
+\begin{itemize}[leftmargin=1.5em]
+\item The exact value of $\beta_2(k,r)$ is open for most pairs with $r<k<2r-3$. We know $\beta_2(k,r)\ge2r$ and the upper bounds above.
+\item For $k=r+1$ the ratio $\beta_2(r+1,r)/r$ is asymptotically between $2$ and $5/2$. We do not know its limit.
+\item We give no lower bound for $\alpha(k,r)$. In the range of Conjecture~\ref{c24} the value is known only to lie between $k(2r-4)$ and $(k-1)\beta_2(k,r-1)$. For the pairs named in Remark~\ref{rem:thesis} the conjectured formula is neither proved nor disproved here; for $(5,5)$ this is Problem 25 of \cite{GKP}, where $33\le\alpha(5,5)\le36$ is shown.
+\end{itemize}
+
+\appendix
+\section{Good graphs for Theorem~\ref{t4} with \texorpdfstring{$k=9,11,13,15$}{k = 9, 11, 13, 15}}\label{app}
+As in Section~\ref{sec:graphs}, all cross pairs are edges except those listed. The graphs are $(k,k-1,(5k-7)/2)$-good.
+
+\paragraph{$k=9$, $N=19$.} Parts: $\{0,1\}$, $\{2,3\}$, $\{4,5\}$, $\{6,7\}$, $\{8,9\}$, $\{10,11\}$, $\{12,13\}$, $\{14,15\}$, $\{16,17,18\}$. The 19 cross non-edges are
+\begin{center}\small
+\begin{tabular}{llllllllll}
+0-10 & 0-13 & 1-2 & 1-8 & 2-8 & 3-4 & 3-15 & 4-7 & 5-11 & 5-17 \\
+6-9 & 6-10 & 7-13 & 9-18 & 11-17 & 12-14 & 12-16 & 14-16 & 15-18 \\
+\end{tabular}
+\end{center}
+
+\paragraph{$k=11$, $N=24$.} Parts: $\{0,1,2\}$, $\{3,4,5\}$, $\{6,7\}$, $\{8,9\}$, $\{10,11\}$, $\{12,13\}$, $\{14,15\}$, $\{16,17\}$, $\{18,19\}$, $\{20,21\}$, $\{22,23\}$. The 26 cross non-edges are
+\begin{center}\small
+\begin{tabular}{llllllllll}
+0-8 & 0-20 & 1-7 & 1-12 & 2-9 & 2-22 & 3-6 & 3-18 & 4-9 & 4-10 \\
+5-7 & 5-22 & 6-14 & 7-15 & 8-16 & 9-17 & 10-15 & 11-13 & 11-23 & 12-17 \\
+13-23 & 14-21 & 15-17 & 16-19 & 18-21 & 19-20 \\
+\end{tabular}
+\end{center}
+
+\paragraph{$k=13$, $N=29$.} Parts: $\{0,1\}$, $\{2,3\}$, $\{4,5\}$, $\{6,7\}$, $\{8,9\}$, $\{10,11\}$, $\{12,13\}$, $\{14,15\}$, $\{16,17,18\}$, $\{19,20\}$, $\{21,22,23\}$, $\{24,25\}$, $\{26,27,28\}$. The 29 cross non-edges are
+\begin{center}\small
+\begin{tabular}{llllllllll}
+0-10 & 0-13 & 1-8 & 1-21 & 2-23 & 2-26 & 3-4 & 3-15 & 4-7 & 5-11 \\
+5-17 & 6-9 & 6-10 & 7-22 & 8-21 & 9-18 & 11-17 & 12-14 & 12-24 & 13-20 \\
+14-16 & 15-18 & 16-28 & 19-25 & 19-27 & 20-22 & 23-26 & 24-28 & 25-27 \\
+\end{tabular}
+\end{center}
+
+\paragraph{$k=15$, $N=34$.} Parts: $\{0,1,29\}$, $\{2,3\}$, $\{4,5\}$, $\{6,7\}$, $\{8,9\}$, $\{10,11\}$, $\{12,13\}$, $\{14,15\}$, $\{16,17,18\}$, $\{19,20\}$, $\{21,22,23\}$, $\{24,25\}$, $\{26,27,28\}$, $\{30,31\}$, $\{32,33\}$. The 34 cross non-edges are
+\begin{center}\small
+\begin{tabular}{llllllllll}
+0-10 & 0-13 & 1-8 & 1-21 & 2-23 & 2-26 & 3-4 & 3-15 & 4-7 & 5-11 \\
+5-17 & 6-9 & 6-10 & 7-22 & 8-21 & 9-18 & 11-17 & 12-24 & 12-33 & 13-20 \\
+14-16 & 14-31 & 15-18 & 16-28 & 19-25 & 19-27 & 20-22 & 23-26 & 24-28 & 25-27 \\
+29-30 & 29-32 & 30-32 & 31-33 \\
+\end{tabular}
+\end{center}
+
+
+
+\begin{thebibliography}{99}\small
+\bibitem{CHLT} D. Chakraborti, K. Hendrey, B. Lund, C. Tompkins, \emph{Rainbow saturation for complete graphs}, arXiv:2212.04640 (2022). [Cites \cite{GKP}; does not discuss the conjectures.]
+\bibitem{CFFS} B. L. Currie, J. R. Faudree, R. J. Faudree, J. R. Schmitt, \emph{A survey of minimum saturated graphs}, Electron. J. Combin., Dynamic Survey DS19, second edition, 2021. [Background; repeats the bounds of \cite{GKP}.]
+\bibitem{EHM} P. Erdős, A. Hajnal, J. W. Moon, \emph{A problem in graph theory}, Amer. Math. Monthly 71 (1964), 1107--1110. [Origin of saturation numbers. Bibliographic data taken from the reference list of \cite{XHL}.]
+\bibitem{FJPW} M. Ferrara, M. S. Jacobson, F. Pfender, P. S. Wenger, \emph{Graph saturation in multipartite graphs}, J. Comb. 7 (2016), 1--19; arXiv:1408.3137. [Triangle saturation in multipartite graphs. Journal data taken from the reference list of \cite{XHL}.]
+\bibitem{GKP} A. Girão, T. Kittipassorn, K. Popielarz, \emph{Partite saturation of complete graphs}, SIAM J. Discrete Math. 33 (2019), no. 4, 2346--2359, doi:10.1137/18M1166559; arXiv:1708.01607. [Source of both conjectures. Numbering follows the arXiv version.]
+\bibitem{GL} A. Gyárfás, J. Lehel, \emph{Order plus size of $\tau$-critical graphs}, arXiv:1908.05225. [Theorem A is the form of Hajnal's theorem used here.]
+\bibitem{Haj} A. Hajnal, \emph{A theorem on $k$-saturated graphs}, Canad. J. Math. 17 (1965), 720--724, doi:10.4153/CJM-1965-072-1. [Degree bound for $\alpha$-critical graphs; not read directly, see \cite{GL}.]
+\bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020), 367--381, doi:10.1145/3372885.3373824. [Library used for the formal proofs.]
+\bibitem{Pop} K. Popielarz, \emph{Problems in extremal graph theory}, PhD thesis, University of Memphis, 2018, \url{https://digitalcommons.memphis.edu/etd/1898}. [States the conjecture on $\alpha(k,r)$ with a wider range.]
+\bibitem{Rob} B. Roberts, \emph{Partite saturation problems}, J. Graph Theory 85 (2017), 429--445; arXiv:1506.02445. [The case $k=r=4$ and bounds for $k=r$. Journal data taken from the reference list of \cite{XHL}.]
+\bibitem{WHH} N. Wetzler, M. J. H. Heule, W. A. Hunt Jr., \emph{DRAT-trim: efficient checking and trimming using expressive clausal proofs}, Proc. SAT 2014, Lecture Notes in Comput. Sci. 8561, Springer, 2014, 422--429, doi:10.1007/978-3-319-09284-3\_31. [Checker for the unsatisfiability proofs.]
+\bibitem{XHL} Y. Xu, Z. He, M. Lu, \emph{Partite saturation number of cycles}, arXiv:2410.11194. [Cites \cite{GKP}; does not discuss the conjectures.]
+\bibitem{XHLQ} Y. Xu, Z. He, M. Lu, Y. Qiu, \emph{All minimum $C_4$-saturated multipartite graphs}, arXiv:2606.28903 (2026). [Cites \cite{GKP}; does not discuss the conjectures.]
+\end{thebibliography}
+\end{document}

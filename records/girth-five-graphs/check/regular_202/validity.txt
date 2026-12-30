@@ -1,0 +1,2 @@
+202 1212 VALID girth 5 mindeg 12 maxdeg 12
+1 valid of 1

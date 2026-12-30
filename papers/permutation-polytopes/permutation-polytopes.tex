@@ -1,0 +1,571 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\usetikzlibrary{arrows.meta}
+\title{Six open items of ``On permutation polytopes''}
+\hypersetup{pdftitle={Six open items of "On permutation polytopes"}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Sf}{\mathcal{S}}
+\newcommand{\src}{\cite{BHNP}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We answer six conjectures and questions from the paper \emph{On permutation polytopes} of Baumeister, Haase, Nill and
+Paffenholz (Adv.\ Math.\ 222 (2009)). Conjectures 5.1 and 5.2, which bound the number of points needed for a $d$-dimensional
+permutation polytope by $2d$, are false: the group $\Z_2^5\times\Z_3^2$, acting on 60 points, has a polytope of dimension 29,
+and every permutation group with a combinatorially equivalent polytope acts on at least 60 points.
+Conjecture 4.4 (two combinatorial types do not occur as four-dimensional faces) and Conjecture 5.6 (free sums of
+centrally symmetric faces are again faces) are true. The answer to Question 5.5 is yes: the six-dimensional demicube is a
+centrally symmetric face that is not built from smaller ones by products and free sums. In Conjecture 5.7, on wedges, the
+``only if'' half is true and the ``if'' half is false. Two caveats apply. The result on Conjecture 4.4 depends on our reading
+of Table~2 of the paper, and the ``if'' half of Conjecture 5.7 is refuted only if wedges over faces that are not
+facets are meant. The main statements are also proved in Lean~4.
+\end{abstract}
+\aistatement
+
+\section{The published statements and the answers}\label{sec:intro}
+
+For a permutation $g$ of $\{1,\dots,n\}$ let $M(g)$ be the $n\times n$ matrix with $M(g)_{ij}=1$ if $g(i)=j$ and
+$M(g)_{ij}=0$ otherwise. For a group $G\le S_n$ the \emph{permutation polytope} of $G$ is
+\[P(G)=\conv\{M(g): g\in G\}\subseteq\R^{n\times n}.\]
+For $G=S_n$ this is the Birkhoff polytope $B_n$. Following \src, a \emph{permutation representation} of a finite group $G$
+is a \emph{faithful} homomorphism $\rho\colon G\to S_n$; its \emph{degree} is $n$, and $P(\rho)$ is $P(\rho(G))$. Two
+polytopes are \emph{combinatorially equivalent} if their face lattices are isomorphic. By Theorem~2.4 of \src, two
+representations are \emph{stably equivalent} if and only if they have the same non-trivial irreducible constituents; we use
+this as the definition. (For permutation representations it does not matter whether constituents are taken over $\R$ or
+over $\C$: a real irreducible representation is determined by any one of its complex constituents.)
+
+The six items are the following. The wording is that of the arXiv version of \src\ as it was returned to us by a tool that
+reads the page; see Section~\ref{sec:limits}.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Conjecture 4.4.} ``There are no four-dimensional faces of permutation polytopes having the combinatorial type
+of $Q_1$ or $Q_2$ (see Table 2).''
+\item \textbf{Conjecture 5.1.} ``Let $P$ be a $d$-dimensional permutation polytope. Then there exists a permutation group
+$G\le S_{2d}$ such that $P(G)$ is combinatorially equivalent (or stronger, lattice equivalent) to~$P$.''
+\item \textbf{Conjecture 5.2.} ``Let $\rho$ be a permutation representation of a finite group $G$ with $d:=\dim P(\rho)$. Then
+there exists a stably equivalent permutation representation $\rho'\colon G\to S_n$ such that $n\le 2d$.''
+\item \textbf{Question 5.5.} ``Is there a centrally symmetric face of a permutation polytope that is not composable as products
+or free sums of lower dimensional centrally symmetric faces of permutation polytopes?''
+\item \textbf{Conjecture 5.6.} ``The free sum of centrally symmetric faces of permutation polytopes can be combinatorially
+realized as a face of a permutation polytope.''
+\item \textbf{Conjecture 5.7.} ``Let $F$ be a face of a permutation polytope. Then the wedge over a face $F'$ of $F$ can be
+combinatorially realized as a face of a permutation polytope, if (or only if) the complement of $F'$ in $F$ is a face of $F$.''
+\end{itemize}
+
+According to \src, Conjecture 5.1 is meant as a ``daring conjecture'', Conjecture 5.2 was checked there for $d\le4$ and would
+imply the combinatorial form of Conjecture 5.1, and the bound $2d$ would be sharp because of the $d$-cube.
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}\toprule
+Item & Answer & Theorem & Lean\\\midrule
+Conjecture 4.4 & true, for the facet lists in Section~\ref{sec:44} & \ref{thm:44} & yes\\
+Conjecture 5.1 & false, already in the combinatorial form & \ref{thm:51} & yes, for $(s,t)=(5,2)$\\
+Conjecture 5.2 & false; no bound $n\le Cd$ holds & \ref{thm:52}, \ref{thm:nolinear} & first part only\\
+Question 5.5 & yes, the 6-dimensional demicube & \ref{thm:55} & yes\\
+Conjecture 5.6 & true, even up to affine equivalence & \ref{thm:56} & yes\\
+Conjecture 5.7, ``only if'' & true & \ref{thm:onlyif} & yes\\
+Conjecture 5.7, ``if'' & false, if $F'$ need not be a facet & \ref{thm:if} & yes, for a facet list\\\bottomrule
+\end{tabular}
+\caption{The answers. Details on the Lean proofs are in Section~\ref{sec:lean}.}\label{tab:answers}
+\end{table}
+
+\paragraph{Two caveats.}
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item \emph{Conjecture 4.4 depends on our reading of Table 2.} The types $Q_1$ and $Q_2$ are defined only by facet lists in that
+table. We use the lists printed in Section~\ref{sec:44}. If the published table differs from them, Theorem~\ref{thm:44} says
+nothing about the conjecture.
+\item \emph{The ``if'' half of Conjecture 5.7 is refuted only if wedges over faces that are not facets are allowed.} We found no
+definition of ``wedge'' in \src. In our counterexample $F'$ is a triangle in a four-dimensional polytope, so not a facet.
+We think this is within the intended scope, because Theorem~4.3 of \src\ itself lists a ``wedge $W$ over base edge
+of square pyramid'', which is a wedge over an edge of a three-dimensional polytope, and because a later paper by one of its authors
+defines the wedge over an arbitrary face \cite[Section~2]{Paffenholz}. If only facets are meant, the ``if'' half remains
+open as far as this paper is concerned.
+\end{enumerate}
+
+\section{Faces of permutation polytopes}\label{sec:prelim}
+
+Each $M(g)$ is a $0/1$ matrix, so it is a vertex of $P(G)$, and different elements of $G$ give different vertices.
+We therefore identify vertices of $P(G)$ with elements of $G$, and a face with the set of vertices on it. The empty set and the
+whole vertex set count as faces. An \emph{edge} is a face with exactly two vertices. Left multiplication by a permutation $a$
+permutes the columns of the matrices $M(g)$ and right multiplication permutes the rows. Hence for $a\in G$ both $g\mapsto ag$ and $g\mapsto ga$ map
+faces of $P(G)$ to faces of $P(G)$; and if $F$ is a face of $P(G)$ and $e\in F$, then $e^{-1}F$ is a face of $P(G)$ that contains the
+identity and is affinely equivalent to $F$.
+
+For $g,h\in G$ put
+\[\Sf(g,h)=\{k\in G:\ k(i)\in\{g(i),h(i)\}\text{ for all } i\}.\]
+
+\begin{lemma}\label{lem:S}
+$\Sf(g,h)$ is the vertex set of the smallest face of $P(G)$ containing $g$ and $h$. For $k\in\Sf(g,h)$ the permutation
+$k^*:=gk^{-1}h$ is again in $\Sf(g,h)$, and
+\begin{equation}\label{eq:opp} M(k)+M(k^*)=M(g)+M(h).\end{equation}
+In particular this face is centrally symmetric with centre $\frac12(M(g)+M(h))$, the vertices $g$ and $h$ are opposite, and
+$\Sf(k,k^*)=\Sf(g,h)$.
+\end{lemma}
+The central symmetry is Corollary~3.4 of \src. We include the proof because everything below rests on it.
+\begin{proof}
+The set $\Sf(g,h)$ consists of the $k\in G$ with $M(k)_{ij}=0$ whenever $j\notin\{g(i),h(i)\}$. Since the entries are
+nonnegative, it is a face. It contains $g$ and $h$.
+
+Let $k\in\Sf(g,h)$. We show that for each $i$ the numbers $k(i),k^*(i)$ are $g(i),h(i)$ in some order, which is \eqref{eq:opp}.
+If $k(i)=h(i)$, then $k^*(i)=gk^{-1}(k(i))=g(i)$. Otherwise $k(i)=g(i)\ne h(i)$. Let $m=k^{-1}(h(i))$. Then $m\neq i$, so
+$k(m)=h(i)\ne h(m)$ and therefore $k(m)=g(m)$. Hence $k^*(i)=g(m)=k(m)=h(i)$. So \eqref{eq:opp} holds, and
+$k^*\in\Sf(g,h)$ because $k^*\in G$.
+
+A face containing $g$ and $h$ contains the midpoint of $M(g)$ and $M(h)$, which by \eqref{eq:opp} is the midpoint of
+$M(k)$ and $M(k^*)$; so it contains $k$. This proves minimality. The last statement holds because the two-element
+multisets $\{k(i),k^*(i)\}$ and $\{g(i),h(i)\}$ agree for every $i$.
+\end{proof}
+
+\begin{lemma}[Separation]\label{lem:sep}
+Let $F$ be a face of $P(G)$, let $\{y,z\}$ be an edge of $F$ and $x$ a vertex of $F$ different from $y$ and $z$. Then there is an $i$ with
+$x(i)\notin\{y(i),z(i)\}$. Consequently the vertices of $F$ can be divided into two complementary faces $K$ and $F\setminus K$ of $F$
+with $x\in K$ and $y,z\in F\setminus K$.
+\end{lemma}
+\begin{proof}
+A face of $F$ is a face of $P(G)$, so $\{y,z\}$ is an edge of $P(G)$ and $\Sf(y,z)=\{y,z\}$ by Lemma~\ref{lem:S}. As $x\notin\Sf(y,z)$, some
+$i$ has $x(i)\notin\{y(i),z(i)\}$. Put $j=x(i)$ and $K=\{h\in F:h(i)=j\}$. The matrix entry $M(h)_{ij}$ lies between $0$ and $1$ on $F$; the
+sets where it equals $1$ and $0$ are $K$ and $F\setminus K$, so both are faces.
+\end{proof}
+
+\section{Conjectures 5.1 and 5.2 are false}\label{sec:5152}
+
+\subsection{The example}
+Let $s,t\ge1$ and $G=G_{s,t}=\Z_2^s\times\Z_3^t$, with elements $(x,y)$. For each pair $(i,j)$ with $1\le i\le s$, $1\le j\le t$ take six points,
+labelled by $\Z_2\times\Z_3$, and let $(x,y)$ act on them by $(c,e)\mapsto(c+x_i,e+y_j)$. This defines an
+action $\rho=\rho_{s,t}$ of $G$ on $6st$ points. It is faithful, since the action determines all $x_i$ and all $y_j$.
+
+\begin{lemma}\label{lem:dim} The non-trivial constituents of $\rho_{s,t}$ are the characters
+\[u_i,\qquad \pm v_j,\qquad u_i\pm v_j\qquad(1\le i\le s,\ 1\le j\le t),\]
+where the group $\widehat G$ of characters is written additively, $u_i(x,y)=(-1)^{x_i}$, $v_j(x,y)=\omega^{y_j}$ and $\omega=e^{2\pi \mathrm i/3}$.
+Moreover $\dim P(\rho_{s,t})=s+2t+2st$.
+\end{lemma}
+\begin{proof}
+The orbit belonging to $(i,j)$ is a regular orbit of the quotient $\Z_2\times\Z_3$ of $G$, so its constituents are the six
+characters that factor through this quotient. This gives the list. The dimension of $P(\rho)$ is the sum of the squared degrees of the
+different non-trivial constituents, by a theorem of Guralnick and Perkinson (\cite{GP}; Theorem~2.5 of \src). There are $s+2t+2st$ of them.
+
+One can also see the dimension directly. The matrix entries, as functions of $(x,y)$, are $0$ and the indicator functions of
+$\{x_i=a,\,y_j=b\}$. Together they span over $\C$ the same space as the trivial character and the characters listed, and
+different characters are linearly independent. So the affine functions on $P(\rho)$ form a space of dimension $1+s+2t+2st$.
+\end{proof}
+
+For $s=5$, $t=2$ the group has order $288$, the degree is $60$, and
+\[d=5+4+20=29,\qquad 2d=58<60.\]
+In general $6st>2(s+2t+2st)$ holds if and only if $st-s-2t>0$, that is,
+\begin{equation}\label{eq:cond}(s-2)(t-1)>2.\end{equation}
+
+\subsection{Conjecture 5.2}
+\begin{theorem}\label{thm:52}
+Every permutation representation of $G_{s,t}$ that is stably equivalent to $\rho_{s,t}$ has degree at least $6st$. In particular,
+Conjecture 5.2 is false for $\rho_{5,2}$, where $d=29$ and the smallest degree is $60$.
+\end{theorem}
+\begin{proof}
+Let $I_0$ be the set of the characters listed in Lemma~\ref{lem:dim} together with $0$. Since $G$ is abelian, an orbit $G/K$ contributes
+exactly the characters that are trivial on $K$, each once. These form a subgroup $W$ of $\widehat G$ of order $|G/K|$. For a representation
+stably equivalent to $\rho$, each such $W$ is contained in $I_0$, and the union of all $W$ is $I_0$.
+
+Fix $(i,j)$, and let $W\subseteq I_0$ be a subgroup that comes from an orbit and contains $u_i+v_j$. Write $W=W_2\times W_3$ with $W_2$ of exponent dividing $2$ and $W_3$ of exponent dividing $3$.
+Then $u_i\in W_2$ and $v_j\in W_3$. The elements of $I_0$ of order dividing $2$ are $0,u_1,\dots,u_s$. If $W_2$ contained $u_k$ with $k\ne i$,
+it would contain $u_i+u_k\notin I_0$. So $W_2=\{0,u_i\}$. In the same way $W_3=\{0,v_j,-v_j\}$, because $v_j\pm v_l\notin I_0$ for $l\neq j$.
+So $|W|=6$, and $W$ contains no $u_k+v_l$ with $(k,l)\ne(i,j)$. Hence the $st$ pairs $(i,j)$ need $st$ different orbits of size $6$.
+\end{proof}
+
+A similar family shows that $2d$ cannot be replaced by any other linear bound. This statement is not proved in Lean.
+
+\begin{theorem}\label{thm:nolinear}
+For every real $C$ there is a permutation representation $\rho$ of a finite abelian group such that every permutation
+representation stably equivalent to $\rho$ has degree larger than $C\cdot\dim P(\rho)$.
+\end{theorem}
+\begin{proof}
+Let $p_1,\dots,p_k$ be different primes, $N=p_1\cdots p_k$, $s\ge1$, and $G=\prod_{m=1}^k\Z_{p_m}^s$, with elements $(g_{m,a})$, $1\le m\le k$, $1\le a\le s$.
+For each map $c\colon\{1,\dots,k\}\to\{1,\dots,s\}$ take an orbit of $N$ points on which $G$ acts by translations through its
+quotient $\prod_m\Z_{p_m}$, $g\mapsto(g_{m,c(m)})_m$. Each coordinate $g_{m,a}$ is used by some $c$, so the action $\rho$ is faithful.
+
+Let $v_{m,a}$ be a generator of the character group of the coordinate $\Z_{p_m}$ with index $(m,a)$. The constituents of $\rho$, including the trivial
+one, are the characters whose $p_m$-part is, for each $m$, a multiple of a single $v_{m,a}$. Call this set $I_0$. For each $m$ there
+are $1+s(p_m-1)$ choices, so by the dimension formula \[\dim P(\rho)=\prod_{m=1}^k\bigl(1+s(p_m-1)\bigr)-1.\]
+
+Consider a stably equivalent representation. As in the proof of Theorem~\ref{thm:52}, its orbits correspond to subgroups $W\subseteq I_0$ of
+$\widehat G$ with union $I_0$, and the orbit has $|W|$ points. For each $c$ some $W$ contains $\chi_c=\sum_m v_{m,c(m)}$. Its $p_m$-part $W_m$ contains $v_{m,c(m)}$. If $W_m$
+contained a non-zero multiple of $v_{m,a}$ with $a\ne c(m)$, the sum of the two would lie in $W\subseteq I_0$, which it does not. As $W_m\subseteq I_0$, it follows that
+$W_m=\langle v_{m,c(m)}\rangle$. So $W=\langle\chi_c\rangle$ has order $N$, and different $c$ give different $W$. The degree is therefore at least $s^kN$, and
+\[\frac{s^kN}{\dim P(\rho)}>\prod_{m=1}^k\frac{s\,p_m}{1+s(p_m-1)}=\prod_{m=1}^k\frac{p_m}{p_m-1+1/s}.\]
+As $s\to\infty$ the right side tends to $\prod_m p_m/(p_m-1)$. This product is unbounded when $p_1,\dots,p_k$ are the first $k$ primes and $k\to\infty$. So the ratio exceeds $C$ for suitable $k$ and $s$.
+\end{proof}
+
+\begin{remark}
+For abelian groups the growth is slow. Let $\rho$ be a permutation representation of an abelian group with $d=\dim P(\rho)\ge3$ and let $I_0$ be its set of
+constituents together with $0$. If $\chi\in I_0$, then $\langle\chi\rangle\subseteq I_0$, since the constituents of an orbit form a group. Take one orbit $G/C^\perp$ for each
+non-trivial cyclic subgroup $C\subseteq I_0$, where $C^\perp$ is the intersection of the kernels of the characters in $C$. The result is stably equivalent to $\rho$ and has
+degree $\sum_C|C|$. The $\varphi(|C|)$ generators of $C$ belong to $C$ only, so $\sum_C\varphi(|C|)=d$. Also $|C|\le|I_0|=d+1$. With the standard estimate $n/\varphi(n)=O(\log\log n)$ for $n\ge3$ the degree is $O(d\log\log d)$.
+We have no such statement for non-abelian groups.
+\end{remark}
+
+\subsection{Conjecture 5.1}
+\begin{theorem}\label{thm:51}
+Let $t\ge2$ and $s\ge t+2$, and let $G'$ be a permutation group on $n$ points whose polytope $P(G')$ is combinatorially equivalent to $P(\rho_{s,t})$.
+Then $n\ge6st$. In particular, Conjecture 5.1 is false, even in its combinatorial form: for $(s,t)=(5,2)$ we have $d=29$, and every such $G'$ acts on
+at least $60>58$ points.
+\end{theorem}
+
+Under the hypotheses of the theorem \eqref{eq:cond} always holds, except that for $t=2$ it needs $s\ge5$. The bound is attained by $\rho_{s,t}$ itself. The ratio $6st/(s+2t+2st)$ is always less than $3$ and tends to $3$ as $s,t\to\infty$.
+So for Conjecture 5.1, in contrast to Theorem~\ref{thm:nolinear}, a linear bound with a larger constant is not excluded.
+
+\begin{proof}
+Write $X=\Z_2^s\times\Z_3^t$ for the vertex set of $P=P(\rho_{s,t})$, and let $\one$ be a vector with all entries $1$ and $e_i$ the $i$-th unit vector.
+
+\emph{The sets $\Sf$ in $P$.} By Lemma~\ref{lem:S}, a vertex $(z,w)$ is in $\Sf((x,y),(x',y'))$ if and only if for all $i,j$ the pair $(z_i,w_j)$ is $(x_i,y_j)$ or
+$(x'_i,y'_j)$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item[(a)] If $x\ne x'$ and $y\ne y'$, then $\Sf((x,y),(x',y'))$ consists of these two vertices only. To see this, choose $i_0,j_0$ with $x_{i_0}\ne x'_{i_0}$ and $y_{j_0}\ne y'_{j_0}$, and let
+$(z,w)$ be in the set. We may assume $z_{i_0}=x_{i_0}$ and $w_{j_0}=y_{j_0}$; the other case is symmetric. For each $j$ the pair $(z_{i_0},w_j)$ is then $(x_{i_0},y_j)$, so $w=y$. For each $i$ the pair $(z_i,w_{j_0})$ is
+$(x_i,y_{j_0})$, so $z=x$.
+\item[(b)] If $y=y'$, then $\Sf((x,y),(x',y))$ consists of all $(z,y)$ with $z_i\in\{x_i,x'_i\}$ for all $i$. It has $2^\delta$ elements, where $\delta\le s$ is the number of coordinates in which $x$ and $x'$ differ.
+\item[(c)] If $x=x'$, then $\Sf((x,y),(x,y'))$ consists of all $(x,w)$ with $w_j\in\{y_j,y'_j\}$ for all $j$. It has $2^\delta$ elements, where $\delta\le t$ is the number of coordinates in which $y$ and $y'$ differ.
+\end{itemize}
+
+\emph{Transport to $G'$.} Let $\psi\colon X\to G'$ be a bijection that preserves faces in both directions. Translations of $X$ are automorphisms of $P$, so we may assume
+$\psi(0,0)=1$. Since $\Sf(\cdot,\cdot)$ is the smallest face containing two vertices, $\psi(\Sf(p,q))=\Sf(\psi(p),\psi(q))$ for $p,q\in X$. For $a\in G'$ the maps $g\mapsto ag$ and $g\mapsto ga$ are automorphisms of $P(G')$, so they also respect the sets $\Sf$.
+
+\emph{Step 1: two normal subgroups.} We show that the relations ``same $y$'' and ``same $x$'' on $X$ can be read off from the sets $\Sf$.
+
+Call $\{p,q\}$ \emph{large} if $|\Sf(p,q)|\ge2^{t+1}$. By (a) and (c) a large pair has the same $y$. Conversely, two vertices with the same $y$ are joined by a chain of large pairs. It is enough to
+show this for $(x,y)$ and $(x+e_i,y)$. Since $s\ge t+2$, there is a set $A$ of $t+1$ coordinates that does not contain $i$. Change $x$ in the coordinates of $A$, and then in the coordinates of
+$A\cup\{i\}$. The two steps change $t+1$ and $t+2$ coordinates, so both pairs are large, and together they change coordinate $i$ only.
+
+Call $\{p,q\}$ \emph{diagonal} if $|\Sf(p,q)|>2$ and $p,q$ do not have the same $y$. By (a) a diagonal pair has the same $x$. Conversely, let $(x,y)$ and $(x,y')$ be given. Choose $w\in\Z_3^t$ with
+$w_j\notin\{y_j,y'_j\}$ for all $j$. Then $w$ differs from $y$ and from $y'$ in all $t\ge2$ coordinates, so both $\{(x,y),(x,w)\}$ and $\{(x,w),(x,y')\}$ are diagonal by (c).
+
+Transport both relations to $G'$ by $\psi$. They are equivalence relations defined by the sets $\Sf$, so they are preserved by left and right multiplications. The class of $1$ under an equivalence relation with this property
+is a normal subgroup: if $q\sim1$ and $q'\sim1$ then $qq'\sim q\sim1$, $q^{-1}\sim q^{-1}q=1$, and $gqg^{-1}\sim gg^{-1}=1$. Hence
+\[Q=\psi(\{(x,0):x\in\Z_2^s\})\qquad\text{and}\qquad N=\psi(\{(0,y):y\in\Z_3^t\})\]
+are normal subgroups of $G'$, with $|Q|=2^s$, $|N|=3^t$ and $Q\cap N=1$. Therefore every element of $Q$ commutes with every element of $N$.
+
+\emph{Step 2: disjoint supports.} Let $q_i=\psi(e_i,0)$ and $q_0=\psi(\one,0)$. By (b), $\Sf(1,q_0)=Q$. Let $r=q_i^*$ be the vertex opposite to $q_i$ in this face. By Lemma~\ref{lem:S},
+$\Sf(r,q_i)=Q$, and by (b) this forces $r$ to differ from $q_i$ in all coordinates of $x$, that is, $r=\psi(\one-e_i,0)$. Let $k\neq i$. By (b), $q_k\in\Sf(1,r)$. If $q_i$ moves a point $p$, then $q_i(p)=q_0(p)$, because $q_i\in\Sf(1,q_0)$; so
+$r(p)=p$ by \eqref{eq:opp}, and then $q_k(p)=p$. So \emph{no point is moved by both $q_i$ and $q_k$ if $i\ne k$.}
+
+Let $\nu_a=\psi(0,e_a)$ and $\nu_0=\psi(0,\one)$. By (c), $\Sf(1,\nu_0)=\psi(\{(0,w):w\in\{0,1\}^t\})$. By (c) again, the opposite of $\nu_a$ in it is
+$\psi(0,\one-e_a)$, and $\nu_b\in\Sf(1,\psi(0,\one-e_a))$ for $b\neq a$. The same argument shows that \emph{no point is moved by both $\nu_a$ and $\nu_b$ if $a\neq b$.}
+
+\emph{Step 3: orders.} We have $q_i^2=1$. Suppose $q_i$ moves $p$. Since $q_i^2\in Q=\Sf(1,q_0)$, the point $q_i^2(p)$ is $p$ or $q_0(p)=q_i(p)$. The latter would give $q_i(p)=p$. So $q_i^2(p)=p$.
+The order of $\nu_a$ divides $|N|=3^t$, so it is a power of $3$, and $\nu_a\ne1$.
+
+\emph{Step 4: counting points.} Let $M_{ia}$ be the set of points moved by both $q_i$ and $\nu_a$, for $1\le i\le s$, $1\le a\le t$. By Step~2 these $st$ sets are pairwise disjoint.
+
+No $M_{ia}$ is empty. Suppose $M_{ia}=\varnothing$. Then $q_i$ and $\nu_a$ have disjoint supports, so at each point $p$ the product $z=q_i\nu_a$ agrees with whichever of $q_i$, $\nu_a$ moves $p$, and fixes $p$ if neither does. Hence $q_i(p)$ and $\nu_a(p)$ both lie in $\{p,z(p)\}$ for all $p$, so
+$q_i$ and $\nu_a$ both lie in $\Sf(1,z)$. Write $z=\psi(x,y)$. By (a), (b), (c), the set $\Sf((0,0),(x,y))$ is $\{(0,0),(x,y)\}$, or contains only vertices with second part $0$, or only vertices with first part $0$. In no case does it contain both $(e_i,0)$ and $(0,e_a)$, a contradiction.
+
+The size of $M_{ia}$ is divisible by $6$. As $q_i$ and $\nu_a$ commute, each of them maps the support of the other, and its own, to itself, so both act on $M_{ia}$, without fixed points. By Step~3 all cycles of $q_i$ on $M_{ia}$ have length $2$, and all cycles of $\nu_a$ on it have
+length a positive power of $3$. So $2$ and $3$ divide $|M_{ia}|$.
+
+Therefore $n\ge\sum_{i,a}|M_{ia}|\ge6st$.
+\end{proof}
+
+\section{Conjecture 4.4 is true}\label{sec:44}
+Table~2 of \src\ describes $Q_1$ (vertices $0,\dots,6$, $f$-vector $(7,19,23,11)$) and $Q_2$ (vertices $0,\dots,7$, $f$-vector $(8,25,32,15)$) by their facets. We read them as
+\begin{align*}
+Q_1:\ &01234,\ 12345,\ 0125,\ 1356,\ 0136,\ 0156,\ 0256,\ 2456,\ 0246,\ 3456,\ 0346;\\[2pt]
+Q_2:\ &012345,\ 2456,\ 1356,\ 1256,\ 0126,\ 0137,\ 0167,\ 0267,\\ &0247,\ 0347,\ 2467,\ 1367,\ 3567,\ 4567,\ 3457.
+\end{align*}
+The face lattices generated by these two lists have the $f$-vectors just given.
+
+\begin{theorem}\label{thm:44}
+No face of a permutation polytope has the combinatorial type given by the facet list $Q_1$ or by the facet list $Q_2$ above.
+\end{theorem}
+\begin{proof}
+A set of vertices is a face if and only if it is an intersection of facets or the whole set. By Lemma~\ref{lem:sep}, if $\{y,z\}$ is an edge and $x$ another vertex, there is a face $K$ with $x\in K$, $y,z\notin K$ whose complement $L$ is also a face.
+
+\emph{$Q_1$.} We have $1356\cap0136\cap0156=16$, so $\{1,6\}$ is an edge. Take $x=3$. The facets containing $1$ and $6$ are $1356$, $0136$ and $0156$. The face $L$ contains $1$ and $6$ but not $3$, so it lies in a facet that contains $1$ and $6$ but not $3$, that is, $L\subseteq0156$.
+Hence $K\supseteq\{2,3,4\}$. The facets containing $2,3,4$ are $01234$ and $12345$, and both contain $1$. As $K$ is a proper face, it is an intersection of such facets, so $1\in K$, a contradiction.
+
+\emph{$Q_2$.} We have $0126\cap0167\cap0267=06$, so $\{0,6\}$ is an edge. Take $x=1$. The facets containing $0$ and $6$ are $0126$, $0167$ and $0267$. The face $L$ contains $0$ and $6$ but not $1$, so $L\subseteq0267$ and $K\supseteq\{1,3,4,5\}$. The only facet containing $1,3,4,5$ is $012345$, which contains $0$. So
+$0\in K$, a contradiction.
+\end{proof}
+
+\begin{remark}
+Theorem~4.3 of \src\ lists 21 combinatorial types of four-dimensional polytopes that may occur as faces of permutation polytopes, and realises all of them except $Q_1$ and $Q_2$. If that theorem is used, exactly 19 types occur. We have not re-proved that theorem.
+\end{remark}
+
+\section{The answer to Question 5.5 is yes}\label{sec:55}
+Let $E\le S_{12}$ be the group of all products of an even number of the six transpositions $(2i{-}1\;\;2i)$, $1\le i\le6$. So $E\cong\Z_2^5$. For $w\in\{0,1\}^6$ of even weight let $g_w$ be the product of the transpositions with $w_i=1$. The matrix $M(g_w)$ is an
+injective affine function of $w$, so $P(E)$ is affinely equivalent to the demicube
+\[D=\conv\{w\in\{0,1\}^6:\ |w|\text{ even}\},\]
+which has 32 vertices. It is six-dimensional: it contains $0$ and all $e_i+e_j$, and $2e_1=(e_1+e_2)+(e_1+e_3)-(e_2+e_3)$. It is centrally symmetric, because $w\mapsto\one-w$ preserves even weight. A polytope is a face of itself, so $D$ is a centrally symmetric face of a permutation polytope.
+
+The \emph{free sum} of polytopes $A\subset\R^a$ and $B\subset\R^b$ that contain the origin in their interiors is $\conv(A\times0\cup0\times B)$. We use the standard descriptions of faces. The non-empty faces of a product $A\times B$ are the products of non-empty faces. The proper faces of a free sum are the sets $S\cup T$ of vertices with $S$ a proper face of $A$ and $T$ a proper face of $B$, the empty face being allowed.
+
+\begin{theorem}\label{thm:55}
+The six-dimensional demicube $D$ is not combinatorially equivalent to a product $A\times B$, nor to a free sum of $A$ and $B$, for any two polytopes $A$, $B$ of positive dimension. So the answer to Question 5.5 is yes.
+\end{theorem}
+\begin{proof}
+\emph{Products.} On even words, the Hamming distance to $e_1$ is an affine function of $w$ that is at least $1$, with equality exactly at the six words that differ from $e_1$ in one place. These six points are affinely independent, so they span a facet of $D$ that is a $5$-simplex. Suppose
+$D$ is combinatorially $A\times B$. After exchanging $A$ and $B$, this facet is $A'\times B$ with $A'$ a facet of $A$. A product of polytopes of dimensions $a,b\geq1$ has at least $(a+1)(b+1)>a+b+1$ vertices, so it is not a simplex. Hence $A'$ is a point, $A$ is a segment, and
+$B$ is a $5$-simplex. Then $A\times B$ has $12$ vertices, but $D$ has $32$.
+
+\emph{Free sums.} In a free sum of $A$ and $B$, every vertex of $A$ is joined by an edge to every vertex of $B$. So the graph whose edges are the pairs of vertices \emph{not} joined by an edge of the polytope is disconnected. We show that this graph is connected for $D$. If $w,w'$ are even words at distance $4$, then
+by Lemma~\ref{lem:S} the smallest face containing them consists of the even words that agree with both in the two places where they agree; there are $8$ of these. So $w$ and $w'$ are not joined by an edge of $D$. It remains to see that any two even words are connected by steps that add words of weight $4$.
+This holds because words of weight $4$ generate the even words: $111100+110110=001010$, and by symmetry every word of weight $2$ is a sum of two words of weight $4$.
+
+If $D$ could be composed from lower-dimensional centrally symmetric faces by products and free sums, the last operation would present $D$ as a product or a free sum of two polytopes of positive dimension.
+\end{proof}
+
+\section{Conjecture 5.6 is true}\label{sec:56}
+For centrally symmetric polytopes $F_1$, $F_2$ with centres $z_1$, $z_2$, the free sum is $\conv\bigl((F_1-z_1)\times0\,\cup\,0\times(F_2-z_2)\bigr)$.
+
+\begin{theorem}\label{thm:56}
+Let $F_1$ and $F_2$ be centrally symmetric faces of permutation polytopes. Then their free sum is affinely equivalent to a face of a permutation polytope $P(H)$, where $H$ is abelian.
+\end{theorem}
+
+We first describe centrally symmetric faces by $0/1$ vectors.
+
+\begin{lemma}\label{lem:X}
+Let $F$ be a centrally symmetric face of $P(G)$ of positive dimension that contains the identity. Let $g$ be the vertex opposite to $1$, and let $\zeta_1,\dots,\zeta_k$ be the non-trivial cycles of $g$. For $x\in\Z^k$ put $\zeta^x=\prod_c\zeta_c^{x_c}$, and let
+$X=\{x\in\{0,1\}^k:\zeta^x\in G\}$. Then
+\begin{enumerate}[label=(\roman*)]
+\item the vertices of $F$ are the $\zeta^x$ with $x\in X$, and $x\mapsto M(\zeta^x)$ extends to an affine isomorphism $\conv X\to F$;
+\item $0,\one\in X$, and the centre of $\conv X$ is $\frac12\one$;
+\item $X=L\cap\{0,1\}^k$, where $L\subseteq\Z^k$ is the additive group generated by $X$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The centre $\frac12(M(1)+M(g))$ is a relative interior point of $F$. So every face containing $1$ and $g$ contains $F$, and $F=\Sf(1,g)$. Let $h\in\Sf(1,g)$, so $h(i)\in\{i,g(i)\}$ for all $i$. If $h(i)=g(i)\ne i$, then
+$h(g(i))\ne g(i)$ because $h$ is injective, so $h(g(i))=g(g(i))$, which again differs from $g(i)$. Going around the cycle, we see that $h$ agrees with $g$ on the whole cycle of $g$ through $i$. So $h=\zeta^x$ with $x\in\{0,1\}^k$. Conversely each $\zeta^x\in G$ with $x\in\{0,1\}^k$ is in $\Sf(1,g)$.
+If $i$ belongs to $\zeta_c$, then row $i$ of $M(\zeta^x)$ has the entry $1-x_c$ at $i$, the entry $x_c$ at $g(i)$, and zeros elsewhere. This is affine in $x$ and determines $x$. That proves (i). In (ii), $\zeta^0=1$ and $\zeta^\one=g$ are in $F$ and opposite. For (iii), the cycles commute, so $x\mapsto\zeta^x$ is a homomorphism from
+$\Z^k$ to the symmetric group. It maps $X$, and hence $L$, into $G$. So a $0/1$ vector in $L$ belongs to $X$. The other inclusion is clear.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:56}]
+If $F_1$ or $F_2$ is a point, the free sum is the other one, which is a face of a permutation polytope by assumption. (To get an abelian group $H$ also in this case, let $X$ and $L$ belong to the other one as in Lemma~\ref{lem:X}, and apply the construction of $H$ below to $B=L$ and $V=X$; if both are points, take $H$ trivial.) So let both have positive dimension.
+
+By Section~\ref{sec:prelim} we may assume that both faces contain the identity. Let $X_1\subseteq\{0,1\}^k$ and $X_2\subseteq\{0,1\}^l$ be the sets of Lemma~\ref{lem:X} for $F_1$ and $F_2$, and $L_1$, $L_2$ the groups they generate. Let $N=2kl$ and
+index the coordinates of $\Z^N$ by $(c,e,+)$ and $(c,e,-)$ with $1\le c\le k$, $1\le e\le l$. For $x\in X_1$ and $y\in X_2$ define $p(x),q(y)\in\{0,1\}^N$ by
+\[p(x)_{ce+}=p(x)_{ce-}=x_c,\qquad q(y)_{ce+}=y_e,\quad q(y)_{ce-}=1-y_e.\]
+Let $V=p(X_1)\cup q(X_2)$ and let $B\subseteq\Z^N$ be the additive group generated by $V$.
+
+\emph{Claim: $B\cap\{0,1\}^N=V$.} Let $w\in B$, say $w=\sum_xm_xp(x)+\sum_yn_yq(y)$ with integers $m_x,n_y$. With $u=\sum m_xx\in L_1$, $v=\sum n_yy\in L_2$ and $b=\sum n_y\in\Z$,
+\[w_{ce+}=u_c+v_e,\qquad w_{ce-}=u_c+b-v_e.\]
+Put $\alpha_c=2u_c+b-1$ and $\beta_e=2v_e-b$. Then
+\[2w_{ce+}-1=\alpha_c+\beta_e,\qquad2w_{ce-}-1=\alpha_c-\beta_e.\]
+Suppose $w$ is a $0/1$ vector. Then $\alpha_c+\beta_e$ and $\alpha_c-\beta_e$ are both $\pm1$. So for each pair $(c,e)$ one of $\alpha_c$, $\beta_e$ is $0$ and the other is $\pm1$. If some $\beta_e\ne0$, then $\alpha_c=0$ for all $c$, and then $\beta_{e'}=\pm1$ for all $e'$. If all $\beta_e=0$, then all $\alpha_c=\pm1$. So there are two cases.
+
+\emph{Case 1: $\beta_e=0$ for all $e$.} Then $b=2v_e$ is even. Put $x=u+\frac b2\one$. This is in $L_1$, since $\one\in X_1$. We get $w_{ce+}=u_c+\frac b2=x_c$ and $w_{ce-}=u_c+b-\frac b2=x_c$. So $x$ is a $0/1$ vector, $x\in X_1$ by Lemma~\ref{lem:X}(iii), and $w=p(x)$.
+
+\emph{Case 2: $\alpha_c=0$ for all $c$.} Then $b$ is odd and all $u_c$ are equal to $m=\frac{1-b}2$. Put $y=v+m\one\in L_2$. We get $w_{ce+}=m+v_e=y_e$ and $w_{ce-}=m+b-v_e=2m+b-y_e=1-y_e$. So $y$ is a $0/1$ vector, $y\in X_2$, and $w=q(y)$.
+
+This proves the claim, as $V\subseteq B\cap\{0,1\}^N$ is clear.
+
+\emph{The group $H$.} The quotient $\Z^N/B$ is a finitely generated abelian group, so for each non-zero element $\gamma$ of it there is an integer $M_\gamma\ge2$ with $\gamma\notin M_\gamma(\Z^N/B)$. Let $M$ be a common multiple of the numbers $M_\gamma$ for the classes $\gamma$ of the finitely many vectors in $\{0,1\}^N\setminus B$, and $M\geq2$. Then
+\begin{equation}\label{eq:modM}(B+M\Z^N)\cap\{0,1\}^N=B\cap\{0,1\}^N=V.\end{equation}
+Let $\zeta_1,\dots,\zeta_N$ be disjoint cycles of length $M$, $\zeta^w=\prod_a\zeta_a^{w_a}$ for $w\in\Z^N$, and $H=\{\zeta^w:w\in B\}$. This is an abelian permutation group on $MN$ points. Let $\zeta=\zeta^\one$ and consider the face
+\[S=\{h\in H:\ h(i)\in\{i,\zeta(i)\}\text{ for all points }i\}\]
+of $P(H)$. An element $\zeta^w$ of $H$ is in $S$ if and only if each $w_a$ is congruent to $0$ or $1$ modulo $M$. Then $\zeta^w=\zeta^\varepsilon$ with $\varepsilon\in\{0,1\}^N\cap(B+M\Z^N)$, so $\varepsilon\in V$ by \eqref{eq:modM}. Conversely $\zeta^\varepsilon\in S$ for $\varepsilon\in V$. So $S=\{\zeta^\varepsilon:\varepsilon\in V\}$. As in Lemma~\ref{lem:X}(i), the matrix of
+$\zeta^\varepsilon$ is an injective affine function of $\varepsilon\in\{0,1\}^N$. So the face $S$ is affinely equivalent to $\conv V$.
+
+\emph{It is the free sum.} The affine map $\Phi\colon\R^k\times\R^l\to\R^N$ given by
+\[\Phi(\alpha,\beta)_{ce+}=\tfrac12(\alpha_c+\beta_e+1),\qquad\Phi(\alpha,\beta)_{ce-}=\tfrac12(\alpha_c-\beta_e+1)\]
+is injective, and $\Phi(2x-\one,0)=p(x)$, $\Phi(0,2y-\one)=q(y)$. So $\conv V$ is affinely equivalent to the convex hull of $(2X_1-\one)\times0$ and $0\times(2X_2-\one)$. By Lemma~\ref{lem:X}, $F_1-z_1$ and $F_2-z_2$ are the images of $\conv(X_1)-\frac12\one$ and $\conv(X_2)-\frac12\one$ under injective linear maps.
+So this convex hull is linearly equivalent to the free sum of $F_1$ and $F_2$.
+\end{proof}
+
+\begin{remark}
+The free sum is again centrally symmetric, so the theorem extends to free sums of finitely many centrally symmetric faces. Theorem~3.10 of \src\ already gives the free sum of a crosspolytope and a cube.
+\end{remark}
+
+\section{Wedges}\label{sec:wedge}
+Let $F$ be a polytope with a non-empty face $F'\neq F$, and let $h$ be an affine function that is $0$ on $F'$ and positive on $F\setminus F'$. The \emph{wedge} over $F'$ is
+\[W=W(F,F')=\{(x,\tau):x\in F,\ 0\le\tau\le h(x)\}.\]
+This is the definition in \cite[Section~2]{Paffenholz}, for an arbitrary face $F'$. For $F'=\varnothing$ the same formula with $h>0$ gives a prism. We write $v_0=(v,0)$ and $v_1=(v,h(v))$ for the bottom and top copy of a vertex $v$ of $F$; so $v_0=v_1$ if and only if $v\in F'$. For a face
+$E$ of $F$ let $E_0=\{v_0:v\in E\}$ and $E_1=\{v_1:v\in E\}$.
+
+\begin{lemma}\label{lem:wedge}
+The vertices of $W$ are the points $v_0$, $v_1$ for the vertices $v$ of $F$. The non-empty faces of $W$ are exactly the sets $E_0$, $E_1$ and $E_0\cup E_1$ for non-empty faces $E$ of $F$. In particular, the combinatorial type of $W$ does not depend on $h$. The facets of $W$ are $F_0$, $F_1$ and the sets $E_0\cup E_1$ for the facets $E\neq F'$ of $F$.
+\end{lemma}
+\begin{proof}
+$W$ is the convex hull of the points $v_0,v_1$, since the points $(x,0)$ and $(x,h(x))$ depend affinely on $x$. Let $\ell(x)+c\tau$ be a linear function. If $c<0$, its maximum over $\{x\}\times[0,h(x)]$ is at $\tau=0$ only, so its maximal face on $W$ is $E_0$, where $E$ is the face of $F$ on which $\ell$ is maximal. If $c>0$, the
+maximum is at $\tau=h(x)$ only, and the maximal face is $E_1$, where $E$ is the face on which $\ell+ch$ is maximal. If $c=0$, it is the set of all $(x,\tau)\in W$ with $x\in E$, where $\ell$ is maximal on $E$; its vertices are $E_0\cup E_1$. All faces $E$ occur in each case, because for given $c$ the function $\ell$ can be chosen freely. For a vertex $E=\{v\}$ this shows that $v_0$ and $v_1$ are vertices.
+The face $E_0\cup E_1$ has dimension $\dim E+1$ if $E\not\subseteq F'$, and equals $E_0$ otherwise. Counting dimensions gives the facets.
+\end{proof}
+
+We also use a standard fact: if $D$ is a proper face of a centrally symmetric polytope and $\sigma$ is the central symmetry, then $\sigma(D)\cap D=\varnothing$. Indeed, let $D$ be the set where a linear function $f$ takes its maximum $m$, and let $z$ be the centre. Then $f(z)<m$, and $f=2f(z)-m<m$ on $\sigma(D)$.
+
+\subsection{The ``only if'' half}
+\begin{theorem}\label{thm:onlyif}
+Let $F$ be any polytope and $F'\ne F$ a face of $F$. If the wedge over $F'$ is combinatorially equivalent to a face of a permutation polytope, then the vertices of $F$ outside $F'$ are the vertices of a face of $F$.
+\end{theorem}
+If $F'=F$, the complement is empty and there is nothing to prove. The theorem does not need $F$ to be a face of a permutation polytope, and it holds whether or not $F'$ is a facet.
+
+Let $W$ be a face of $P(G)$ with an isomorphism of its face lattice to that of the wedge. We name the vertices of $W$, which are elements of $G$, by $v_0$ and $v_1$ accordingly, and we write $F_0$ and $F_1$ for its bottom and top facets. They are combinatorially equivalent to $F$. Let $U$ be the non-empty set of vertices of $F$ outside $F'$.
+
+\begin{lemma}\label{lem:delta}
+The matrix $\delta=M(u_1)-M(u_0)$ is the same for all $u\in U$.
+\end{lemma}
+\begin{proof}
+Let $u\neq u'$ be in $U$ and let $E$ be the smallest face of $F$ containing $u$ and $u'$. A face of $W$ that contains $u_0$ and $u'_1$ is not contained in $F_0$ or in $F_1$. By Lemma~\ref{lem:wedge} the smallest face of $W$ containing these two is $S:=E_0\cup E_1$. By Lemma~\ref{lem:S}, $S=\Sf(u_0,u'_1)$ is centrally symmetric, and its central symmetry $\sigma$ exchanges $u_0$ and $u'_1$.
+
+$E_0$ and $E_1$ are proper faces of $S$ whose union contains all vertices of $S$. If $v\in E\cap F'$, then $v_0=v_1$ lies in both, so by the standard fact $\sigma(v_0)$ lies in neither, which is impossible. So $E\cap F'=\varnothing$, and $S$ has the $2|E|$ different vertices $e_0,e_1$ with $e$ a vertex of $E$. By the standard fact $\sigma$ maps $E_0$ into $E_1$ and $E_1$ into $E_0$.
+
+For vertices $e,e'$ of $E$, the pair $\{e_0,e'_1\}$ is an edge of $S$ if and only if $e=e'$. To see this, note that by Lemma~\ref{lem:wedge} such an edge has the form $D_0\cup D_1$ for a face $D$ of $E$, and this has $2|D|$ vertices. So $\{u_0,u_1\}$ is an edge, and $\sigma$ maps it to an edge $\{u'_1,\sigma(u_1)\}$ with $\sigma(u_1)\in E_0$. Therefore $\sigma(u_1)=u'_0$. Hence
+$M(u_1)+M(u'_0)=M(u_0)+M(u'_1)$, which is the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:onlyif}]
+Let $J$ be the set of rows in which $\delta$ is not zero. For $i\in J$ and $u\in U$, row $i$ of $\delta$ has the entry $-1$ in column $u_0(i)$ and $1$ in column $u_1(i)$. So all $u_0$ with $u\in U$ agree on $J$, and all $u_1$ agree on $J$. For $i\notin J$ we have $u_0(i)=u_1(i)$.
+
+\emph{Claim.} If $g\in G$ agrees with the $u_0$ on $J$, then $M(g)+\delta=M(g')$ for some $g'\in G$. Fix $u\in U$ and let $\pi=u_0^{-1}u_1\in G$ and $g'=g\pi$. The permutation $\pi$ fixes exactly the $i\notin J$, so it maps $J$ to itself. For $i\notin J$ we have $g'(i)=g(i)$. For $i\in J$ we have $\pi(i)\in J$, so $g'(i)=g(\pi(i))=u_0(\pi(i))=u_1(i)$, while $g(i)=u_0(i)$. This proves the claim.
+
+Let $K$ be the smallest face of $W$ that contains all $u_0$ with $u\in U$. It is contained in $F_0$. It is also contained in the face where all entries at the positions $(i,u_0(i))$, $i\in J$, are $1$. So by the claim, for each vertex $g$ of $K$ there is a $g'\in G$ with $M(g')=M(g)+\delta$.
+
+Let $b$ be the barycentre of the points $M(u_0)$, $u\in U$. A face containing $b$ contains all $u_0$, so $K$ is the smallest face containing $b$, and $b$ is a relative interior point of $K$. So $b=\sum_g\lambda_gM(g)$ with $g$ running over all vertices of $K$ and all $\lambda_g>0$, $\sum\lambda_g=1$. Then
+\[\sum_g\lambda_gM(g')=b+\delta\]
+is the barycentre of the points $M(u_1)$, $u\in U$, so it lies in $W$. Since $W$ is a face of $P(G)$ and all $M(g')$ are in $P(G)$, all $g'$ are vertices of $W$.
+
+Let $\beta$ be an affine function on $\R^{n\times n}$ that is $0$ on $F_0$ and positive at all other vertices of $W$, and let $\vec\beta$ be its linear part. Then $\vec\beta(\delta)=\beta(u_1)-\beta(u_0)=\beta(u_1)>0$ for $u\in U$. For a vertex $g$ of $K$ we get $\beta(g')=\beta(g)+\vec\beta(\delta)>0$. So $g'$ is a vertex of $W$ outside $F_0$, that is, $g'=w_1$ for some $w\in U$. Therefore
+$M(g)=M(w_1)-\delta=M(w_0)$ and $g=w_0$.
+
+So the vertices of $K$ are exactly the $u_0$ with $u\in U$. As $K$ is a face of $F_0$, which is combinatorially $F$, the set $U$ is the vertex set of a face of $F$.
+\end{proof}
+
+\subsection{The ``if'' half}
+Let $a_1,a_2,a_3$ be the even and $b_1,b_2,b_3$ the odd permutations in $S_3$. The Birkhoff polytope $B_3=P(S_3)$ has dimension $4$.
+
+\begin{lemma}\label{lem:B3}
+A proper subset of the vertices of $B_3$ is the vertex set of a face if and only if it contains neither $\{a_1,a_2,a_3\}$ nor $\{b_1,b_2,b_3\}$.
+\end{lemma}
+\begin{proof}
+An even and an odd permutation in $S_3$ differ by a transposition, so they agree at exactly one point. So for all $i,j$ there is a matrix position where $a_i$ and $b_j$ have entry $1$. At each position exactly two of the six matrices have entry $1$, so the other four vertices form the face where this entry is $0$. If a set $A$ contains neither triple, then it is the intersection of the
+faces $\{a_1,\dots,b_3\}\setminus\{a_i,b_j\}$ over all $a_i\notin A$ and $b_j\notin A$. Conversely, $\sum M(a_i)$ and $\sum M(b_j)$ are both the all-ones matrix. So a face that contains one triple contains its barycentre, which is that of the other triple, and so contains all vertices.
+\end{proof}
+
+\begin{theorem}\label{thm:if}
+Let $F=B_3$ and $F'=\{a_1,a_2,b_3\}$. Then $F'$ and its complement $\{a_3,b_1,b_2\}$ are faces of $F$, but the wedge over $F'$ is not combinatorially equivalent to a face of a permutation polytope. So the ``if'' half of Conjecture 5.7 is false when wedges over arbitrary faces are allowed.
+\end{theorem}
+By Lemma~\ref{lem:wedge} this wedge has dimension $5$, $3+2\cdot3=9$ vertices and $2+9=11$ facets. The facets of $B_3$ have four vertices, so $F'$ is not a facet, and it is not the complement of a facet either.
+\begin{proof}
+The first statement follows from Lemma~\ref{lem:B3}. Suppose the wedge is combinatorially equivalent to a face $W$ of a permutation polytope $P(G)$, and use the notation of the last subsection, with $U=\{a_3,b_1,b_2\}$.
+
+Consider the top facet $F_1$ of $W$. It has dimension $4$ and six vertices. We call them $a_1,a_2,b_3$, which also lie in $F_0$, and $a_3,b_1,b_2$, which do not. We regard them as points, namely permutation matrices. They satisfy an affine dependence, that is, there are coefficients $\lambda_v$, not all zero, with $\sum\lambda_v=0$ and
+$\sum\lambda_vv=0$. Let $P_+$ and $P_-$ be the sets of vertices with $\lambda_v>0$ and $\lambda_v<0$. They are non-empty and disjoint, and some convex combination of $P_+$ with positive coefficients equals one of $P_-$. So a face that contains $P_+$ contains $P_-$, and conversely. So neither is contained in a proper face without the other; in particular neither is itself a face. By Lemma~\ref{lem:B3}, which describes the faces of $F_1$, each of
+$P_+$, $P_-$ contains one of the two triples. Since they are disjoint, they are the two triples. So after scaling
+\begin{equation}\label{eq:dep}A_1a_1+A_2a_2+A_3a_3=C_1b_1+C_2b_2+C_3b_3,\qquad \sum A_i=\sum C_j=1,\end{equation}
+with all $A_i,C_j>0$.
+
+Let $\beta$ be an affine function that is $0$ on $F_0$ and positive at the other vertices of $W$. By Lemma~\ref{lem:delta}, $\beta(u_1)=\beta(u_0)+\vec\beta(\delta)=\vec\beta(\delta)=:\tau>0$ has the same value for all $u\in U$. So $\beta$ is $0$ at $a_1,a_2,b_3$ and $\tau$ at $a_3,b_1,b_2$. Applying $\beta$ to \eqref{eq:dep} gives $A_3=C_1+C_2$, and hence
+\[C_3=1-C_1-C_2=1-A_3=A_1+A_2.\]
+
+By Lemma~\ref{lem:B3} $\{a_1,a_3\}$ is an edge of $F_1$, hence of $W$. By Lemma~\ref{lem:sep} there is a matrix position at which $b_3$ has entry $1$ and $a_1$ and $a_3$ have entry $0$. Compare this entry on both sides of \eqref{eq:dep}. On the right it is at least $C_3$. On the left it is at most $A_2$. So $C_3\le A_2<A_1+A_2=C_3$, a contradiction.
+\end{proof}
+
+\begin{remark}
+Paffenholz proved that for a face $F$ of a Birkhoff polytope, the wedge over a facet of $F$, or over the complement of a facet, is a face of some Birkhoff polytope \cite[Theorem~5.3]{Paffenholz}. Since $B_3$ is itself a Birkhoff polytope, this shows that a counterexample with $F=B_3$ has to use a face $F'$ that is neither, as ours does. We do not know whether the ``if'' half of Conjecture 5.7 holds
+in general when $F'$ is a facet of~$F$.
+\end{remark}
+
+\section{What is proved in Lean}\label{sec:lean}
+The proofs were formalised in Lean 4 (version 4.38.0-rc2) with Mathlib at commit \texttt{0d82bbd2}. The six files are in the folder \texttt{lean/PermutationPolytopes/} of the accompanying repository. They contain no \texttt{sorry}, and \texttt{\#print axioms} lists only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} for each main theorem. The kernel checks the proofs; whether the formal
+statements express the published ones is a matter of reading.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{6.5cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+Result & File and theorem & Extent\\\midrule\endhead
+\bottomrule\endfoot
+Theorem \ref{thm:52} & \texttt{Poly.lean}: \newline\lean{PermPoly.lower_bound}, \lean{PermPoly.dim_le}, \lean{PermPoly.conjecture_5_2_false} & In full. The first two are for all $s,t$; the dimension is proved only as an upper bound, which is what is needed. $\rho$ is assumed faithful and $\rho'$ is not, which makes the refutation stronger. Stable equivalence is defined by the constituents, as in Theorem 2.4 of \src.\\\addlinespace
+Theorem \ref{thm:51} & \texttt{Poly.lean}: \newline\lean{PermPoly.sixty}, \lean{PermPoly.conjecture_5_1_false} & For $(s,t)=(5,2)$ only, which is enough to refute the conjecture. The general case is not in Lean.\\\addlinespace
+Theorem \ref{thm:nolinear} & none & Not at all.\\\addlinespace
+Theorem \ref{thm:44} & \texttt{Q12.lean}: \newline\lean{PermFaces.Q1_not_realizable}, \lean{PermFaces.Q2_not_realizable} & In full for the two facet lists. That they are the published ones is not something Lean can check.\\\addlinespace
+Theorem \ref{thm:55} & \texttt{Q55.lean}: \newline\lean{Demicube.question_5_5} & In full, for combinatorial products and free sums of any two polytopes with at least two vertices each. Products are excluded by a different argument.\\\addlinespace
+Theorem \ref{thm:56} & \texttt{FreeSum56.lean}: \newline\lean{FreeSum.free_sum} & In full, up to affine equivalence, for two faces with more than one vertex. That $H$ is abelian is not part of the statement.\\\addlinespace
+Theorem \ref{thm:onlyif} & \texttt{OnlyIf57.lean}: \newline\lean{WedgeOnlyIf.conjecture_5_7_only_if} & In full, with the wedge given by its faces as in Lemma~\ref{lem:wedge}. The lemma itself is not in Lean.\\\addlinespace
+Theorem \ref{thm:if} & \texttt{Wedge57.lean}: \newline\lean{PermFaces.conjecture_5_7_if_false} & For the polytope given by the list of 11 facets. That this list is the geometric wedge is \emph{not} proved in Lean. It was checked by a program, and it follows from Lemma~\ref{lem:wedge}, which is proved here by hand. The file also proves that $B_3$ has the facets stated.\\
+\end{longtable}}
+
+In the Lean files a face is the set of group elements at which some valid linear inequality is tight. Combinatorial equivalence is a bijection of the vertices that preserves faces in both directions.
+
+A separate session of the same AI built all six files from a clean installation, compared each formal statement with the quoted wording, and compiled small tests which show that the main definitions are not empty. A second, independent proof checker was not run.
+
+\paragraph{How the hand proofs were checked.} A separate session of the same AI read the proofs of Theorems~\ref{thm:52}, \ref{thm:51}, \ref{thm:55}, \ref{thm:56}, \ref{thm:onlyif} and~\ref{thm:if} in an earlier write-up, line by line, and found no gap.
+Four parts were written for this paper: the argument for Theorem~\ref{thm:44} directly from the facet lists, Lemma~\ref{lem:wedge}, Theorem~\ref{thm:nolinear} with the remark after it, and the form of Lemma~\ref{lem:delta} and Theorem~\ref{thm:onlyif} in terms of sums of matrices.
+They were read once more by a separate session of the same AI.
+
+\section{Computer checks}\label{sec:checks}
+None of the proofs above needs a computer. The following checks were made in addition. The programs are in \texttt{conjectures/permutation-polytopes/} of the accompanying repository, the reports on the separate checks in its subfolder \texttt{check/}.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Conjecture 5.1.} An earlier, longer proof for $(s,t)=(5,2)$ classifies all pairs of complementary faces of $P(\rho_{5,2})$. Programs in Python and GAP built the group on 60 points (order 288, dimension 29 by exact rank), found all $4522$ non-empty proper faces with a complementary face, and determined all groups that could act. Only $\Z_2^5\times\Z_3^2$ reaches dimension $29$, and it needs all ten orbits of
+size $6$. This agrees with Theorem~\ref{thm:51} and does not use its proof.
+\item \emph{Conjecture 4.4.} A program rebuilt both face lattices from the facet lists and got the printed $f$-vectors $(7,19,23,11)$ and $(8,25,32,15)$. There are $10$ divisions of the vertices of $Q_1$ into two complementary faces and $5$ for $Q_2$. None of them has the property required by Lemma~\ref{lem:sep} for the edge and vertex used in the proof.
+\item \emph{Question 5.5.} The demicube was confirmed to have $32$ vertices and a connected graph of non-edges.
+\item \emph{Conjecture 5.6.} For $126$ ordered pairs of centrally symmetric faces, all $0/1$ vectors in the group $B$ were computed. They were always exactly the expected vertices. Cycles of length $3$ or $4$ were always long enough.
+\item \emph{Conjecture 5.7, ``only if''.} All permutation groups of order $4$ to $36$ on $3$ to $8$ points, up to conjugacy, with polytopes of dimension at most $9$ were listed (without fixed points for $n\ge5$; $135$ groups). In their faces of dimension at most $6$ about $79{,}000$ wedge structures over non-empty proper faces were found, counted with repetition and leaving out simplices. The complement was a face each time.
+\item \emph{Conjecture 5.7, ``if''.} A search over all spaces spanned by indicator functions of complementary pairs of faces found no realisation of the wedge in Theorem~\ref{thm:if}. The same search did find candidates for four controls that should pass. Another program computed geometric wedges as convex hulls, over all proper faces of $B_3$, the square, the cube, the octahedron and the square pyramid. The faces agreed with Lemma~\ref{lem:wedge}, and for $B_3$ and $F'$ the facets agreed with the list used in Lean.
+\end{itemize}
+
+\section{Related work and how we searched}\label{sec:related}
+The questions, the framework and the results we build on are due to Baumeister, Haase, Nill and Paffenholz \src; the dimension formula is due to Guralnick and Perkinson \cite{GP}. Other items from \src\ have been settled before. Baumeister and Grüninger \cite{BG} answered a question about effectively equivalent groups. Friese and Ladisch \cite{FL} gave counterexamples to a conjecture on
+symmetries (among elementary abelian 2-groups). Haase \cite{Haase} proved the conjecture on subgroups whose polytope is a face. Baumeister and Ladisch \cite{BL} proved the conjecture on the uniqueness of the Birkhoff polytope. As far as we could see, none of these papers treats the six items considered here. Slides of a talk by Nill \cite{Nill} list Conjectures 4.4 and 5.2 among the conjectures on permutation polytopes. Paffenholz \cite{Paffenholz} studies wedges of
+faces of Birkhoff polytopes.
+
+We found no earlier answer to any of the six items. We searched the web, the list of 34 citing papers at Semantic Scholar, titles in OpenAlex, and public code repositories. This is weak evidence. About ten of the citing papers were opened, the others are known to us by title only. In particular:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item The article \emph{Equivalent of permutation polytopes with applications} \cite{HS} says in its abstract that it proves an open conjecture on the equivalence of permutation polytopes. The excerpt we saw concerns effective and combinatorial equivalence, so it is probably about none of the six items. \emph{We could not read the article}; its page asks for a login.
+\item \emph{Symmetrizing polytopes and posets} \cite{CL} had come up in the search as possibly related. A tool read nearly all of its text. Permutation polytopes appear there as an example, and no conjecture from \src\ was found.
+\item A 2023 work with the title \emph{Combinatorial point configurations and polytopes} also came up by title. We could not locate it, and \emph{we have not read it}.
+\item The paper of Chen, Yang and Zhu \cite{CYZ} on cyclic groups was opened in an earlier search, which found no mention of these conjectures.
+\end{itemize}
+
+\section{Limits and open questions}\label{sec:limits}
+\textbf{What a reader should compare with the published paper.} We have not looked at the PDF of \src, in either version. All quotations, the numbering and Table 2 were obtained through tools that read the arXiv version and return text. The following should be compared with the printed paper: the wording of the six items; the facet lists of $Q_1$ and $Q_2$ (they were read three times, with the same result, and
+they reproduce the printed $f$-vectors); and whether the paper, or a reference in it, fixes a meaning of ``wedge'' that allows facets only. ``The complement of $F'$ in $F$'' is taken to be the set of vertices of $F$ outside $F'$.
+
+\textbf{What is open, as far as we know.}
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Is there a constant $C$ such that every $d$-dimensional permutation polytope is combinatorially equivalent to $P(G)$ for a group $G$ on at most $Cd$ points? By Theorem~\ref{thm:51} such a $C$ would have to be at least $3$.
+\item What is the smallest $d$ for which Conjecture 5.1 or Conjecture 5.2 fails? We have not looked for an example with $d<29$.
+\item Does the ``if'' half of Conjecture 5.7 hold when $F'$ is a facet of $F$? Which wedges over smaller faces can be realised?
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{BHNP} B. Baumeister, C. Haase, B. Nill, A. Paffenholz, \emph{On permutation polytopes}, Adv. Math. 222 (2009), no.~2, 431--452; \href{https://arxiv.org/abs/0709.1615}{arXiv:0709.1615}. [Source of all six items. Numbering follows the arXiv version.]
+\bibitem{BG} B. Baumeister, M. Grüninger, \emph{On permutation polytopes -- notions of equivalence}, \href{https://arxiv.org/abs/1301.2080}{arXiv:1301.2080}; J. Algebraic Combin. 41 (2015), no.~4, 1103--1114. [Answers Question 2.12 of \src.]
+\bibitem{BL} B. Baumeister, F. Ladisch, \emph{A property of the Birkhoff polytope}, \href{https://arxiv.org/abs/1610.02077}{arXiv:1610.02077}. [Proves Conjecture 5.3 of \src.]
+\bibitem{CL} F. Castillo, F. Liu, \emph{Symmetrizing polytopes and posets}, \href{https://arxiv.org/abs/2408.02771}{arXiv:2408.02771}. [Checked as possibly related.]
+\bibitem{CYZ} Z. Chen, Z. Yang, K. Zhu, \emph{On the permutation polytopes of some cyclic groups}, Special Matrices 13 (2025), article 20250034; \href{https://doi.org/10.1515/spma-2025-0034}{doi:10.1515/spma-2025-0034}. [Checked as possibly related.]
+\bibitem{FL} E. Friese, F. Ladisch, \emph{Affine symmetries of orbit polytopes}, \href{https://arxiv.org/abs/1411.0899}{arXiv:1411.0899}. [Counterexamples to a conjecture of \src\ on symmetries.]
+\bibitem{GP} R. M. Guralnick, D. Perkinson, \emph{Permutation polytopes and indecomposable elements in permutation groups}, J. Combin. Theory Ser. A 113 (2006), no.~7, 1243--1256; \href{https://arxiv.org/abs/math/0503015}{arXiv:math/0503015}. [The dimension formula, quoted in \src\ as Theorem 2.5.]
+\bibitem{Haase} C. Haase, \emph{Face-subgroups of permutation polytopes}, \href{https://arxiv.org/abs/1503.04002}{arXiv:1503.04002}. [Proves another conjecture of \src.]
+\bibitem{HS} S. A. Salman, B. A. Hamid, \emph{Equivalent of permutation polytopes with applications}, al-Qadisiyah Journal for Computer Science and Mathematics 9 (2017), no.~2, 49--53. [Not read. Data and abstract from the \href{https://search.emarefa.net/en/detail/BIM-795342-equivalent-of-permutation-polytopes-with-applications}{e-Marefa database}, whose citation line gives the authors in the other order.]
+\bibitem{Nill} B. Nill, \emph{What we (don't) know about permutation polytopes}, slides, Workshop on Permutation Groups: Methods and Applications, Bielefeld, 12--14 January 2017, \url{https://www.math.uni-bielefeld.de/~baumeist/wop2017/slides/Nill_talk.pdf}. [Lists Conjectures 4.4 and 5.2. The slides carry no date; the \href{https://www.math.uni-bielefeld.de/~baumeist/wop2017/Poster.pdf}{poster} of the workshop, in the same web folder, names Nill as a speaker.]
+\bibitem{Paffenholz} A. Paffenholz, \emph{Faces of Birkhoff polytopes}, Electron. J. Combin. 22 (2015), no.~1, P1.67; \href{https://arxiv.org/abs/1304.3948}{arXiv:1304.3948}. [Definition of the wedge over a face; Theorem 5.3 on wedges of faces of Birkhoff polytopes. Theorem and section numbers follow the arXiv version.]
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,3 @@
+k49 export 0 407867646
+Lean default kernel accepts the solution
+k49 replay exit 0 700s

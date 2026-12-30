@@ -1,0 +1,31 @@
+== Poly.lean
+Poly.lean:89:0: warning: automatically included section variable(s) unused in theorem `PermPoly.occurs_ofChar`:
+  [Fintype Ω]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Ω] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Poly.lean:102:0: warning: automatically included section variable(s) unused in theorem `PermPoly.occurs_of_stab`:
+  [Fintype Ω]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Ω] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Poly.lean:428:0: warning: automatically included section variable(s) unused in theorem `PermPoly.dim_congr`:
+  [Fintype Ω]
+  [Fintype Ω']
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Ω] [Fintype Ω'] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Poly.lean:517:0: warning: automatically included section variable(s) unused in theorem `PermPoly.opp_apply`:
+  [Fintype Ω]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Ω] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'PermPoly.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermPoly.dim_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermPoly.conjecture_5_2_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermPoly.conjecture_5_1_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

@@ -1,0 +1,29 @@
+== s/OnlyIfSanity.lean
+s/OnlyIfSanity.lean:443:107: warning: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [b]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+s/OnlyIfSanity.lean:444:110: warning: This simp argument is unused:
+  b
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+s/OnlyIfSanity.lean:443:94: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+s/OnlyIfSanity.lean:444:100: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+s/OnlyIfSanity.lean:443:94: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+s/OnlyIfSanity.lean:444:100: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'WedgeOnlyIf.sanity_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

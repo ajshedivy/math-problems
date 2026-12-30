@@ -1,0 +1,17 @@
+30 None 0.0
+31 None 5.3
+32 None 0.1
+33 None 5.0
+34 None 0.5
+35 None 0.0
+36 None 0.1
+37 None 19.6
+38 None 0.6
+39 None 15.3
+40 None 0.0
+41 None 112.0
+42 None 0.7
+43 None 224.8
+44 None 1.6
+45 None 0.0
+46 None 6.4

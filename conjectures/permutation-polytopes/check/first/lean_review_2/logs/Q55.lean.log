@@ -1,0 +1,13 @@
+== Q55.lean
+Q55.lean:67:0: warning: automatically included section variable(s) unused in theorem `Demicube.opp_apply`:
+  [Fintype Ω]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype Ω] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Q55.lean:263:41: warning: `Set.mem_insert` has been deprecated: Use `Set.mem_insert_self` instead
+
+Hint: Replace the deprecated name:
+  Set.mem_insert_̲s̲e̲l̲f̲
+'Demicube.question_5_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

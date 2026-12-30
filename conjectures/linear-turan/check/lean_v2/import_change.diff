@@ -1,0 +1,9 @@
+16c16,21
+< import Mathlib.Tactic
+---
+> import Mathlib.Tactic.Tauto
+> import Mathlib.Algebra.Group.Action.Defs
+> import Mathlib.Tactic.Push
+> import Mathlib.Tactic.Choose
+> import Mathlib.Algebra.BigOperators.Ring.Finset
+> import Mathlib.Algebra.Order.BigOperators.Ring.Finset

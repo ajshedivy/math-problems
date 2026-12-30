@@ -1,0 +1,5 @@
+== Q12.lean
+'PermFaces.segment_realizable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermFaces.Q1_not_realizable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PermFaces.Q2_not_realizable' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

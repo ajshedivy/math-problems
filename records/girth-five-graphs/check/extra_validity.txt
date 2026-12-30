@@ -1,0 +1,2 @@
+242 1683 VALID girth 5 mindeg 12 maxdeg 15
+1 valid of 1

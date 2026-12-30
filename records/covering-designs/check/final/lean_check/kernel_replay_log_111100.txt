@@ -1,0 +1,2 @@
+Lean default kernel accepts the solution
+k49b replay exit 0 707s

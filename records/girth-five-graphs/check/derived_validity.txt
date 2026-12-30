@@ -1,0 +1,16 @@
+189 1120 VALID girth 5 mindeg 10 maxdeg 13
+209 1323 VALID girth 5 mindeg 10 maxdeg 14
+210 1333 VALID girth 5 mindeg 11 maxdeg 14
+211 1344 VALID girth 5 mindeg 11 maxdeg 14
+212 1354 VALID girth 5 mindeg 11 maxdeg 14
+213 1365 VALID girth 5 mindeg 11 maxdeg 14
+214 1375 VALID girth 5 mindeg 10 maxdeg 14
+215 1385 VALID girth 5 mindeg 10 maxdeg 14
+216 1396 VALID girth 5 mindeg 11 maxdeg 15
+217 1406 VALID girth 5 mindeg 10 maxdeg 14
+218 1417 VALID girth 5 mindeg 11 maxdeg 15
+219 1427 VALID girth 5 mindeg 10 maxdeg 15
+220 1437 VALID girth 5 mindeg 10 maxdeg 15
+242 1672 VALID girth 5 mindeg 13 maxdeg 15
+242 1675 VALID girth 5 mindeg 12 maxdeg 15
+15 valid of 15

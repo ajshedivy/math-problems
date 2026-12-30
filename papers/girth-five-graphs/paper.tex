@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ex}{\mathrm{ex}}
+\newcommand{\C}{\{C_3,C_4\}}
+\newcommand{\F}{\mathbb{F}}
+\title{Dense and regular graphs with no triangle and no 4-cycle:\\ 45 larger edge counts, a graph on 242 vertices,\\ and a 12-regular graph on 202 vertices}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Let $\ex(n;\C)$ be the largest number of edges in a graph on $n$ vertices with no triangle and no 4-cycle. We give graphs for 45 values of $n$ between 89 and 220 with more edges than any we found in published or publicly posted work, or could derive from it by adding and deleting vertices. Of these, 27 gain 2 to 7 edges and 18 gain one. We also give an explicit graph with 242 vertices and 1683 edges, for which we found no published value to compare, and a 12-regular graph of girth 5 on 202 vertices, where the smallest we found in the literature has 203. All 47 graphs are proved in Lean~4 to have the stated properties. Most of the underlying constructions are known. What is new, as far as we could find, is mainly the edge counts.
+\end{abstract}
+
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{How this work was done.} The graphs were found, checked and written up by an AI system (Claude, made by Anthropic). A second, separate AI session checked the graphs and the comparison with earlier work. \textbf{No human expert has reviewed any of it.} The Lean proofs cover the graphs themselves. They do not cover the claim that no earlier graph is as good, which rests on a literature search with the gaps listed in Section~\ref{sec:gaps}.}}
+
+\section{The two problems}
+All graphs here are finite and simple. A graph with no triangle and no 4-cycle has girth at least 5.
+
+\emph{Problem 1.} Find lower bounds for $\ex(n;\C)$. The problem was studied systematically by Garnick, Kwong and Lazebnik~\cite{GKL}. Exact values are known only for small $n$; Backelin~\cite{Backelin} treats orders 40 to 49. For larger $n$ progress has come from constructions and computer search. The main recent table is that of Goedgebeur, Jooken, Joret and Van den Eede~\cite{GJJV}.
+
+\emph{Problem 2.} Find the smallest $k$-regular graph of girth 5. The survey of Exoo and Jajcay~\cite{EJ} lists the smallest known orders; for $k=12$ it gives 203, credited to Exoo. Table~1 of Abajo, Balbuena, Bendala and Marcote~\cite{ABBM} also gives 203 for $k=12$.
+
+\section{Results}
+
+\subsection{Forty-five edge counts}
+Table~\ref{tab:main} compares each graph with two numbers:
+\begin{itemize}
+\item \emph{Posted}: the largest edge count we found stated or posted by anyone, with its source.
+\item \emph{Derived}: the largest count our checker reached from 6{,}834 public graphs by repeatedly deleting one vertex, or adding one vertex joined to a largest allowed set of old vertices.
+\end{itemize}
+The gain is measured against the larger of the two. The derived numbers come from a heuristic, so a better derivation is possible. The 18 gains of a single edge are therefore the least secure.
+
+{\small
+\begin{longtable}{rrrlrr}
+\caption{The 45 graphs. ``Gain'' is over the larger of ``posted'' and ``derived''.}\label{tab:main}\\
+\toprule
+$n$ & edges & posted & source & derived & gain\\ \midrule
+\endfirsthead
+\toprule
+$n$ & edges & posted & source & derived & gain\\ \midrule
+\endhead
+\bottomrule
+\endfoot
+89 & 383 & 382 & \cite{GJJV} & 382 & 1 \\
+90 & 390 & 389 & \cite{GJJV} & 389 & 1 \\
+91 & 397 & 396 & \cite{GJJV} & 396 & 1 \\
+92 & 405 & 403 & \cite{GJJV} & 403 & 2 \\
+93 & 411 & 410 & \cite{GJJV} & 410 & 1 \\
+94 & 419 & 417 & \cite{GJJV,Bong} & 417 & 2 \\
+95 & 426 & 424 & \cite{GJJV,Bong} & 425 & 1 \\
+96 & 434 & 432 & \cite{GJJV,Bong} & 433 & 1 \\
+98 & 450 & 449 & \cite{Bong} & 449 & 1 \\
+100 & 458 & 455 & \cite{Bong} & 457 & 1 \\
+102 & 467 & 462 & \cite{GJJV,Bong} & 466 & 1 \\
+103 & 472 & 468 & \cite{GJJV} & 471 & 1 \\
+104 & 478 & 474 & \cite{GJJV} & 476 & 2 \\
+105 & 483 & 482 & \cite{GJJV} & 482 & 1 \\
+136 & 708 & 706 & \cite{Pull} & 706 & 2 \\
+137 & 717 & 715 & \cite{math0} & 715 & 2 \\
+138 & 727 & 724 & \cite{math0} & 724 & 3 \\
+139 & 734 & 733 & \cite{math0} & 733 & 1 \\
+164 & 954 & 953 & \cite{math0} & 953 & 1 \\
+165 & 959 & 957 & \cite{math0} & 957 & 2 \\
+166 & 964 & 961 & \cite{math0} & 961 & 3 \\
+167 & 969 & 966 & \cite{math0} & 966 & 3 \\
+168 & 975 & 970 & \cite{math0} & 970 & 5 \\
+169 & 980 & 975 & \cite{math0} & 975 & 5 \\
+170 & 987 & 980 & \cite{math0} & 980 & 7 \\
+171 & 992 & 985 & \cite{math0} & 985 & 7 \\
+172 & 998 & 992 & \cite{GJJV} & 992 & 6 \\
+173 & 1004 & 998 & \cite{GJJV} & 998 & 6 \\
+174 & 1009 & 1005 & \cite{GJJV} & 1005 & 4 \\
+175 & 1015 & 1012 & \cite{GJJV} & 1012 & 3 \\
+176 & 1022 & 1020 & \cite{GJJV} & 1020 & 2 \\
+177 & 1028 & 1027 & \cite{GJJV} & 1027 & 1 \\
+189 & 1121 & 1117 & \cite{math0} & 1120 & 1 \\
+209 & 1324 & 1319 & \cite{math0} & 1323 & 1 \\
+210 & 1335 & 1330 & \cite{math0} & 1333 & 2 \\
+211 & 1346 & 1341 & \cite{math0} & 1344 & 2 \\
+212 & 1357 & 1352 & \cite{math0} & 1354 & 3 \\
+213 & 1367 & 1361 & \cite{math0} & 1365 & 2 \\
+214 & 1377 & 1370 & \cite{math0} & 1375 & 2 \\
+215 & 1386 & 1381 & \cite{math0} & 1385 & 1 \\
+216 & 1397 & 1392 & \cite{math0} & 1396 & 1 \\
+217 & 1408 & 1403 & \cite{math0} & 1406 & 2 \\
+218 & 1419 & 1413 & \cite{math0} & 1417 & 2 \\
+219 & 1429 & 1424 & \cite{math0} & 1427 & 2 \\
+220 & 1441 & 1434 & \cite{math0} & 1437 & 4 \\
+\end{longtable}}
+
+Three remarks on the sources.
+\begin{itemize}
+\item Bong's table~\cite{Bong} attributes its lower bounds to an unpublished manuscript, and we found no posted graphs for them. We count them anyway. For example, this lowers our gain at $n=98$ from 9 edges to 1.
+\item We could not open Pullagurla's archive~\cite{Pull}. Its values are taken second-hand from the math0 repository~\cite{math0}. In the table this affects $n=136$.
+\item For $n=210$ to 220 the only posted values we found are those of math0~\cite{math0} and, at $n=210$, of Pullagurla.
+\end{itemize}
+Our checker also read the graphs posted with AlphaEvolve~\cite{AE} and in the repositories of the GitHub users JeetuSK0808, TheLarkInn and Jacklinge12~\cite{Jeetu,Larkin,Jack}. These graphs enter the derived column. They served only for comparison: none of our search programs reads them, and the starting planes are our own.
+
+\subsection{A graph with 242 vertices and 1683 edges}
+Section~\ref{sec:242} gives this graph explicitly. We found no published value for $n=242$. The best we could derive from public graphs is 1675, starting from the 203-vertex graph posted by JeetuSK0808. A version of math0's construction on the full plane gives 1672.
+
+\subsection{A 12-regular graph of girth 5 on 202 vertices}
+We have a graph with 202 vertices and 1212 edges in which every vertex has degree 12 and the girth is exactly 5. The smallest such graph we found in the literature has 203 vertices~\cite{EJ,ABBM}, and the public table \emph{Leaps in Bounds}~\cite{LIB} still listed 203 on 30 December 2026. The lower bound listed there is 149, so 202 is very unlikely to be optimal.
+
+\section{Method}
+
+\subsection{The plane graph and its classes}\label{sec:plane}
+Let $q$ be a prime power. Take $q^2$ points $(x,y)$ and $q^2$ lines $[m,b]$ over $\F_q$, and join $(x,y)$ to $[m,b]$ when $y=mx+b$. This graph has $2q^2$ vertices and $q^3$ edges, and it has no triangle or 4-cycle. The $q$ points with the same $x$ form a \emph{point class}; no two of them lie on a common line. The $q$ lines with the same $m$ form a \emph{line class}; no two of them meet. So there are $2q$ classes of size $q$, and extra edges can be placed inside them.
+
+Adding such edges is a standard idea. It is used for regular graphs of girth 5 by J\o rgensen~\cite{Jorg}, Funk~\cite{Funk}, Abajo, Araujo-Pardo, Balbuena and Bendala~\cite{AABB}, and in~\cite{ABBM}. The only new short cycles use one edge in a point class and one in a line class. The usual way to exclude them is to give the point classes and the line classes disjoint sets of differences $\pm d$.
+
+\subsection{Orders 164 to 177: a known construction, searched further}
+For $q=9$, adding 12 edges in each of the 18 classes gives $729+216=945$ edges on 162 vertices. \textbf{This construction is not ours.} Bong's table~\cite{Bong} already has 945 at $n=162$. The math0 report~\cite{math0}, dated 27 December 2026, builds the graph explicitly and then attaches new vertices for $n=164$ to 171, reaching 985 edges at $n=171$.
+
+We use the same construction and the same way of extending it: each new vertex is joined to a few vertices of one class and to other new vertices. Only the edge counts are new. They come from a longer search in which the plane edges are first held fixed, then released.
+
+\subsection{Orders 189 and 209 to 220}
+These start from the plane of order 11, again as in math0~\cite{math0}. We delete vertices so that as many plane edges as possible remain, with class sizes kept close to values that carry many inner edges. We then search the inner edges with the plane fixed, and finally search all edges. Which vertices are deleted mattered much more than how long the search ran, so we screened many deletion patterns briefly.
+
+\subsection{Other orders}
+For $n=136$ to 139 we deleted vertices from the order-9 graph unevenly: most classes keep 8 vertices and one on each side keeps 5. The graphs with $n\le 105$ come from smaller planes, mainly of order 7, and from our graphs of neighbouring orders, by adding or deleting vertices followed by the same local search. We did not keep a full record of the path to each of these smaller graphs.
+
+The local search adds a random missing edge, removes edges that close a triangle or 4-cycle with it, and keeps the change if the edge count does not fall, with occasional exceptions. Hill climbing of this general kind was used for small cages by Exoo, McKay, Myrvold and Nadon~\cite{EMMN} and for this problem in~\cite{GJJV}.
+
+\subsection{The 12-regular graph}
+We start from the order-11 plane graph with 242 vertices and delete 40 points and lines. The deletion is chosen so that every vertex can still reach degree 12 using edges inside its class. Annealing then minimises the total degree error, $\sum_v|\deg v-12|$, while keeping the graph free of triangles and 4-cycles. The plane edges are fixed at first and later released. Two runs reached error 0.
+
+\section{The 242-vertex graph in full}\label{sec:242}
+For $q=11$ the nonzero differences form five pairs $\pm1,\dots,\pm5$. Disjoint difference sets give one side two pairs and the other side three. In math0's version this leads to 15 inner edges per class on one side and 16 on the other. Shifting the classes by a quadratic term lets both sides reach 16.
+
+\begin{proposition}\label{prop:twist}
+Let $q$ be an odd prime and $S=\{s^2:s\in\F_q\}$, with $0\in S$. For each difference $d\in\{1,\dots,(q-1)/2\}$ choose sets $W_d,V_d\subseteq\F_q$ with
+\begin{equation}\label{eq:cond}
+V_d\cap(W_d+S)=\emptyset .
+\end{equation}
+Let $G$ be a graph on $\F_q$ of girth at least 5 whose edges all have the form $\{u,u+d\}$ with $u\in W_d$, and let $H$ be one whose edges all have the form $\{w,w+d\}$ with $w\in V_d$. To the plane graph add
+\begin{align*}
+&(x,\,u+x^2)\sim(x,\,v+x^2) &&\text{for all } x \text{ and all edges } uv \text{ of } G,\\
+&[m,\,w-m^2/4]\sim[m,\,z-m^2/4] &&\text{for all } m \text{ and all edges } wz \text{ of } H.
+\end{align*}
+The result has no triangle and no 4-cycle.
+\end{proposition}
+\begin{proof}
+Two points of one class have no common line, and two lines of one class have no common point. The plane graph itself has no triangle or 4-cycle, and neither do $G$ and $H$. A triangle using a new edge would consist of two vertices in one class with a common neighbour outside it, or would lie inside a class. Both are impossible. A 4-cycle using a new edge and not lying inside a class must, for the same reason, consist of a point edge, a line edge and two plane edges. (The plane graph is bipartite, so a 4-cycle cannot use exactly one new edge and three plane edges. Two consecutive new edges lie in one class, and their outer ends would again need a common neighbour outside it. Two opposite new edges in classes of the same kind are not joined by plane edges.)
+
+So suppose the point edge is $\{(x,y),(x,y+d)\}$ with $y=u+x^2$ and $u\in W_d$. Its ends are joined to the two ends of an edge in line class $m$. If $(x,y)$ lies on $[m,b]$, then $(x,y+d)$ lies on $[m,b+d]$, so the line edge is $\{[m,b],[m,b+d]\}$. It comes from $w=b+m^2/4$ in $V_d$. (The representation with $1\le d\le(q-1)/2$ is unique.) Since $b=y-mx$,
+\[
+w \;=\; u+x^2-mx+\tfrac{m^2}{4} \;=\; u+\bigl(x-\tfrac m2\bigr)^2 \;\in\; W_d+S ,
+\]
+which contradicts \eqref{eq:cond}.
+\end{proof}
+
+For $q=11$ we have $S=\{0,1,3,4,5,9\}$. Take
+\[
+W_1=\{0,1\},\quad V_1=\{7,8\},\quad W_2=W_3=V_4=V_5=\F_{11},\quad V_2=V_3=W_4=W_5=\emptyset.
+\]
+Here $W_1+S=\{0,1,2,3,4,5,6,9,10\}$, so \eqref{eq:cond} holds. Let $G$ and $H$ have the 16 edges
+\begin{align*}
+G:\;& 01,\,02,\,09,\,13,\,1a,\,24,\,25,\,35,\,36,\,46,\,57,\,68,\,69,\,79,\,7a,\,8a,\\
+H:\;& 04,\,05,\,07,\,16,\,18,\,26,\,27,\,29,\,37,\,38,\,3a,\,48,\,59,\,5a,\,6a,\,89,
+\end{align*}
+where $a$ stands for 10. Both have girth 5 and use only allowed pairs, which can be checked by hand. The total is
+\[
+11^3+22\cdot16=1331+352=1683 .
+\]
+No graph on 11 vertices with girth at least 5 has more than 16 edges~\cite{GKL}, so 1683 is the most that any choice of inner edges can give on the full order-11 plane graph. We did not find the quadratic shift in the work we read. We could not read everything (Section~\ref{sec:gaps}), and it may well be known. The script \path{records/girth-five-graphs/code/build242.py} rebuilds this version of the graph from the lists above. The graph proved in Lean is a separate one found earlier by the same method.
+
+\section{Verification}
+\subsection{Independent check}
+A separate checker, written before the checking session had read our own checker, tested every edge list with two methods: common-neighbour counts, and breadth-first computation of the girth. It was first tested on known graphs (Petersen, Hoffman--Singleton) and on deliberately broken ones. It accepted all 45 graphs, the 242-vertex graph and the 12-regular graph.
+
+\subsection{Lean proofs}
+Each of the 47 graphs has a theorem in Lean~4~\cite{Lean} (version 4.37.1). For the 46 dense graphs it states that a graph with exactly $n$ vertices and $e$ edges, no triangle and no 4-cycle exists. For the 12-regular graph it also states that every vertex has exactly 12 neighbours. In each case the graph is stored as one large number, a small checking function is proved correct once, and the Lean kernel evaluates it.
+
+The proofs use \texttt{decide +kernel}. They do not use \texttt{native\_decide}, so the Lean compiler is not trusted. The only axioms reported are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The definitions of ``graph'', ``edge count'', ``triangle-free'' and ``4-cycle-free'' are our own rather than those of Mathlib, and are about 25 lines long. A reader who wants to rely on the theorems should read them. As a test, a copy of the 89-vertex graph with one edge moved to close a 4-cycle was rejected.
+
+Not proved in Lean: Proposition~\ref{prop:twist}; that any count is optimal; and that any count exceeds earlier work.
+
+\subsection{Would more time on math0's program have done the same?}
+For $n=189$ and 209 to 220 our starting construction is the same as math0's, so the gains might only reflect more computing. To test this, the checking session ran math0's published search with new seeds.
+\begin{itemize}
+\item At $n=189$ it ran for about 8 times the published effort. The best was 1117, equal to the posted value. Ours is 1121.
+\item At $n=209$ to 220 it ran for about 2.6 times the published effort. It equalled the posted value everywhere except $n=214$, where it found 1371 instead of 1370. Ours are 5 to 7 edges above the posted values, and 6 above 1371 at $n=214$.
+\end{itemize}
+The test is limited. The effort was only a few times larger, and that program does no further search on the finished graph. A much longer run, or one followed by a local search, might reach our counts. The derived values in Table~\ref{tab:main} are closer rivals, with margins of 1 to 4 edges at these orders.
+
+\section{What was tried without success}
+\begin{itemize}
+\item A 12-regular graph on 200 vertices, and 13-regular graphs on 224 and 226 vertices (226 is the published size~\cite{ABBM}): the best total degree error was 4 in each case, about two edges short.
+\item An 11-regular graph on 152 vertices (published size 154): best error 12.
+\item Rebuilding parts of these near misses with an exact solver never gained an edge.
+\item Random and cyclic starts for Problem~1 fell behind above about 80 vertices.
+\item At $n=178$ to 184 and at most orders from 194 to 204 our graphs stayed 1 to 3 edges below the best known values.
+\end{itemize}
+
+\section{Limits of the comparison with earlier work}\label{sec:gaps}
+We say that no earlier graph was \emph{found}. We do not claim priority. The following were not opened, or only in part:
+\begin{itemize}
+\item the PDF and archive of Pullagurla~\cite{Pull} (only the record page opened);
+\item Marshall's 2011 thesis~\cite{Marshall}, and Abajo, Balbuena and Di\'anez~\cite{ABD}, both of which contain constructions for this problem;
+\item the House of Graphs cage table and Exoo's own web page of regular graphs;
+\item the final tables of Abajo and Bendala~\cite{AB}, whose readable theorems concern much larger planes ($q\ge64$);
+\item four further recent papers on dense graphs of girth 5, three seen only as summaries and one not at all, so the quadratic shift of Section~\ref{sec:242} may appear there;
+\item unpublished work.
+\end{itemize}
+Several online sources were read through a tool that extracts or summarises page text, so a detail in them may have been missed. Asking the authors of~\cite{GJJV} and~\cite{ABBM}, and G.~Exoo, would be the strongest further test. This has not been done.
+
+\section*{Files}
+In the repository that contains this paper:
+\begin{itemize}
+\item \path{records/girth-five-graphs/graphs/}: the 47 edge lists, one file per graph.
+\item \path{records/girth-five-graphs/code/}: the search programs and \path{build242.py}.
+\item \path{records/girth-five-graphs/check/}: the independent checker and the comparison with earlier work.
+\item \path{lean/GirthFive}: the Lean proofs, built with \texttt{lake build GirthFive}.
+\end{itemize}
+Graphs derived from other people's posted graphs, and the modified copy of math0's program, are not included.
+
+\section*{Acknowledgements}
+The edge counts for $n=164$ to 177 rest on a construction that was already public, in Bong's table and in the math0 report. Those for $n=189$ and 209 to 220 start from the order-11 method also used by math0. The comparison was possible because the authors of~\cite{GJJV,math0,AE,Jeetu,Larkin,Jack} posted their graphs.
+
+\begin{thebibliography}{99}\small
+\bibitem{AABB} E.~Abajo, G.~Araujo-Pardo, C.~Balbuena, M.~Bendala, New families of small regular graphs of girth 5, arXiv:1508.01569.
+\bibitem{ABBM} E.~Abajo, C.~Balbuena, M.~Bendala, X.~Marcote, Improving bounds on the order of regular graphs of girth 5, \emph{Discrete Math.}\ (2019), \href{https://doi.org/10.1016/j.disc.2019.02.007}{doi:10.1016/j.disc.2019.02.007}.
+\bibitem{ABD} E.~Abajo, C.~Balbuena, A.~Di\'anez, New families of graphs without short cycles and large size, \emph{Discrete Appl.\ Math.}\ 158(11) (2010), 1127--1135. (Not read.)
+\bibitem{AB} E.~Abajo, M.~Bendala, Regular graphs of girth 5 from elliptic semiplanes of type C, \emph{Discrete Math.}\ 344(6) (2021), 112343. (Read in part.)
+\bibitem{Backelin} J.~Backelin, Sizes of the extremal girth 5 graphs of orders from 40 to 49, arXiv:1511.08128 (2015).
+\bibitem{Bong} N.~H.~Bong, Some new upper bounds of $\ex(n;\C)$, \emph{AKCE Int.\ J.\ Graphs Comb.}\ 14(3) (2017), 251--260, \href{https://doi.org/10.1016/j.akcej.2017.03.006}{doi:10.1016/j.akcej.2017.03.006}.
+\bibitem{EJ} G.~Exoo, R.~Jajcay, Dynamic cage survey, \emph{Electron.\ J.\ Combin.}, Dynamic Survey DS16, version 3 (2013).
+\bibitem{EMMN} G.~Exoo, B.~D.~McKay, W.~Myrvold, J.~Nadon, Computational determination of $(3,11)$ and $(4,7)$ cages, \emph{J.\ Discrete Algorithms} 9(2) (2011), 166--169.
+\bibitem{math0} Foundation-0, math0, \url{https://github.com/Foundation-0/math0}: report \path{studies/girth-five-graphs} (27 December 2026) and branch \path{study/affine-girth-five-graphs}. Read 30 December 2026.
+\bibitem{Funk} M.~Funk, Girth 5 graphs from elliptic semiplanes, \emph{Note Mat.}\ 29 suppl.~1 (2009), 91--114.
+\bibitem{GKL} D.~K.~Garnick, Y.~H.~H.~Kwong, F.~Lazebnik, Extremal graphs without three-cycles or four-cycles, \emph{J.\ Graph Theory} 17(5) (1993), 633--645.
+\bibitem{AE} B.~Georgiev, J.~G\'omez-Serrano, T.~Tao, A.~Z.~Wagner, Mathematical exploration and discovery at scale, arXiv:2511.02864 (2025), with \url{https://github.com/google-deepmind/alphaevolve_repository_of_problems}.
+\bibitem{GJJV} J.~Goedgebeur, J.~Jooken, G.~Joret, T.~Van den Eede, Improved lower bounds on the maximum size of graphs with girth 5, arXiv:2508.05562v2 (22 September 2026).
+\bibitem{Jack} Jacklinge12 (GitHub user), graphs posted on GitHub. Read 30 December 2026.
+\bibitem{Jeetu} JeetuSK0808 (GitHub user), \url{https://github.com/jeetusk0808/alphaevolve-girth5}. Read 30 December 2026.
+\bibitem{Jorg} L.~K.~J\o rgensen, Girth 5 graphs from relative difference sets, \emph{Discrete Math.}\ 293(1--3) (2005), 177--184.
+\bibitem{LIB} Leaps in Bounds, table of cages, \url{https://leapsinbounds.org/families/cage/}. Read 30 December 2026.
+\bibitem{Marshall} Kim Marshall, Extremal networks and connectivity, PhD thesis, The University of Newcastle (2011). (Not read.)
+\bibitem{Lean} L.~de~Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer (2021), 625--635.
+\bibitem{Pull} A.~R.~Pullagurla, New bounds and exact values in extremal graph theory, Ramsey theory and combinatorial design (computer-assisted), version 3 (24 December 2026), \href{https://doi.org/10.5281/zenodo.25607898}{doi:10.5281/zenodo.25607898}. (Record page only.)
+\bibitem{Larkin} TheLarkInn (GitHub user), graphs posted on GitHub. Read 30 December 2026.
+\end{thebibliography}
+\end{document}

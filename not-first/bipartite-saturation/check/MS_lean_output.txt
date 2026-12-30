@@ -1,0 +1,30 @@
+MS.lean:604:55: warning: Variable name `hD` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hD
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+MS.lean:724:16: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+MS.lean:724:12: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+MS.lean:724:16: warning: Unused tactic linter: `trivial` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+MS.lean:818:22: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+MS.lean:818:18: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+MS.lean:818:22: warning: Unused tactic linter: `trivial` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'MS.moshkovitz_shapira' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MS.sat_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MS.sat_eq'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MS.unequal_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MS.unequal_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

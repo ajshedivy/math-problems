@@ -1,0 +1,11 @@
+'K49b.size' depends on axioms: [propext]
+'K49b.tickets_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K49b.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+CheckK49b.lean:12:10: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ha, hb, hc, hd, he, hf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'restated49b' depends on axioms: [propext, Classical.choice, Quot.sound]

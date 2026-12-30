@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+% This paper has no Lean part, so the standard box is reworded accordingly.
+\renewcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The result, proof, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them.
+\textbf{Nothing in this paper has been proved in Lean} or in any other proof assistant: the written proof below is the only
+proof, and the computer checks of Section~\ref{sec:comp} are tests, not proofs.
+\end{minipage}}\end{center}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\inte}{\operatorname{int}}
+\newcommand{\flo}[1]{\lfloor #1\rfloor}
+\tikzset{v/.style={circle,fill=black,inner sep=1.3pt},
+  big/.style={circle,fill=black,inner sep=1.8pt},
+  tree/.style={line width=1.1pt},
+  thinp/.style={line width=.6pt},
+  ntree/.style={line width=1.1pt,densely dashed}}
+\title{Face-degree, girth and diameter of plane graphs:\\ two conjectures of Du Preez}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $G$ be a finite simple $2$-edge-connected plane graph with minimum face-degree $\mu$, girth $g$ and diameter $D$.
+We prove that if $\mu>g$ then $D\ge \mu-\flo{g/2}$, and that for every $g\ge 3$ equality holds for infinitely many values of $\mu$.
+Conjectures 7.3 and 7.4 of B.~Du Preez, \emph{Plane graphs with large faces and small diameter} (Australas.\ J.\ Combin.\ 80(3)
+(2021), 401--418), both follow: if $\mu\ge 2D-k$ with $k\ge 0$ then $\mu-g\le k$, and $D\ge(2\mu-g-1)/2$. Since both are
+consequences of one theorem, this should be counted as one result. The proof is elementary and is written out in full. It has not
+been formalised.
+\end{abstract}
+\aistatement
+
+\section{The conjectures and the result}
+
+\subsection{Setting}
+All graphs are finite and simple. A \emph{plane graph} is a planar graph with a fixed embedding; we regard it as drawn on the
+sphere, so that the outer face is a face like any other. For a face $f$ of a plane graph $G$ let $G[f]$ be the
+subgraph formed by the vertices and edges on the boundary of $f$. Du Preez defines \cite{DP}:
+\begin{quote}``The length of a shortest closed walk traversing $G[f]$ is the face-degree \dots\ of $f$.''\end{quote}
+Throughout, $G$ is a $2$-edge-connected plane graph, that is, $G$ is connected, has at least two vertices and has no bridge. Cut vertices are allowed. We write
+\begin{itemize}[nosep]
+\item $\mu$ for the minimum face-degree of $G$, over all faces, the outer one included;
+\item $g$ for the girth, the length of a shortest cycle (there is one, since $G$ has no bridge);
+\item $D$ for the diameter, and $\dist$ for the distance in $G$;
+\item $h=\flo{g/2}$. As $g\ge3$, we have $1\le h$ and $h+1<g$.
+\end{itemize}
+The number $\mu$ depends on the embedding; every statement below is about one fixed embedding.
+
+\subsection{The published statements}
+Both conjectures are in Section 7 of \cite{DP} and concern a $2$-edge-connected plane graph with minimum face-degree $\mu$, girth $g$ and
+diameter~$D$.
+
+\begin{conjecture}[{\cite[Conjecture 7.3]{DP}}]\label{c73}
+Let $k\ge0$ be an integer. ``If $\mu\ge 2D-k$, then $\mu-g\le k$.''
+\end{conjecture}
+\begin{conjecture}[{\cite[Conjecture 7.4]{DP}}]\label{c74}
+``A $2$-edge-connected plane graph with diameter $D$, girth $g$ and minimum face-degree $\mu$ satisfies''
+\[ D\;\ge\;\frac{2\mu-g-1}{2}. \]
+\end{conjecture}
+
+The case $k=0$ of Conjecture~\ref{c73} is Corollary 5.6 of \cite{DP}: ``If either $g(G)\ge2D$ or $\mu(G)\ge2D$, then $g(G)=\mu(G)$.''
+
+\begin{remark}[the display in Conjecture 7.4 was rebuilt]\label{rem:garbled}
+We could read the published paper only through a tool that extracts text from the PDF and returns short quotations. The words in quotation marks
+above were returned that way. The displayed formula of Conjecture 7.4 came out garbled, as the separate lines
+``$D\ge$'', ``$2\mu-g-1$'', ``$2$'', and the fraction above is our reconstruction. Two things support it. The paper
+remarks after the conjecture that for $\mu=g$ it gives $\frac{\mu-1}2\le D$, which is what the reconstructed formula gives. And the
+same formula, extracted in the same broken form, is Conjecture 4.36 of the author's thesis \cite{DPthesis}, where Conjecture~\ref{c73} is
+Conjecture 4.35. When the paper was reviewed, a further reading with such a tool gave the formula as displayed here; the tool may have rebuilt it in the same way. A reader should compare both statements with the printed page.
+\end{remark}
+
+\subsection{Results}
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite simple $2$-edge-connected plane graph with minimum face-degree $\mu$, girth $g$ and diameter $D$. If $\mu>g$, then
+\[ D\;\ge\;\mu-\flo{g/2}. \]
+\end{theorem}
+\begin{proposition}\label{prop:sharp}
+For every $g\ge3$ there are infinitely many integers $\mu>g$ for which some graph as in Theorem~\ref{thm:main} has girth $g$, minimum face-degree $\mu$ and
+$D=\mu-\flo{g/2}$.
+\end{proposition}
+\begin{corollary}\label{cor:both}
+Conjectures~\ref{c73} and~\ref{c74} are true.
+\end{corollary}
+
+The hypothesis $\mu>g$ cannot be dropped from Theorem~\ref{thm:main}: a cycle of length $g$ has $\mu=g$ and $D=\flo{g/2}$, which is less than $g-\flo{g/2}$ when $g$ is odd.
+
+\begin{proof}[Proof of Corollary~\ref{cor:both} from Theorem~\ref{thm:main}]
+We have $\mu\ge g$, because the boundary of every face contains a cycle (Lemma~\ref{lem:faces}(a) below).
+
+\emph{Case $\mu=g$.} Conjecture~\ref{c73} holds because $\mu-g=0\le k$. Conjecture~\ref{c74} reads $D\ge(g-1)/2$. This is the standard
+inequality $g\le 2D+1$: let $a,b$ be vertices at distance $h$ along a shortest cycle $C$, let $B$ be an arc of $C$ with $h$ edges joining them, and suppose
+$\dist(a,b)<h$. A shortest $a$--$b$ path in $G$ is different from the path $B$, so its union with $B$ contains a cycle, of length at most $\dist(a,b)+h<2h\le g$,
+which is impossible. Hence $D\ge h\ge(g-1)/2$.
+
+\emph{Case $\mu>g$.} Theorem~\ref{thm:main} gives $D\ge\mu-\flo{g/2}\ge\mu-\frac g2>\frac{2\mu-g-1}2$, which is Conjecture~\ref{c74}. It also
+gives $2D\ge2\mu-g$, that is, $\mu-g\le2D-\mu$. If $\mu\ge2D-k$, then $2D-\mu\le k$ and so $\mu-g\le k$, which is Conjecture~\ref{c73}.
+\end{proof}
+
+\subsection{Outline of the proof}
+Fix a shortest cycle $C$. As $\mu>g$, neither side of $C$ is a face. On each side, a breadth-first forest rooted at $C$ and a leaf of the dual
+tree give a face whose degree is at most $2r+1+h$, where $r$ is the largest distance to $C$ on that side (Section~\ref{sec:layer}). Since a path from one side to the
+other must cross $C$, this gives $D\ge\mu-1-h$, one less than we want. The rest of the proof excludes equality. If equality held, every
+deepest vertex would have two nearest vertices on $C$ that are $h$ apart on $C$ (Section~\ref{sec:reduce}). We then choose a smallest region of this kind,
+find in it a face $f$ that uses the whole arc of $C$, and finally find a smaller region that contains a face of degree at most $2r+1<\mu$
+(Sections~\ref{sec:region} and~\ref{sec:end}).
+
+\section{Faces, discs and dual trees}\label{sec:prelim}
+
+For a face $f$ let $E(f)$ be the set of edges on its boundary. Sums of edge sets are symmetric differences, written $+$. An edge set is \emph{even} if it meets
+every vertex in an even number of edges; the even sets are the elements of the cycle space, and they are closed under $+$. A non-empty even set
+contains the edge set of a cycle.
+
+\begin{lemma}\label{lem:faces}
+Let $H$ be a connected plane graph with at least one edge in which every edge lies on the boundary of two different faces.
+\begin{enumerate}[label=(\alph*),nosep]
+\item For every face $f$ of $H$ the set $E(f)$ is non-empty and even, and the degree of $f$ is $|E(f)|$.
+\item Let $T$ be a spanning tree of $H$. The duals of the edges of $H$ not in $T$ form a spanning tree $T^*$ of the dual graph of $H$. If $f$ is a leaf of
+$T^*$, then exactly one edge $e$ of $E(f)$ is not in $T$, and $E(f)$ is the fundamental cycle of $e$ with respect to $T$: the cycle formed by $e$ and
+the path of $T$ between its ends.
+\end{enumerate}
+The hypothesis holds for $H=G$.
+\end{lemma}
+\begin{proof}
+An edge of a plane graph that lies on a cycle has the two sides of that cycle on its two sides, hence lies on two different faces. In $G$ there are no bridges, so every
+edge lies on a cycle. This proves the last sentence.
+
+(a) $E(f)$ is non-empty since $H$ is connected and has an edge. Let $v$ be a vertex on the boundary of $f$. The edges at $v$ divide a small disc round $v$ into
+sectors, each contained in one face. An edge at $v$ belongs to $E(f)$ exactly when one of the two sectors next to it lies in $f$ and the
+other does not, since its two sides lie in different faces. Going once round $v$ we enter $f$ as often as we leave it, so the number of these edges is even. The boundary of $f$ is
+connected because $H$ is connected. So the graph of the boundary is connected with all degrees even; it has a closed walk
+using every edge exactly once, and no closed walk traversing it is shorter. Hence the degree is $|E(f)|$.
+
+(b) Let $H$ have $n$ vertices, $m$ edges and $F$ faces. By Euler's formula the number of edges outside $T$ is $m-(n-1)=F-1$. So it is enough to show that their duals connect all
+faces. If not, there is a set $X$ of faces, neither empty nor everything, such that every edge between a face of $X$ and a face not in $X$ is in $T$. The set
+$\sum_{f\in X}E(f)$ is even and consists exactly of the edges between $X$ and its complement, so it is an even set inside a tree and is empty. Then no edge at all
+joins $X$ to its complement, although the dual of a plane graph is connected; a contradiction.
+
+Now let $f$ be a leaf of $T^*$. The edges of $E(f)$ outside $T$ are those whose duals are edges of $T^*$ at $f$, so there is exactly one, $e$. Let $Z_e$ be the fundamental cycle of
+$e$. Then $E(f)+Z_e$ is even and contained in the tree $T$, hence empty, and $E(f)=Z_e$.
+\end{proof}
+
+\begin{lemma}\label{lem:disc}
+Let $Z$ be a cycle of $G$ and let $R$ be one of the two closed discs on the sphere bounded by $Z$. Let $G_R$ be the plane graph formed by the vertices and
+edges of $G$ contained in $R$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $G_R$ is connected. A path of $G$ that starts in $R$ stays in $R$ at least up to its first vertex on $Z$.
+\item The faces of $G_R$ are the faces of $G$ contained in $\inte R$ and one more, the \emph{outer face} $O=$ the complement of $R$, with $E(O)=E(Z)$. Every edge of $G_R$ lies
+on two different faces of $G_R$, so Lemma~\ref{lem:faces} applies to $G_R$. For a face $f\ne O$ of $G_R$ the set $E(f)$ is the same in $G_R$ as in $G$, and so $|E(f)|\ge\mu$.
+\item If the length of $Z$ is less than $\mu$, then $\inte R$ contains at least two faces of $G$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Edges of $G$ do not cross, so a path can leave $R$ only through a vertex of $Z$. For any vertex $x$ of $R$ take a path in $G$ from $x$ to $Z$;
+its part up to the first vertex on $Z$ lies in $R$. As $Z$ is connected, so is $G_R$.
+
+(b) Inside $\inte R$ the drawings of $G$ and $G_R$ coincide, which gives the list of faces. An edge of $Z$ lies on a cycle of $G_R$, hence on two different faces of $G_R$. An
+edge of $G_R$ not on $Z$ runs through $\inte R$, and its two sides belong to two different faces of $G$ by Lemma~\ref{lem:faces}; these lie in $\inte R$ and are faces of $G_R$. The last claim holds
+because the boundary of a face in $\inte R$ lies in $R$.
+
+(c) The disc $\inte R$ contains at least one face. If it contained only one face $f$, there would be no edge of $G$ through $\inte R$, because such an edge has two different
+faces in $\inte R$ on its sides. As $G_R$ is connected, there would be no vertex in $\inte R$ either. So $E(f)=E(Z)$ and $f$ would have degree $|Z|<\mu$.
+\end{proof}
+
+\section{Depth, feet and a first bound}\label{sec:layer}
+
+From now on we assume $\mu>g$. Let $C$ be a shortest cycle of $G$, so $|C|=g$, and let $S$ be one of the two closed discs bounded by $C$. Write $G_S$ for the part of $G$ in $S$.
+By Lemma~\ref{lem:disc}(c), $\inte S$ contains at least two faces of $G$.
+
+\begin{definition}
+The \emph{depth} $d(x)$ of a vertex $x$ of $G$ is $\dist(x,V(C))$. A \emph{foot} of $x$ is a vertex of $C$ at distance exactly $d(x)$ from $x$. A \emph{shortest path from $x$ to $C$} is a path
+with $d(x)$ edges from $x$ to a foot of $x$.
+\end{definition}
+
+The following facts are used many times.
+\begin{enumerate}[label=(F\arabic*),nosep]
+\item\label{F1} Along a shortest path from $x$ to $C$ the depth drops by exactly one at each edge. In particular the path meets $C$ only in its last vertex, and if $x\in S$ then it lies in $S$ (Lemma~\ref{lem:disc}(a)).
+\item\label{F2} If $z$ lies on a shortest path from $x$ to $C$, then every foot of $z$ is a foot of $x$: go from $x$ to $z$ along the path and then to the foot, using $(d(x)-d(z))+d(z)$ edges.
+\item\label{F3} A vertex of $C$ has depth $0$ and is its own only foot.
+\end{enumerate}
+
+A \emph{BFS forest} in $S$ is obtained by joining each vertex $x$ of $S$ that is not on $C$ to one neighbour of depth $d(x)-1$, its \emph{parent}. A parent exists and lies in $S$ by \ref{F1}. The
+forest $F$ consists of trees each containing exactly one vertex of $C$, its root. For $x\in S$ let $P_x$ be the path in $F$ from $x$ to the root of its tree. It has $d(x)$ edges, so it is a shortest path from
+$x$ to $C$, and the root is a foot of $x$.
+
+Let $r_S$ be the largest depth of a vertex in $S$. An \emph{arc} of $C$ is a path contained in $C$ with at least one edge.
+
+\begin{lemma}\label{lem:step1}
+Let $F$ be any BFS forest in $S$. There are a face $f\subset\inte S$ of $G$ and an edge $uv$ of $E(f)$, with $u,v$ in $S$ and $uv\notin E(C)\cup E(F)$, such that, with $A_f=E(f)\cap E(C)$,
+\begin{equation}\label{eq:step1}
+\mu\;\le\;|E(f)|\;\le\;1+d(u)+d(v)+|A_f|\qquad\text{and}\qquad |A_f|\le h .
+\end{equation}
+Moreover, if $A_f\neq\emptyset$, then $A_f$ is the edge set of an arc of $C$ that joins the root of $u$ to the root of $v$, and these roots are different. Consequently
+$\mu\le 2r_S+1+h$.
+\end{lemma}
+\begin{proof}
+Let $K=C\cup F$ and let $c$ be an edge of $C$. Then $K-c$ is a spanning tree of $G_S$. By Lemma~\ref{lem:faces}(b), applied to $G_S$ through Lemma~\ref{lem:disc}(b), the duals of the edges outside $K-c$ form a spanning
+tree $T^*$ of the dual of $G_S$. The outer face $O$ of $G_S$ has $E(O)=E(C)$, and $c$ is the only edge of $E(O)$ outside $K-c$. So $O$ is a leaf of $T^*$, and $T^*-O$ is a tree. Its vertices are the
+faces of $G$ in $\inte S$, of which there are at least two, and its edges are the duals of the edges of $G_S$ outside $K$. A tree with at least two vertices has at least two leaves; let $f_1,f_2$ be two leaves
+of $T^*-O$.
+
+Let $f$ be one of them. Exactly one edge $uv$ of $E(f)$ lies outside $K$. Let $p$ and $q$ be the roots of $u$ and $v$. Let $B$ be empty if $p=q$, and otherwise the edge set of one of the two arcs of $C$ from $p$ to $q$. The set
+\[ W=\{uv\}+E(P_u)+E(P_v)+B \]
+is even, being the sum of the edges of a closed walk. So $E(f)+W$ is even, and it is contained in $E(K)$, since $uv$ cancels. The graph $K$ has exactly one cycle, namely $C$, because $K-c$ is a tree. Hence
+$E(f)+W$ is $\emptyset$ or $E(C)$, and
+\[ E(f)=\{uv\}+E(P_u)+E(P_v)+B'\qquad\text{with } B'=B\text{ or }B'=E(C)\setminus B. \]
+The edges in the first three sets are not on $C$, so $A_f=E(f)\cap E(C)=B'$ and $|E(f)|\le1+d(u)+d(v)+|A_f|$. If $p\ne q$, then $B'$ is one of the two arcs of $C$ joining $p$ and $q$. If $p=q$, then $B'$ is empty or
+all of $E(C)$. Also $|E(f)|\ge\mu$ by Lemma~\ref{lem:disc}(b).
+
+Each edge of $C$ lies on just one face in $\inte S$, so $A_{f_1}$ and $A_{f_2}$ are disjoint and $|A_{f_1}|+|A_{f_2}|\le g$. One of them has at most $\flo{g/2}=h$ edges; let $f$ be the corresponding face. This proves
+\eqref{eq:step1}. As $h<g$, $A_f\ne E(C)$, so if $A_f$ is not empty then $p\neq q$ and $A_f$ is an arc from $p$ to $q$. The last claim follows from $d(u),d(v)\le r_S$.
+\end{proof}
+
+\section{Reduction to an extreme case}\label{sec:reduce}
+
+Let $S_1,S_2$ be the two closed discs bounded by $C$ and $r_1,r_2$ the largest depths in them. Take $x_i\in S_i$ of depth $r_i$. A path from $x_1$ to $x_2$ contains a vertex of $C$, so it has at
+least $r_1+r_2$ edges. Using Lemma~\ref{lem:step1} on both sides we get
+\begin{equation}\label{eq:chain}
+D\;\ge\;r_1+r_2\;\ge\;\mu-1-h .
+\end{equation}
+\textbf{From here on suppose that Theorem~\ref{thm:main} fails for $G$, that is, $D\le\mu-1-h$.} Then all the inequalities in \eqref{eq:chain} are equalities. As each $r_i\ge(\mu-1-h)/2$, both are equal to this number.
+So there is an integer $r$ with
+\begin{equation}\label{eq:extreme}
+r_1=r_2=r,\qquad D=2r,\qquad \mu=2r+1+h .
+\end{equation}
+Moreover $r\ge1$, since $r=0$ would give $\mu=1+h<g$.
+
+\begin{claim}\label{cl:common}
+If $x\in S_1$ and $y\in S_2$ both have depth $r$, then $x$ and $y$ have a common foot.
+\end{claim}
+\begin{proof}
+A shortest $x$--$y$ path has at most $D=2r$ edges and contains a vertex $c$ of $C$. Since $\dist(x,c)\ge r$ and $\dist(c,y)\ge r$, both are equal to $r$, and $c$ is a foot of both.
+\end{proof}
+
+We say that a vertex $y$ is \emph{split} if it has two feet that are the ends of an arc of $C$ with exactly $h$ edges. (As $h\ge1$ and $h<g$, the two feet are different.) A split vertex has depth at least $1$ by \ref{F3}.
+
+\begin{claim}\label{cl:split}
+Every vertex of depth $r$, on either side of $C$, is split.
+\end{claim}
+\begin{proof}
+Let $y$ have depth $r\ge1$, let $S$ be the closed disc bounded by $C$ that does not contain $y$, and let $Y$ be the set of feet of $y$. By Claim~\ref{cl:common} every vertex of depth $r$ in $S$ has a foot in $Y$.
+
+We choose a special BFS forest $F$ in $S$. Suppose a vertex $x\in S\setminus C$ has a foot in $Y$. The second vertex $x_1$ of a shortest path from $x$ to that foot has depth $d(x)-1$ and has the same foot. Take such an $x_1$ as the parent of $x$. For
+the vertices without a foot in $Y$ choose the parent arbitrarily. By induction on the depth, every vertex with a foot in $Y$ has its root in $Y$.
+
+Apply Lemma~\ref{lem:step1} to $F$. By \eqref{eq:extreme},
+\[ 2r+1+h=\mu\le|E(f)|\le1+d(u)+d(v)+|A_f|\le1+2r+h . \]
+So $d(u)=d(v)=r$ and $|A_f|=h\ge1$. Hence $A_f$ is an arc with $h$ edges joining the root of $u$ to the root of $v$. Since $u$ and $v$ have depth $r$, these roots are in $Y$, that is, they are feet of $y$.
+\end{proof}
+
+\section{The region \texorpdfstring{$R$}{R} and the face \texorpdfstring{$f$}{f}}\label{sec:region}
+
+Fix one of the two closed discs bounded by $C$ and call it $S$. It contains vertices of depth $r$, and these are split. \textbf{Let $w$ be a split vertex in $S$ of smallest possible depth, and let $t=d(w)$.} Then $1\le t\le r$, and
+\begin{equation}\label{eq:min}
+\text{no vertex of $S$ of depth less than $t$ is split.}
+\end{equation}
+Let $p,q$ be two feet of $w$ joined by an arc $A$ of $C$ with $h$ edges. Let $P_1$ and $P_2$ be shortest paths from $w$ to $p$ and from $w$ to $q$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.95]
+\coordinate (p) at (-2,-0.666); \coordinate (q) at (2,-0.666); \coordinate (w) at (0,5.3);
+\fill[gray!18] (w) .. controls (-1.9,4.6) and (-3.4,2.2) .. (p) arc[start angle=246.42,end angle=293.58,x radius=5,y radius=4] .. controls (3.4,2.2) and (1.9,4.6) .. (w);
+\draw[thinp] (0,3) ellipse [x radius=5,y radius=4];
+\draw[tree] (w) .. controls (-1.9,4.6) and (-3.4,2.2) .. (p) node[pos=.5,left=2pt] {$P_1$};
+\draw[tree] (w) .. controls (1.9,4.6) and (3.4,2.2) .. (q) node[pos=.5,right=2pt] {$P_2$};
+\draw[tree] (p) arc[start angle=246.42,end angle=293.58,x radius=5,y radius=4];
+\node[big,label=above:$w$] at (w) {}; \node[big,label=below left:$p$] at (p) {}; \node[big,label=below right:$q$] at (q) {};
+\node at (0,2.2) {$R$}; \node at (0,-1.35) {$A$ ($h$ edges)}; \node at (-3.9,3.3) {$S$}; \node at (5.3,3) {$C$};
+\end{tikzpicture}
+\caption{The region $R$ (grey). The outer closed curve is the shortest cycle $C$, and $S$ is the disc it bounds. $P_1$ and $P_2$ have $t$ edges each. The boundary cycle $Z=P_1\cup P_2\cup A$ has length $2t+h$.}\label{fig:R}
+\end{figure}
+
+\paragraph{The cycle $Z$.} The paths $P_1$ and $P_2$ meet only in $w$. Indeed, let $z\ne w$ be a common vertex. Then $z$ is in $S$, $d(z)<t$, and the ends $p$ of $P_1$ and $q$ of $P_2$ are feet of $z$, so $z$ is split; this contradicts \eqref{eq:min}. By \ref{F1}, $P_1$ and $P_2$ meet $C$ only in $p$ and $q$. So $Z=P_1\cup P_2\cup A$ is a cycle, and it lies in $S$. Its length is
+\[ |Z|=2t+h\le2r+h<\mu . \]
+
+\paragraph{The region $R$.} Let $S^{c}$ be the complement of $S$ on the sphere, a connected open set disjoint from $Z$. It lies in one of the two components of the complement of $Z$. Let $R$ be the closed disc bounded by $Z$ that is disjoint from $S^c$; thus $R\subseteq S$ (Figure~\ref{fig:R}). We claim that
+\begin{equation}\label{eq:RC}
+R\cap C=A .
+\end{equation}
+Let $c$ be a point of $C$ not in $A$. By the above $c\notin Z$. Since $C$ is the boundary of $S^c$, every neighbourhood of $c$ meets $S^c$. So $c$ lies in the same component of the complement of $Z$ as $S^c$, and $c\notin R$. This proves \eqref{eq:RC}. By Lemma~\ref{lem:disc}(c), $\inte R$ contains at least two faces of $G$.
+
+\paragraph{Shortest paths inside $R$.} Every vertex $x$ of $R$ has a shortest path to $C$ that lies in $R$ and ends on $A$. To see this, follow any shortest path from $x$ to $C$ up to its first vertex $z$ on $Z$. (There is one: the path ends on $C$, and by \eqref{eq:RC} a vertex of $C$ in $R$ is on $Z$, so the path cannot end before it has met $Z$.) This first part lies in $R$. If $z$ is on $A$, then $z\in C$ and the path ends there. If $z$ is on $P_1$ or $P_2$, continue along $P_1$ to $p$ or along $P_2$ to $q$. The result has $(d(x)-d(z))+d(z)=d(x)$ edges.
+
+\paragraph{A spanning tree of $G_R$.} Every vertex $x$ of $R$ that is not on $A$ now has a neighbour of depth $d(x)-1$ joined to it by an edge in $R$. Join it to one such neighbour, its parent, with the following choices: for $x$ on $P_1-p$ (including $x=w$) take the next vertex of $P_1$, and for $x$ on $P_2-\{w,q\}$ take the next vertex of $P_2$. The result is a forest whose trees have their roots on $A$. Together with the path $A$ it forms a spanning tree $T$ of $G_R$, by \eqref{eq:RC}. For $x\in R$ let $P_x$ be the path in $T$ from $x$ to its root on $A$. It has $d(x)$ edges and is a shortest path from $x$ to $C$. Let $e^*$ be the edge of $P_2$ at $w$. Then $T$ contains all edges of $Z$ except $e^*$.
+
+\paragraph{The face $f$.} Consider the spanning tree $T^*$ of the dual of $G_R$ given by Lemma~\ref{lem:faces}(b). The outer face $O$ of $G_R$ has $E(O)=E(Z)$, and only $e^*$ is outside $T$. So $O$ is a leaf. Let $f$ be another leaf, and let $xy$ be the only edge of $E(f)$ outside $T$. We have $xy\neq e^*$: otherwise $f$ and $O$ would be two leaves of $T^*$ joined by an edge of $T^*$, and $T^*$ would have only these two vertices, whereas $G_R$ has at least three faces.
+
+By Lemma~\ref{lem:faces}(b), $E(f)$ is a cycle consisting of $xy$ and the path of $T$ from $x$ to $y$. This path is contained in $P_x\cup P_y\cup A$. Hence
+\begin{equation}\label{eq:f}
+2r+1+h=\mu\le|E(f)|\le1+d(x)+d(y)+|E(f)\cap E(A)|\le1+2r+h .
+\end{equation}
+So all are equalities, and $d(x)=d(y)=r$ and $E(A)\subseteq E(f)$. As $h\ge1$, the path of $T$ from $x$ to $y$ runs along the whole of $A$. So one of $x,y$ has the root $p$ and the other has the root $q$. We name them so that
+\[ \text{$x$ has root $p$ and $y$ has root $q$ in }T,\qquad E(f)=\{xy\}\cup E(P_x)\cup E(A)\cup E(P_y). \]
+Since $f$ is connected, disjoint from the cycle $E(f)$, and has this cycle as its whole boundary, $f$ is exactly one of the two components of the complement of that cycle (Figure~\ref{fig:f}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05]
+\coordinate (p) at (-2,-0.666); \coordinate (q) at (2,-0.666); \coordinate (w) at (0,5.3);
+\coordinate (x) at (-.75,2.7); \coordinate (y) at (.75,2.7);
+\fill[gray!25] (x) .. controls (-1,1.6) and (-1.6,.8) .. (p) arc[start angle=246.42,end angle=293.58,x radius=5,y radius=4] .. controls (1.6,.8) and (1,1.6) .. (y) -- cycle;
+\draw[tree] (w) .. controls (-1.9,4.6) and (-3.4,2.2) .. (p) coordinate[pos=.46] (z) coordinate[pos=.68] (zz) node[pos=.24,left=3pt] {$P_1$};
+\draw[tree] (w) .. controls (1.9,4.6) and (3.4,2.2) .. (q) node[pos=.5,right=2pt] {$P_2$};
+\draw[tree] (p) arc[start angle=246.42,end angle=293.58,x radius=5,y radius=4];
+\draw[tree] (x) .. controls (-1,1.6) and (-1.6,.8) .. (p) node[pos=.45,right=1pt] {$P_x$};
+\draw[tree] (y) .. controls (1,1.6) and (1.6,.8) .. (q) node[pos=.45,left=1pt] {$P_y$};
+\draw[ntree] (x)--(y);
+\draw[thinp,-{Latex[length=2mm]}] (x) .. controls (-1.1,3.2) and (-1.7,3.4) .. (z) node[pos=.35,above] {$Q_s$};
+\draw[thinp,-{Latex[length=2mm]}] (x) .. controls (-1.4,2.5) and (-1.8,2.1) .. (zz) node[pos=.7,above=1pt] {$Q_{s'}$};
+\node[big,label=above:$w$] at (w) {}; \node[big,label=below left:$p$] at (p) {}; \node[big,label=below right:$q$] at (q) {};
+\node[big,label=above right:$x$] at (x) {}; \node[big,label=above right:$y$] at (y) {};
+\node[v,label=left:$z$] at (z) {}; \node[v,label=left:$z'$] at (zz) {};
+\node at (0,.7) {$f$}; \node at (0,-1.3) {$A$};
+\end{tikzpicture}
+\caption{The face $f$ (grey) uses the whole arc $A$. The dashed edge $xy$ is the only edge of $E(f)$ outside $T$. The thin paths show the situation that is refuted in Claim~\ref{cl:Q}: two shortest paths $Q_s,Q_{s'}$ from $x$ to $C$ both meet $Z$ first on $P_1$.}\label{fig:f}
+\end{figure}
+
+\section{The last contradiction}\label{sec:end}
+
+By definition $x$ has a shortest path to $C$ ending in $p$, namely $P_x$. We show that it also has one ending in $q$.
+
+\begin{claim}\label{cl:Q}
+There is a shortest path $Q$ from $x$ to $C$ that lies in $R$ and ends in $q$.
+\end{claim}
+\begin{proof}
+Since $d(x)=r\ge1$, $x$ is not on $A$. If $x$ is on $P_1$, then $r=d(x)\le t\le r$, so $x=w$ and $Q=P_2$ will do. If $x$ is on $P_2$, take the part of $P_2$ from $x$ to $q$. So we may assume that $x$ is not on $Z$, that is, $x\in\inte R$.
+
+Suppose that there is no such path. By Claim~\ref{cl:split}, $x$ is split. Let $s,s'$ be two feet of $x$ joined by an arc of $C$ with $h$ edges, and let $Q_s,Q_{s'}$ be shortest paths from $x$ to $s$ and to $s'$. Let $z$ be the first vertex of $Q_s$ on $Z$; it exists because $s\in C$ and $\inte R$ contains no point of $C$ by \eqref{eq:RC}. The part of $Q_s$ from $x$ to $z$ lies in $R$, and its last edge runs through $\inte R$.
+
+\emph{The vertex $z$ is not on $P_2$.} Otherwise the part of $Q_s$ from $x$ to $z$ followed by the part of $P_2$ from $z$ to $q$ is a path in $R$ with $(r-d(z))+d(z)=r$ edges from $x$ to $q$, contrary to our assumption. In particular $z\ne w$ and $z\ne q$.
+
+\emph{The vertex $z$ is not an inner vertex of $A$.} Suppose it is. The two edges of $A$ at $z$ are the two edges of $Z$ at $z$. They divide a small disc $\Delta$ around $z$ into two sectors, one in $\inte R$ and one outside $R$. The same two edges are the two edges at $z$ of the cycle $E(f)$, and $f$ is one of the two sides of this cycle. So $f\cap\Delta$ is one of the two sectors. As $f\subset\inte R$, it is the sector in $\inte R$. Hence $G$ has no edge at $z$ running into $\inte R$. But the last edge of the part of $Q_s$ from $x$ to $z$ is such an edge, a contradiction.
+
+Therefore $z$ is on $P_1$ and $z\neq w$; possibly $z=p$. In the same way the first vertex $z'$ of $Q_{s'}$ on $Z$ is on $P_1$ and $z'\neq w$. By symmetry between $s$ and $s'$ we may assume $d(z)\ge d(z')$. The depth decreases along $P_1$ from $w$ to $p$, so $z'$ is on the part of $P_1$ from $z$ to $p$ (possibly $z'=z$). Going from $z$ along $P_1$ to $z'$ and then along $Q_{s'}$ to $s'$ takes $(d(z)-d(z'))+d(z')=d(z)$ edges, so $s'$ is a foot of $z$. Also $s$ is a foot of $z$, because $z$ is on $Q_s$. So $z$ is split. But $z\in S$ and $d(z)<t$, since $z$ is on $P_1$ and $z\ne w$. This contradicts \eqref{eq:min}.
+\end{proof}
+
+\paragraph{The cycle $Z'$.} Let $Q$ be as in Claim~\ref{cl:Q}. Both $Q$ and $P_y$ are shortest paths to $C$, both lie in $R$, and both end in $q$. The vertex $x$ is the only vertex of depth $r$ on $Q$, and $y$ is the only one on $P_y$. As $x\neq y$, $x$ is not on $P_y$ and $y$ is not on $Q$. Let $m$ be the first vertex of $Q$ that lies on $P_y$; it exists because $q$ is on both. Then $m\ne x,y$, so $d(m)\le r-1$. Write $Q[x,m]$ and $P_y[y,m]$ for the parts of the paths up to $m$. They have $r-d(m)$ edges each and meet only in $m$. So
+\[ Z'=\{xy\}\cup P_y[y,m]\cup Q[x,m] \]
+is a cycle in $R$, of length $1+2(r-d(m))$. Let $R'$ be the closed disc bounded by $Z'$ that is contained in $R$ (Figure~\ref{fig:end}). Then $\inte R'\subseteq\inte R$, and by \eqref{eq:RC}
+\begin{equation}\label{eq:R'C}
+\inte R'\text{ contains no vertex of }C .
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15]
+\coordinate (p) at (-2,-0.666); \coordinate (q) at (2,-0.666); \coordinate (w) at (0,5.3);
+\coordinate (x) at (-.75,2.4); \coordinate (y) at (.45,2.4); \coordinate (m) at (1.45,.6);
+\coordinate (x1) at (-.45,3.3); \coordinate (x2) at (.45,3.75); \coordinate (x3) at (1.4,3.3); \coordinate (x4) at (1.85,2.4); \coordinate (x5) at (1.8,1.4);
+\coordinate (y1) at (.7,1.7); \coordinate (y2) at (1.05,1.1);
+\fill[gray!12] (x)--(x1)--(x2)--(x3)--(x4)--(x5)--(m)--(y2)--(y1)--(y)--cycle;
+\draw[thinp] (w) .. controls (-1.9,4.6) and (-3.4,2.2) .. (p) node[pos=.5,left=2pt] {$P_1$};
+\draw[thinp] (w) .. controls (1.9,4.6) and (3.4,2.2) .. (q) node[pos=.5,right=2pt] {$P_2$};
+\draw[thinp] (p) arc[start angle=246.42,end angle=293.58,x radius=5,y radius=4];
+\draw[thinp] (x) .. controls (-1,1.6) and (-1.6,.8) .. (p) node[pos=.45,left=1pt] {$P_x$};
+\draw[thinp] (m) .. controls (1.75,.1) .. (q);
+\begin{scope}[tree,decoration={markings,mark=at position .62 with {\arrow{Latex[length=1.9mm]}}}]
+\foreach \a/\b in {x/x1,x1/x2,x2/x3,x3/x4,x4/x5,x5/m,y/y1,y1/y2,y2/m} \draw[postaction={decorate}] (\a)--(\b);
+\coordinate (i1) at (.45,3.1); \coordinate (i2) at (1.05,2.6); \coordinate (i3) at (1.2,1.85);
+\foreach \a/\b in {i1/i2,i2/i3,i3/y2} \draw[postaction={decorate}] (\a)--(\b);
+\end{scope}
+\foreach \a in {x1,x2,x3,x4,x5,y1,y2,i1,i2,i3} \node[v] at (\a) {};
+\draw[ntree] (x)--(y);
+\node[big,label=above:$w$] at (w) {}; \node[big,label=below left:$p$] at (p) {}; \node[big,label=below right:$q$] at (q) {};
+\node[big,label=left:$x$] at (x) {}; \node[big,label={[label distance=-1pt]below left:$y$}] at (y) {}; \node[big,label={[label distance=-1pt]below left:$m$}] at (m) {};
+\node[left] at (x1) {$x'$}; \node[above right] at (x3) {$Q$}; \node at (-.05,.3) {$f$}; \node[anchor=north east] at (y1) {$P_y$}; \node at (0,2.75) {$R'$};
+\end{tikzpicture}
+\caption{The last step. The region $R'$ (grey) is bounded by $xy$, $Q[x,m]$ and $P_y[y,m]$. Arrows point from a vertex to its parent. The arrow from $x$ to $x'$ is the extra edge $xx'$, and no other arrow enters or leaves $x$. The dashed edge $xy$ is the only edge of $Z'$ outside the tree.}\label{fig:end}
+\end{figure}
+
+\paragraph{A spanning tree of $G_{R'}$ in which $x$ is a leaf.} Let $x'$ be the neighbour of $x$ on $Q$ (possibly $x'=m$). We give a parent to every vertex $z$ of $R'$ other than $x$ and $m$.
+\begin{itemize}[nosep]
+\item If $z\in\inte R'$, then $d(z)\ge1$ by \eqref{eq:R'C}. Let the parent be any neighbour of $z$ of depth $d(z)-1$. The edge to it starts in $\inte R'$, so it lies in $R'$. The parent is not $x$, because $d(z)-1\le r-1<d(x)$. This is where we use that $r$ is the largest depth in $S$.
+\item If $z$ is on $Z'$, let the parent be the next vertex of $Q[x',m]$ or of $P_y[y,m]$ in the direction of $m$. Its depth is $d(z)-1$, and it is not $x$.
+\end{itemize}
+So every vertex of $R'$ except $x$ and $m$ has a parent in $R'$ different from $x$ and of depth one less. Following parents, one must stop, and one can stop only in $m$. Hence the parent edges form a tree $T'$ on the vertices of $R'$ other than $x$, and the path of $T'$ from $z$ to $m$ has exactly $d(z)-d(m)$ edges. Adding the edge $xx'$ gives a spanning tree $T''$ of $G_{R'}$ in which $x$ is a leaf. It contains all edges of $Z'$ except $xy$.
+
+\paragraph{A face that is too small.} Let $T''^*$ be the spanning tree of the dual of $G_{R'}$ given by Lemma~\ref{lem:faces}(b) for $T''$. The outer face of $G_{R'}$ has edge set $E(Z')$, and only $xy$ is outside $T''$, so it is a leaf. A tree with at least two vertices has at least two leaves, so there is another leaf $f'$. It is a face of $G$ contained in $\inte R'$, and by Lemma~\ref{lem:disc}(b) its degree $|E(f')|$ is at least $\mu$. Let $ab$ be the only edge of $E(f')$ outside $T''$. (It may be $xy$; this does no harm.) By Lemma~\ref{lem:faces}(b), $E(f')$ consists of $ab$ and the path of $T''$ from $a$ to $b$.
+
+If $x\notin\{a,b\}$, this path does not use the leaf $x$, so it is contained in the union of the paths of $T'$ from $a$ and $b$ to $m$, and
+\[ |E(f')|\le1+(d(a)-d(m))+(d(b)-d(m))\le1+2r . \]
+If one of them is $x$, say $a=x$, then the path starts with $xx'$ and goes on in $T'$ from $x'$ to $b$. As $d(x')=r-1$,
+\[ |E(f')|\le1+1+(r-1-d(m))+(d(b)-d(m))\le1+1+(r-1)+r=2r+1 . \]
+In both cases $|E(f')|\le2r+1<2r+1+h=\mu$, because $h\geq 1$. This contradicts $|E(f')|\ge\mu$. So the assumption $D\le\mu-1-h$ is false, and Theorem~\ref{thm:main} is proved.\hfill\qedsymbol
+
+\begin{remark}
+The bound for the face $f$ in $R$ was $2r+1+h$, because the tree path between $x$ and $y$ may run along $A$. In $R'$ all tree paths lead to the single vertex $m$, so the term $h$ disappears.
+\end{remark}
+
+\section{Sharpness}\label{sec:sharp}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sharp}]
+Let $g\ge3$, $h=\flo{g/2}$, and let $\ell\ge g$ be an odd integer. Take a cycle $C$ of length $g$ and two vertices $p,q$ on it that divide it into arcs with $h$ and $g-h$ edges. Join $p$ and $q$ by a path $U$ with $\ell$ edges inside $C$ and by a path $U'$ with $\ell$ edges outside $C$, both with new inner vertices (Figure~\ref{fig:sharp}). The graph is simple since $\ell\ge3$, and it is $2$-edge-connected.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+\coordinate (p) at (-2,0); \coordinate (q) at (2,0);
+\draw[tree] (0,0) ellipse [x radius=2,y radius=1.5];
+\draw[thinp] (p) .. controls (-1,.5) and (-.8,-.5) .. (0,0) node[pos=.6,above=5pt] {$U$} .. controls (.8,.5) and (1,-.5) .. (q);
+\draw[thinp] (p) .. controls (-3.6,2.8) and (3.6,2.8) .. (q) node[pos=.5,above] {$U'$};
+\node[big,label=left:$p$] at (p) {}; \node[big,label=right:$q$] at (q) {};
+\node at (0,1.2) {\small $h$ edges}; \node at (0,-1.8) {\small $g-h$ edges};
+\end{tikzpicture}
+\caption{The extremal graphs: a cycle of length $g$ (thick) and two $p$--$q$ paths $U,U'$ with $\ell$ edges each.}\label{fig:sharp}
+\end{figure}
+
+The graph consists of four $p$--$q$ paths with $h$, $g-h$, $\ell$ and $\ell$ edges that meet only in $p$ and $q$. Its cycles are the unions of two of them, with lengths $g$, $\ell+h$, $\ell+g-h$ and $2\ell$. As $\ell\ge g$, the girth is $g$. Each of $U,U'$ divides its side of $C$ into two faces, of degrees $\ell+h$ and $\ell+g-h\ge\ell+h$. So $\mu=\ell+h>g$. We show that $D=\ell=\mu-h$.
+
+\emph{Upper bound.} Two vertices of $C$ are at distance at most $h\le\ell$. Two vertices of $U\cup U'$ lie on a cycle of length $2\ell$, so their distance is at most $\ell$. Now let $c$ be a vertex of $C$ and let $x$ be a vertex of $U$ or $U'$ at distance $i$ from $p$ along that path. Let $a$ and $b$ be the numbers of edges from $c$ to $p$ and to $q$ along the arc between $p$ and $q$ that contains $c$, so $a+b\le g-h$. Then
+\[ \dist(c,x)\le\min(a+i,\;b+\ell-i)\le\frac{a+b+\ell}2\le\frac{g-h+\ell}2\le\ell . \]
+
+\emph{Lower bound.} Let $u$ be the vertex of $U$ at distance $(\ell-1)/2$ from $p$ along $U$, and $u'$ the vertex of $U'$ at distance $(\ell+1)/2$ from $p$ along $U'$. A shortest path from $u$ to $u'$ leaves $U$ at $p$ or $q$ and enters $U'$ for the last time at $p$ or $q$. Since $\dist(p,q)=h$, its length is at least the smallest of
+\begin{align*}
+\text{(via $p$ only)}\quad&\tfrac{\ell-1}2+\tfrac{\ell+1}2=\ell, & \text{(via $q$ only)}\quad&\tfrac{\ell+1}2+\tfrac{\ell-1}2=\ell,\\
+\text{(first $p$, then $q$)}\quad&\tfrac{\ell-1}2+h+\tfrac{\ell-1}2=\ell-1+h, & \text{(first $q$, then $p$)}\quad&\tfrac{\ell+1}2+h+\tfrac{\ell+1}2=\ell+1+h .
+\end{align*}
+As $h\ge1$, this is $\ell$. So $D=\ell$. Each odd $\ell\ge g$ gives a different $\mu=\ell+h$.
+\end{proof}
+\begin{remark}
+We took $\ell$ odd only to fix $u$ and $u'$. For even $\ell\ge g$ the same computation with $u$ and $u'$ both at distance $\ell/2$ from $p$ gives $D=\ell$ again. The program \lean{sharp.py} of Section~\ref{sec:comp} tested odd $\ell$ only. When the paper was reviewed, a short separate program found $D=\ell$ for $3\le g\le15$ and all $\ell$, odd or even, with $g\le\ell\le g+24$.
+\end{remark}
+
+\section{What has been formalised: nothing}
+No statement of this paper has been formalised in Lean, neither the theorem nor any lemma nor the conjectures themselves. The usual table is therefore short.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Result & Lean file & Proved in Lean\\
+\midrule
+Theorem~\ref{thm:main} & none & not at all\\
+Proposition~\ref{prop:sharp} & none & not at all\\
+Corollary~\ref{cor:both} (Conjectures 7.3 and 7.4) & none & not at all\\
+\bottomrule
+\end{tabular}
+\end{center}
+The correctness of the result rests on the written proof. An earlier, shorter version of it was read line by line by a separate session of the same AI. The version written for this paper was read once more by a separate session of the same AI. Neither reading found a gap. A formal proof, or a reading by a specialist, would add real assurance, and the topological steps (Lemma~\ref{lem:disc}, equation \eqref{eq:RC} and the sector argument in Claim~\ref{cl:Q}) deserve the most attention.
+
+\section{Computer checks}\label{sec:comp}
+These are tests of the statements on finitely many graphs. They were made before this paper was written, by programs in the accompanying repository, except where stated. The program \lean{check_plane.py} is in \path{conjectures/plane-graphs/code/}; the others are in \path{conjectures/plane-graphs/check/}.
+\begin{enumerate}[nosep]
+\item \emph{Exhaustive test} (\lean{emb.cpp}, written from the definitions by the separate checking session). The program takes graphs from \texttt{geng}, a program in the \textsf{nauty} package \cite{nauty}, and lists all plane embeddings of each. The test covered all $2$-edge-connected plane graphs with at most $11$ vertices, and those with $12$ or $13$ vertices and at most $16$ edges. Graphs for which the inequality follows from a count of edges alone were skipped. Among the graphs with $10$ to $13$ vertices, $54{,}410$ labelled embeddings had $\mu>g$, and $13{,}108$ of these had $D=\mu-h$. There was no failure of Theorem~\ref{thm:main} or of either conjecture. The number of embeddings was compared with a direct count of rotation systems (\lean{brute.py}) on three small ranges, and agreed.
+\item \emph{Random test} (\lean{sub.cpp}). Of $240{,}500$ random subdivisions of small plane graphs, with up to $128$ vertices, $34{,}414$ had $\mu>g$. No failure.
+\item \emph{Lemma~\ref{lem:step1} by itself.} The inequality $\mu'\le2r_S+1+h$, with $\mu'$ the smallest degree of a face inside a disc bounded by a cycle and $h$ half the length of that cycle rounded down, was tested on $1{,}429{,}500$ discs. No failure, and equality occurs.
+\item \emph{Sections~\ref{sec:region} and~\ref{sec:end} by themselves.} If every deepest vertex of such a disc is split, and the largest depth $r$ is at least $1$, then some face inside has degree at most $2r+h$. The hypothesis held for $208{,}060$ discs, with equality in $15{,}103$ of them. No failure. So the hypothesis of the delicate part does occur, and that part is not true merely for want of examples.
+\item \emph{Sharpness.} The family of Section~\ref{sec:sharp} was checked for $g=3,\dots,12$ and ten odd values of $\ell$ for each $g$, $100$ graphs in all (\lean{sharp.py}). We ran this program again while writing this paper, with the same outcome.
+\item \emph{A second exhaustive program} (\lean{check_plane.py}), which builds plane graphs by adding ears inside faces and was written by the session that found the proof, was run again while writing this paper on all $2$-edge-connected plane graphs with at most $13$ edges, up to isomorphism and reflection: $20{,}650$ plane graphs, $421$ of them with $\mu>g$ and $85$ with $D=\mu-h$. It was also run on $5{,}000$ random ones, $70$ of them with $\mu>g$. No failure of the theorem or of either conjecture.
+\end{enumerate}
+
+\section{Related work and how it was searched}
+The conjectures, the notion of face-degree used here and the questions around them are due to Du Preez \cite{DP}. That paper shows among other things that a $2$-edge-connected plane graph of radius $\rho$ has minimum face-degree at most $2\rho+1$ (Theorem 3.7 there), and that $g=\mu$ if either of them is at least $2D$ (Corollary 5.6 there). The present proof uses neither result. The same two conjectures are stated in the author's thesis \cite{DPthesis}. A conference talk of 2022 \cite{DPtalk} announces a discussion of how girth, face-degree and diameter are related; its abstract mentions no proof of the conjectures. A later paper of the same author \cite{DPpent} treats the degree--diameter problem for plane graphs with pentagonal faces.
+
+We found no earlier answer to either conjecture. The search consisted of web searches for the title, the author and the formulas (repeated for this paper), a reading of the relevant parts of the thesis and of most of the text of \cite{DPpent}, a topic search in OpenAlex, and text searches in several public collections of conjectures settled with AI help. OpenAlex lists no paper citing \cite{DP}, but its record for that paper looks incomplete. We could not read Google Scholar, Semantic Scholar, MathSciNet or zbMATH, nor the slides of the talk \cite{DPtalk}. An earlier proof may therefore exist, and we do not claim priority.
+
+\section{Limits}
+\begin{itemize}[nosep]
+\item A person should compare Conjectures~\ref{c73} and~\ref{c74} with the printed page, in particular the display of Conjecture 7.4, which we had to rebuild (Remark~\ref{rem:garbled}), and check that neither has a further hypothesis.
+\item No human mathematician has read the proof, and it is not machine-checked.
+\item Theorem~\ref{thm:main} is sharp for each $g$ in the sense of Proposition~\ref{prop:sharp}. We do not describe the graphs with equality.
+\item The other questions and conjectures of Section 7 of \cite{DP}, among them Conjecture 7.6 on the order of plane graphs with minimum face-degree $2D$, are not touched here.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{DP} B.~Du Preez, Plane graphs with large faces and small diameter, \emph{Australasian Journal of Combinatorics} \textbf{80}(3) (2021), 401--418. \url{https://ajc.maths.uq.edu.au/pdf/80/ajc_v80_p401.pdf}. \emph{Cited for the two conjectures, the definition of face-degree, Theorem 3.7 and Corollary 5.6. Read only through a text-extraction tool.}
+\bibitem{DPthesis} B.~Du Preez, \emph{Distances in planar graphs}, PhD thesis, University of Cape Town. The title page is dated 25 October 2020; the repository record gives 2021. \url{http://hdl.handle.net/11427/35717}. \emph{Cited for Conjectures 4.35 and 4.36, the same two statements.}
+\bibitem{DPtalk} B.~Du Preez, The degree diameter problem for plane graphs with large faces, talk at the SAMS Congress 2022, abstract at \url{https://appliedmaths.sun.ac.za/samscongress2022/programme/DuPreezBrandon1093.shtml}. \emph{Cited as later work on the topic; only the abstract was read.}
+\bibitem{DPpent} B.~Du Preez, The degree-diameter problem for plane graphs with pentagonal faces, preprint, arXiv:2401.11187 (2024). \emph{Cited as later work of the same author.}
+\bibitem{nauty} B.~D.~McKay and A.~Piperno, Practical graph isomorphism, II, \emph{Journal of Symbolic Computation} \textbf{60} (2014), 94--112. \emph{Cited for the} \textsf{nauty} \emph{package, whose generator} \texttt{geng} \emph{supplied the graphs for the exhaustive test.}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,526 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\usetikzlibrary{decorations.pathreplacing}
+\newcommand{\Nc}{\mathfrak{N}_c}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\G}{\widehat{G}}
+\title{Interval cyclic edge-colourings with many colours:\\
+two conjectures of Petrosyan and Mkhitaryan}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An interval cyclic $t$-colouring of a finite simple graph is a proper edge-colouring with colours $1,\dots,t$, all of them used, in which
+the colours at every vertex are consecutive modulo~$t$. Let $W_c(G)$ be the largest $t$ for which $G$ has such a colouring.
+Petrosyan and Mkhitaryan conjectured that a connected graph $G$ which has one satisfies $W_c(G)\le |V(G)|$ if it is triangle-free
+(Conjecture~40 of their paper), and $W_c(G)\le 2|V(G)|-3$ if $|V(G)|\ge 2$ (Conjecture~41). We prove both. More precisely, if $G$ has $n$ vertices
+and maximum degree $D\ge 2$, then $W_c(G)\le 2n(D-1)/D$. We also show that $W_c(K_n)=2n-3$ whenever $6$ divides $n$, so the second bound is
+attained for infinitely many $n$; the case $n=6$ is an example in the original paper. The value $W_c(K_{m,n})=m+n$ for $m,n\ge 2$ follows at once from
+the first bound and a lower bound in the original paper. The proof unrolls the colouring to an infinite cover of $G$, applies a bound for ordinary interval colourings
+to a long strip of the cover, and lets the length of the strip grow. This is a small step beyond a lemma of Casselgren, Khachatrian and Petrosyan, who
+cut a cyclic colouring open along a single period. Both conjectures, the degree bound and the two families of exact values are also proved in Lean~4.
+\end{abstract}
+
+\aistatement
+
+\section{The conjectures}
+
+All graphs are finite and simple, that is, undirected and without loops or multiple edges. We write $d(v)$ for the degree of a vertex $v$ and $\Delta(G)$ for the maximum degree of~$G$.
+
+\begin{definition}[\cite{PM}]\label{def:cyc}
+Let $t\ge 1$. An \emph{interval cyclic $t$-colouring} of $G$ is a proper edge-colouring of $G$ with colours $1,\dots,t$ such that every colour is used and, for every
+vertex $v$, the edges at $v$ are coloured by $d(v)$ consecutive colours modulo~$t$. The set of graphs that have an interval cyclic $t$-colouring for some $t\ge1$ is denoted by~$\Nc$. For
+$G\in\Nc$, $W_c(G)$ is the greatest $t$ for which $G$ has an interval cyclic $t$-colouring.
+\end{definition}
+
+It is convenient to regard the colours as residues modulo~$t$ (colour $t$ becomes~$0$), and we do so throughout. Then the condition at $v$ is that the colours at $v$ are the residues of
+$a,a+1,\dots,a+d(v)-1$ for some integer~$a$. Since the colouring is proper, $d(v)\le t$ for every~$v$.
+
+The following two statements are quoted from the arXiv version of the paper of Petrosyan and Mkhitaryan \cite{PM}.
+
+\begin{quote}
+\textbf{Conjecture 40.} If $G$ is a connected triangle-free graph and $G\in\Nc$, then $W_c(G)\le |V(G)|$.
+
+\smallskip
+\textbf{Conjecture 41.} If $G$ is a connected graph with at least two vertices and $G\in\Nc$, then $W_c(G)\le 2|V(G)|-3$.
+\end{quote}
+
+The same paper proves the weaker bounds $W_c(G)\le |V(G)|+\Delta(G)-2$ for connected triangle-free $G\in\Nc$ with at least two vertices (its Theorem~10) and $W_c(G)\le 2|V(G)|+\Delta(G)-5$ for connected $G\in\Nc$ with at
+least three vertices (its Theorem~12). Casselgren, Khachatrian and Petrosyan \cite{CKP} restate both conjectures, without the word ``connected'', as parts (i) and (ii) of their Conjecture~1.1. They prove
+the first for $\Delta(G)\le 4$ and the second for $\Delta(G)\le 3$, and they prove the general bounds
+\[
+W_c(G)\le \tfrac{\sqrt3+1}{2}\bigl(|V(G)|-1\bigr)\ \text{ for triangle-free } G,\qquad
+W_c(G)\le (\sqrt3+1)|V(G)|-3\ \text{ in general.}
+\]
+
+\section{Results}
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a graph with $n$ vertices and maximum degree $D$ that has an interval cyclic $t$-colouring.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $G$ is triangle-free, then $t\le n$.
+\item If $D\ge 2$, then $t\le \dfrac{2n(D-1)}{D}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:conj}
+Conjectures 40 and 41 are true, and they remain true for graphs that are not connected.
+\end{corollary}
+
+\begin{proof}
+Conjecture~40 is Theorem~\ref{thm:main}(i). For Conjecture~41 let $G$ have $n\ge 2$ vertices, maximum degree $D$, and an interval cyclic $t$-colouring. As $t\ge1$ and every colour is used,
+$G$ has an edge, so $D\ge1$.
+
+If $D\ge 2$, then $n\ge 3$ and $2\le D\le n-1$. The quantity $2n(1-1/D)$ increases with $D$, so Theorem~\ref{thm:main}(ii) gives
+\[
+t\le \frac{2n(n-2)}{n-1}=2n-2-\frac{2}{n-1}<2n-2 ,
+\]
+and $t\le 2n-3$ because $t$ is an integer. If $D=1$, the edges are pairwise disjoint, so there are at most $n/2$ of them and $t\le n/2\le 2n-3$, the last step because $n\ge2$. (If $G$ is connected, $D=1$ occurs only for $K_2$.)
+\end{proof}
+
+\begin{theorem}\label{thm:Kn}
+If $n$ is a positive multiple of $6$, then $W_c(K_n)=2n-3$.
+\end{theorem}
+
+So the bound in Conjecture~41 cannot be lowered for infinitely many~$n$. The case $n=6$ is not ours: the original paper shows an interval cyclic $9$-colouring of $K_6$ in its Figure~3.
+Finding $W_c(K_n)$ for every $n$ is Problem~3 of \cite{PM}; for other $n$ that problem remains open as far as we know.
+
+\begin{corollary}\label{cor:Kmn}
+If $m,n\ge 2$, then $W_c(K_{m,n})=m+n$.
+\end{corollary}
+
+This answers one part of Problem~4 of \cite{PM}, but we do not count it as a separate result. Corollary~30 of \cite{PM} already gives $W_c(K_{m,n})\ge m+n$ for $m,n\ge2$, and
+the authors remark on that basis that the bound in Conjecture~40, if true, cannot be improved. Equality is therefore an immediate consequence of Conjecture~40.
+(For $\min\{m,n\}=1$ the same corollary gives $W_c(K_{m,n})=m+n-1$.)
+
+\medskip
+\noindent\textbf{The idea, and what is and is not ours.}
+Unroll the cyclic colouring to an infinite cover of $G$ on which the colours are integers. A strip of the cover spanning $N$ periods has at most $n(N+1)$ vertices and uses $Nt$ colours. A bound for ordinary interval colourings, applied to each component of the strip,
+bounds $Nt$ by a multiple of $n(N+1)$. The error caused by cutting the cover is at most $n$ vertices, independent of $N$, and disappears when $N\to\infty$.
+
+Cutting a cyclic colouring open to get an ordinary one is not new. Lemma~2.5 of \cite{CKP} (the ``Translation Lemma'') does it with one period: it cuts at a colour that splits few vertices, and the resulting bound pays for every vertex that is split.
+Our method is a small step beyond that lemma: use $N$ periods instead of one, so that the cost of the cut is spread over $N$ periods. The bound for triangle-free graphs that we apply to the strip (Lemma~\ref{lem:path}(a)) is a theorem of Asratian and Kamalian \cite{AK87,AK94}.
+Hence Conjecture~40 follows from their theorem and the strip argument alone. For general graphs, known bounds for ordinary interval colourings, namely $2|V|-3$ (Kamalian) and $2|V|-4$ for at least three vertices (Giaro, Kubale and Małafiejski \cite{GKM}),
+give only $t\le 2n$ in the same way, because an additive constant is lost in the limit. To reach $2n-3$ we use a bound for ordinary colourings that also contains the length of a path, Lemma~\ref{lem:path}(b).
+A preprint of 4 December 2026 by Lin \cite{Lin} contains stronger bounds for ordinary colourings, which would also give much of Theorem~\ref{thm:main}; see Remark~\ref{rem:lin}.
+
+\section{A lemma for integer colourings}
+
+We call a proper edge-colouring of a graph $H$ by integers \emph{convex} if, at every vertex $v$ of positive degree, the colours of the edges at $v$ form a set of $d(v)$ consecutive integers.
+
+\begin{lemma}\label{lem:path}
+Let $H$ be a finite connected graph with at least one edge and with a convex colouring, and let $L$ be the number of colours that occur.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textup{(Asratian and Kamalian \cite{AK87,AK94}.)} If $H$ is triangle-free, then $L\le |V(H)|-1$.
+\item There is an integer $k\ge1$ with
+\[
+L\le 2|V(H)|-k-1\qquad\text{and}\qquad L-1\le (k-1)(\Delta(H)-1).
+\]
+\end{enumerate}
+\end{lemma}
+
+Part~(a) is quoted as Theorem~1.2 in \cite{CKP}. We prove it here only because the same argument gives both parts.
+
+\begin{proof}
+Let $S_v$ be the set of colours at $v$. Each $S_v$ is a set of consecutive integers, and $S_u\cap S_v\neq\emptyset$ when $uv$ is an edge. As $H$ is connected, the set of all colours is a set of consecutive integers,
+say $\{\ell,\ell+1,\dots,h\}$ with $h=\ell+L-1$.
+
+\smallskip
+\emph{Choice of a path.}
+Consider paths $P=v_0v_1\cdots v_k$ in $H$ (with distinct vertices, $k\ge1$), and let $c_i$ be the colour of $v_{i-1}v_i$ for $1\le i\le k$. We require $c_1=\ell$ and $c_k=h$.
+Such a path exists. If $L=1$, take any edge. If $L\ge2$, choose an edge $e$ of colour $\ell$ and an edge $f$ of colour $h$. If they share a vertex, they form a path with two edges.
+If not, take a shortest path between the vertex set of $e$ and the vertex set of $f$; it contains exactly one end of $e$ and one end of $f$, and we extend it by $e$ at one end and by $f$ at the other.
+
+Among all such paths, choose one for which $k$ is as small as possible and, among those, for which the sequence $(c_1,\dots,c_k)$ is lexicographically least. We fix this path $P$.
+In what follows, ``contradiction to minimality'' refers to $k$, and ``contradiction to the lexicographic choice'' refers to the colour sequence.
+
+\smallskip
+\emph{The second inequality in \textup{(b)}.}
+For $1\le i\le k-1$ the colours $c_i$ and $c_{i+1}$ both lie in $S_{v_i}$, which consists of $d(v_i)$ consecutive integers. So $c_{i+1}-c_i\le d(v_i)-1\le\Delta(H)-1$. Summing over $i$ gives $L-1=c_k-c_1\le(k-1)(\Delta(H)-1)$.
+
+\smallskip
+\emph{Colours that are not on the path.}
+Let $M$ be the set of colours $x\in\{\ell,\dots,h\}$ with $x\notin\{c_1,\dots,c_k\}$. The path carries at most $k$ different colours, so
+\begin{equation}\label{eq:M}
+|M|\ge L-k .
+\end{equation}
+Let $x\in M$. Then $c_1<x<c_k$. Let $i=i(x)$ be the largest index with $c_i<x$. Then $1\le i\le k-1$ and $c_i<x<c_{i+1}$. Both $c_i$ and $c_{i+1}$ are colours at $v_i$, so $x$ is a colour at $v_i$ too. Let $v_iu_x$ be the edge of colour $x$ at $v_i$.
+Its colour differs from $c_i$ and $c_{i+1}$, so $u_x\ne v_{i-1},v_{i+1}$.
+
+\smallskip
+\emph{Case 1: $u_x$ lies on $P$.} Let $u_x=v_j$. Then $|i-j|\ge2$. We show that $j=0$ and $i=2$.
+\begin{itemize}
+\item Suppose $1\le j\le k-1$. Replace the part of $P$ between $v_i$ and $v_j$ by the edge $v_iv_j$. Since $i$ and $j$ both lie in $\{1,\dots,k-1\}$, the first edge $v_0v_1$ and the last edge $v_{k-1}v_k$ are kept, and the new path is shorter. This contradicts minimality.
+\item Suppose $j=0$ and $i\ge3$. The path $v_1v_0v_iv_{i+1}\cdots v_k$ starts with an edge of colour $\ell$, ends with $v_{k-1}v_k$, and has $2+(k-i)<k$ edges. This contradicts minimality.
+\item Suppose $j=k$ and $i\le k-3$. The path $v_0v_1\cdots v_iv_kv_{k-1}$ starts with $v_0v_1$, ends with an edge of colour $h$, and has $i+2<k$ edges. This contradicts minimality.
+\item Suppose $j=k$ and $i=k-2$. The path $v_0v_1\cdots v_{k-2}v_kv_{k-1}$ has $k$ edges, with colours $c_1,\dots,c_{k-2},x,h$. Since $x<c_{i+1}=c_{k-1}$, this contradicts the lexicographic choice.
+\end{itemize}
+As $|i-j|\ge2$, the only remaining possibility is $j=0$ and $i=2$. Then $x$ is the colour of the single edge $v_0v_2$, so this happens for at most one $x\in M$. It also means that $v_0v_1v_2$ is a triangle, so it does not happen at all when $H$ is triangle-free.
+
+\smallskip
+\emph{Case 2: $u_x$ does not lie on $P$.} Let $w$ be a vertex off $P$ and suppose that $u_x=u_y=w$ for two different colours $x,y\in M$. Then $i(x)\ne i(y)$, since otherwise the edge $v_{i(x)}w$ would have two colours. Let $i=i(x)<i'=i(y)$. We show that $i'=i+1$.
+\begin{itemize}
+\item Suppose $i'\ge i+3$. The path $v_0\cdots v_iwv_{i'}\cdots v_k$ has $k-(i'-i)+2<k$ edges and keeps the first and last edge of $P$, because $1\le i$ and $i'\le k-1$. This contradicts minimality.
+\item Suppose $i'=i+2$. Replacing $v_{i+1}$ by $w$ gives a path with $k$ edges. It keeps the first and last edge of $P$ and the colours $c_1,\dots,c_i$, and its next colour is $x<c_{i+1}$. This contradicts the lexicographic choice.
+\end{itemize}
+So $i'=i+1$, and $v_iv_{i+1}w$ is a triangle. Therefore, if $H$ is triangle-free, each vertex off $P$ is $u_x$ for at most one $x\in M$. In general it is $u_x$ for at most two, because three different integers cannot pairwise differ by exactly~$1$.
+
+\smallskip
+\emph{Counting.} There are $|V(H)|-k-1$ vertices off $P$. If $H$ is triangle-free, \eqref{eq:M} and the two cases give $L-k\le|M|\le|V(H)|-k-1$, which is~(a). In general they give $L-k\le|M|\le 1+2\bigl(|V(H)|-k-1\bigr)$, that is, $L\le 2|V(H)|-k-1$.
+\end{proof}
+
+\section{Unrolling the colouring}\label{sec:cover}
+
+Let $G$ have $n$ vertices, maximum degree $D\ge1$, and an interval cyclic $t$-colouring $c$ with values in $\Z/t\Z$. Deleting isolated vertices changes neither $t$ nor $D$ and does not increase $n$, so we may assume that every vertex has positive degree.
+
+For every vertex $v$ fix an integer $a_v$ such that the colours at $v$ are the residues of $a_v,a_v+1,\dots,a_v+d(v)-1$. For $m\in\Z$ put
+\[
+I(v,m)=\{a_v+mt,\ a_v+mt+1,\ \dots,\ a_v+mt+d(v)-1\}.
+\]
+Since $d(v)\le t$, for fixed $v$ the sets $I(v,m)$ are pairwise disjoint, and an integer $C$ belongs to one of them exactly when the residue of $C$ is a colour at~$v$.
+
+Define a graph $\G$ with vertex set $V(G)\times\Z$ as follows. For every edge $uv$ of $G$ and every integer $C$ whose residue is $c(uv)$, there is exactly one $m$ with $C\in I(u,m)$ and exactly one $m'$ with $C\in I(v,m')$. Join $(u,m)$ to $(v,m')$ by an edge and give this edge the colour~$C$.
+Figure~\ref{fig:unroll} shows an example.
+
+\begin{lemma}\label{lem:cover}
+The graph $\G$ and its colouring have the following properties.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\G$ is simple, and each edge has one colour.
+\item At the vertex $(v,m)$ each colour in $I(v,m)$ occurs on exactly one edge, and no other colour occurs. In particular $(v,m)$ has degree $d(v)$, and $\Delta(\G)=D$.
+\item If $G$ is triangle-free, then so is $\G$.
+\item Every integer is the colour of some edge of $\G$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) There are no loops, because the two ends of an edge project to different vertices $u$ and $v$ of $G$. Suppose $(u,m)$ and $(v,m')$ are joined by edges of colours $C$ and $C'$. Both come from the edge $uv$ of $G$, so $C\equiv C'\equiv c(uv)\pmod t$. Both lie in $I(u,m)$, a set of $d(u)\le t$ consecutive integers. Hence $C=C'$.
+
+(2) By construction, the edges at $(v,m)$ have colours in $I(v,m)$. Let $C\in I(v,m)$. Its residue is a colour at $v$, and as $c$ is proper it occurs on exactly one edge $uv$ of $G$ at $v$. The edge of $\G$ made from $uv$ and $C$ is then the only edge of colour $C$ at $(v,m)$.
+
+(3) The three vertices of a triangle in $\G$ project to three pairwise adjacent, hence different, vertices of $G$.
+
+(4) Every residue modulo $t$ is the colour of some edge of $G$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=0.95cm,font=\small]
+\fill[black!7] (0.5,-0.55) rectangle (6.5,2.55);
+\draw[dashed] (0.5,-0.75)--(0.5,2.75) (6.5,-0.75)--(6.5,2.75);
+% rows: u y=2, v y=1, w y=0
+\foreach \s in {0,3,6} \draw[line width=5pt,line cap=round,black!35] (\s,2)--(\s+1,2);
+\foreach \s in {1,4,7} \draw[line width=5pt,line cap=round,black!35] (\s,1)--(\s+1,1);
+\foreach \s in {-1,2,5} \draw[line width=5pt,line cap=round,black!35] (\s,0)--(\s+1,0);
+\draw[line width=5pt,line cap=round,black!35] (8,0)--(8.3,0);
+\foreach \x in {1,4,7} \draw[thick] (\x,2)--(\x,1);
+\foreach \x in {2,5,8} \draw[thick] (\x,1)--(\x,0);
+\foreach \x in {0,3,6} \draw[thick] (\x,2) to[bend right=22] (\x,0);
+\foreach \x in {0,1,3,4,6,7} \fill (\x,2) circle (1.6pt);
+\foreach \x in {1,2,4,5,7,8} \fill (\x,1) circle (1.6pt);
+\foreach \x in {-1,0,2,3,5,6,8} \fill (\x,0) circle (1.6pt);
+\node[left] at (-1.3,2) {$u$};\node[left] at (-1.3,1) {$v$};\node[left] at (-1.3,0) {$w$};
+\draw[->] (-1.3,-1.05)--(8.7,-1.05) node[right] {$C$};
+\foreach \x in {-1,...,8} \draw (\x,-1.0)--(\x,-1.1) node[below] {$\x$};
+\node at (3.5,2.85) {strip $[1,Nt]$ with $t=3$, $N=2$};
+\end{tikzpicture}
+\caption{The triangle $uvw$ with $t=3$ and colours $c(uv)=1$, $c(vw)=2$, $c(uw)=3\equiv0$, unrolled (part of $\G$). Each grey bar is one vertex $(x,m)$ of $\G$ and covers its interval $I(x,m)$ on the colour axis.
+Each line is an edge, drawn at its colour~$C$. Here $\G$ is an infinite path. The strip has $6$ colours and $7\le n(N+1)=9$ vertices.}
+\label{fig:unroll}
+\end{figure}
+
+\section{The strip, and the proof of Theorem~\ref{thm:main}}
+
+Keep the notation of Section~\ref{sec:cover}. For an integer $N\ge1$ let $H=H_N$ be the subgraph of $\G$ formed by all edges with colour in $\{1,\dots,Nt\}$ and their end vertices.
+
+\begin{lemma}\label{lem:strip}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $H$ has at most $n(N+1)$ vertices. In particular $H$ is finite.
+\item The colouring of $H$ is convex, $\Delta(H)\le D$, and exactly the colours $1,\dots,Nt$ occur in $H$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A vertex $(v,m)$ belongs to $H$ only if $I(v,m)$ meets $\{1,\dots,Nt\}$. Fix $v$, and let $m\le m+r$ be the smallest and the largest index for which this happens (if there is any). Then
+\[
+a_v+mt+d(v)-1\ge1\qquad\text{and}\qquad a_v+(m+r)t\le Nt .
+\]
+Subtracting gives $rt\le Nt+d(v)-2\le Nt+t-2<(N+1)t$, so $r\le N$. Hence at most $N+1$ indices occur for each of the at most $n$ vertices~$v$.
+
+(2) By Lemma~\ref{lem:cover}(2) the colours at $(v,m)$ in $H$ are the elements of $I(v,m)\cap\{1,\dots,Nt\}$, each on exactly one edge. The intersection of two sets of consecutive integers is again such a set. The rest follows from Lemma~\ref{lem:cover}(2) and~(4).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $H_1,\dots,H_s$ be the components of $H=H_N$, and let $L_i$ be the number of colours that occur in $H_i$. Every $H_i$ has an edge and a convex colouring. Every colour $1,\dots,Nt$ occurs in some component, so
+\begin{equation}\label{eq:sum}
+\sum_{i=1}^{s}L_i\ge Nt .
+\end{equation}
+
+(i) Let $G$ be triangle-free. If $G$ has an interval cyclic $t$-colouring, it has an edge, so $D\ge1$ and the construction applies. By Lemma~\ref{lem:cover}(3) every $H_i$ is triangle-free. By \eqref{eq:sum}, Lemma~\ref{lem:path}(a) and Lemma~\ref{lem:strip}(1),
+\[
+Nt\le\sum_{i=1}^s\bigl(|V(H_i)|-1\bigr)<|V(H)|\le n(N+1).
+\]
+So $t<n+n/N$ for every $N\ge1$. Letting $N\to\infty$ gives $t\le n$.
+
+(ii) Let $D\ge2$. For each $i$ let $k_i$ be the integer given by Lemma~\ref{lem:path}(b) for $H_i$. As $\Delta(H_i)\le D$, we have $L_i-1\le(k_i-1)(D-1)$, that is, $k_i\ge1+\frac{L_i-1}{D-1}$. Inserting this into $L_i\le2|V(H_i)|-k_i-1$ gives
+\[
+L_i\le 2|V(H_i)|-2-\frac{L_i-1}{D-1},
+\qquad\text{hence}\qquad
+L_i\,\frac{D}{D-1}\le 2|V(H_i)|-2+\frac1{D-1}<2|V(H_i)| .
+\]
+Summing over $i$ and using \eqref{eq:sum} and Lemma~\ref{lem:strip}(1), we get
+\[
+Nt\,\frac{D}{D-1}<2|V(H)|\le2n(N+1).
+\]
+Dividing by $N$ and letting $N\to\infty$ gives $t\,\frac{D}{D-1}\le2n$, which is the claim.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:main}(ii) fails for graphs with parallel edges. Two vertices joined by three parallel edges have an interval cyclic $3$-colouring, but $2n(D-1)/D=8/3$. Such graphs are excluded in \cite{PM}. In the proof, simplicity of $G$ is used through $D\le n-1$ in Corollary~\ref{cor:conj} and in the covering graph, where
+parallel edges of $G$ could give parallel edges of~$\G$.
+\end{remark}
+
+\begin{remark}[another route to most of Theorem~\ref{thm:main}]\label{rem:lin}
+Theorem~10.2 of Lin's preprint \cite{Lin} says that an ordinary interval colouring of a $K_{r+1}$-free graph with $\nu$ vertices, connected or not, has at most
+$(2-\frac2r)\nu+O_r(1)$ colours, for every $r\ge2$. We read this statement through a text-extraction tool and have not checked its proof. If $G$ is $K_{r+1}$-free, then so is $\G$, because a complete subgraph of $\G$ projects to one of the same size.
+Applying the theorem to the strip $H_N$, which uses all the colours $1,\dots,Nt$, and letting $N\to\infty$ would give $t\le(2-\frac2r)n$. For $r=2$ this is part~(i). For $r=D\ge2$ it is part~(ii) for graphs without a $K_{D+1}$, and for $r=n-1\ge2$ it gives Conjecture~41 for every graph
+except $K_n$. For $K_n$ itself, where $r=n$, it gives only $2n-2$. The proof above does not use \cite{Lin} and covers all cases. The preprint does not mention cyclic colourings, as far as we could see.
+\end{remark}
+
+\section{Colourings that attain the bounds}
+
+\subsection{Complete bipartite graphs}
+
+\begin{proof}[Proof of Corollary~\ref{cor:Kmn}]
+$K_{m,n}$ is triangle-free, so $W_c(K_{m,n})\le m+n$ by Theorem~\ref{thm:main}(i). The lower bound is in Corollary~30 of \cite{PM}. For completeness we give a colouring. Let the two sides be $x_0,\dots,x_{m-1}$ and $y_0,\dots,y_{n-1}$, with $m,n\ge2$.
+Give $x_iy_j$ the colour $i+j$ modulo $m+n$, except that $x_{m-1}y_0$ gets the colour $m+n-1$ instead of $m-1$.
+
+At $x_i$ with $i\le m-2$ the colours are $i,\dots,i+n-1$. At $y_j$ with $j\ge1$ they are $j,\dots,j+m-1$. At $x_{m-1}$ the colour $m-1$ was replaced by $m+n-1$, so the colours are $m,\dots,m+n-1$. At $y_0$ the colour $m-1$ was replaced by $m+n-1\equiv-1$, so the colours
+are $-1,0,\dots,m-2$. All of these are sets of consecutive residues of the right size, so the colouring is proper and satisfies the interval condition. The sums $i+j$ take all values $0,\dots,m+n-2$; the value $m-1$ is still used, on $x_{m-2}y_1$; and $m+n-1$ is used on $x_{m-1}y_0$. So all $m+n$ colours occur.
+\end{proof}
+
+Theorem~\ref{thm:main}(i) is also attained by every cycle $C_n$ with $n\ge4$, coloured $0,1,\dots,n-1$ in order around the cycle; the value $W_c(C_n)=n$ is noted in \cite{PM}.
+
+\subsection{Rings of complete graphs}
+
+\begin{proposition}\label{prop:ring}
+Let $k\ge3$, and let $m=1$ or let $m\ge2$ be even. Let $R(k,m)$ be the graph with vertices $(i,x)$, where $i\in\Z/k\Z$ and $0\le x<m$, in which $(i,x)$ is joined to all other vertices $(i,y)$ of its own group and to all vertices $(i-1,y)$ and $(i+1,y)$ of the two neighbouring groups. Then $R(k,m)$ has $n=km$ vertices, is
+regular of degree $D=3m-1$, and has an interval cyclic colouring with
+\[
+t=k(2m-1)=n\Bigl(2-\frac{3}{D+1}\Bigr)
+\]
+colours.
+\end{proposition}
+
+\begin{proof}
+As $k\ge3$, the groups $i-1$, $i$ and $i+1$ are different, so $R(k,m)$ is simple and regular of degree $(m-1)+2m=3m-1$.
+
+If $m$ is even, let $\kappa$ be a proper edge-colouring of the complete graph on $\{0,\dots,m-1\}$ with colours $0,\dots,m-2$; then every vertex sees every colour. The usual one is as follows: put $q=m-1$, which is odd, let $\kappa(xy)=(x+y)\bmod q$ for $x,y<q$, and let $\kappa(xq)=2x\bmod q$. At a vertex $x<q$ the colours $(x+y)\bmod q$
+with $y\ne x$, $y<q$ are all residues except $2x$, which is the colour of $xq$. At $q$ the colours $2x$ are all different because $q$ is odd.
+
+Put $T=2m-1$ and $t=kT$. Take $i\in\{0,\dots,k-1\}$ and use the following colours modulo~$t$:
+\begin{align*}
+(i,x)(i,y)&\longmapsto iT+m+\kappa(xy) &&(x\ne y),\\
+(i,x)(i+1,y)&\longmapsto iT+(2m-1)+\bigl((x+y)\bmod m\bigr).
+\end{align*}
+(Replacing $i$ by $i+k$ changes these numbers by $t$, so they are well defined for $i\in\Z/k\Z$.) Consider the vertex $(i,x)$ and write its colours relative to $iT$.
+\begin{itemize}
+\item The edge to $(i-1,y)$ has colour $(i-1)T+(2m-1)+((x+y)\bmod m)=iT+((x+y)\bmod m)$. As $y$ varies, the relative colours are $0,\dots,m-1$, each once.
+\item The edges inside the group have relative colours $m,\dots,2m-2$, each once. (There are none if $m=1$.)
+\item The edges to group $i+1$ have relative colours $2m-1,\dots,3m-2$, each once.
+\end{itemize}
+Together these are the $3m-1$ consecutive relative colours $0,\dots,3m-2$, each once (Figure~\ref{fig:ring}). They are different modulo $t$, because $t\ge3(2m-1)\ge3m-1$. So the colouring is proper and satisfies the interval condition. The relative colours $0,\dots,2m-2$ at the vertices of group $i$ give all of $iT,\dots,iT+T-1$; over all $i$ this gives every colour modulo $kT$.
+Finally, $k(2m-1)=n(2-1/m)$ and $1/m=3/(D+1)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.8cm,font=\footnotesize]
+\foreach \i/\s/\lab in {0/0/{group $i-1$},1/7/{group $i$},2/14/{group $i+1$}}{
+ \fill[black!12] (\s-0.5,-\i) rectangle (\s+3.5,-\i+0.6);
+ \fill[black!38] (\s+3.5,-\i) rectangle (\s+6.5,-\i+0.6);
+ \fill[black!12] (\s+6.5,-\i) rectangle (\s+10.5,-\i+0.6);
+ \draw (\s-0.5,-\i) rectangle (\s+10.5,-\i+0.6);
+ \draw (\s+3.5,-\i)--(\s+3.5,-\i+0.6) (\s+6.5,-\i)--(\s+6.5,-\i+0.6);
+ \node at (\s+1.5,-\i+0.3) {previous};\node at (\s+5,-\i+0.3) {inside};\node at (\s+8.5,-\i+0.3) {next};
+}
+\node[anchor=west] at (13.7,0.3) {group $i-1$};
+\node[anchor=east] at (6.2,-0.7) {group $i$};
+\node[anchor=east] at (13.2,-1.7) {group $i+1$};
+\draw[dashed] (6.5,0.9)--(6.5,-2.3) (13.5,0.9)--(13.5,-2.3);
+\draw[<->] (6.5,-2.2)--(13.5,-2.2) node[midway,below] {$T=2m-1$ colours};
+\end{tikzpicture}
+\caption{Colours at the vertices of three consecutive groups of $R(k,m)$, drawn for $m=4$ ($T=7$, $D=11$). Each bar is the set of colours at any vertex of the group, split into edges to the previous group, inside the group, and to the next group. The ``next'' block of one group is the ``previous'' block of the following one, since these are the same edges.}
+\label{fig:ring}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Kn}]
+Let $n=6j$ with $j\ge1$. The graph $R(3,2j)$ is the complete graph $K_{6j}$, because any two of the three groups are neighbours. By Proposition~\ref{prop:ring} it has an interval cyclic colouring with $3(4j-1)=12j-3=2n-3$ colours. By Corollary~\ref{cor:conj}, no interval cyclic colouring of $K_n$ has more.
+\end{proof}
+
+\begin{example}
+For $k=3$ and $m=2$ we get $K_6$ with $9$ colours. The table lists the colour of each edge; the groups are $\{00,01\}$, $\{10,11\}$, $\{20,21\}$.
+\begin{center}
+\begin{tabular}{c|cc|cc|cc|l}
+ & 00 & 01 & 10 & 11 & 20 & 21 & colours at the vertex\\ \hline
+00 & -- & 2 & 3 & 4 & 0 & 1 & $0,1,2,3,4$\\
+01 & 2 & -- & 4 & 3 & 1 & 0 & $0,1,2,3,4$\\ \hline
+10 & 3 & 4 & -- & 5 & 6 & 7 & $3,4,5,6,7$\\
+11 & 4 & 3 & 5 & -- & 7 & 6 & $3,4,5,6,7$\\ \hline
+20 & 0 & 1 & 6 & 7 & -- & 8 & $6,7,8,0,1$\\
+21 & 1 & 0 & 7 & 6 & 8 & -- & $6,7,8,0,1$
+\end{tabular}
+\end{center}
+\end{example}
+
+\subsection{How sharp the bounds are}\label{sec:sharp}
+
+\begin{itemize}
+\item The bound $n$ of Theorem~\ref{thm:main}(i) is attained for every $n\ge4$, by cycles.
+\item The bound $2n-3$ of Conjecture~41 is attained for $n=2$ ($K_2$), $n=3$ ($K_3$, which is $R(3,1)$) and every multiple of $6$. By the computation in Section~\ref{sec:comp} it is not attained by any graph with $4$, $5$, $7$, $8$, $9$ or $10$ vertices. We do not know which other $n$ occur.
+\item The bound $2n(D-1)/D$ is attained for $D=2$, by cycles. For larger $D$ we do not claim that it is exact. Proposition~\ref{prop:ring} gives graphs with $D=3m-1$ ($m$ even) and infinitely many $n$ with $t=n(2-3/(D+1))$, against the upper bound $n(2-2/D)$. The two coefficients of $n$ differ by $\frac{D-2}{D(D+1)}<\frac1D$. In particular the constant $2$ in a bound of the form $t\le2n$ cannot be lowered. The computation shows that
+the bound is not reached for $D=3$ and $5\le n\le16$.
+\end{itemize}
+
+\section{What is proved in Lean}\label{sec:lean}
+
+The accompanying repository contains three Lean files in \path{lean/CyclicEdgeColoring/}: \lean{Cyc.lean}, \lean{PaperForm.lean} and \lean{CycBridge.lean}. \texttt{Cyc.lean} contains the definitions and the proofs. \texttt{PaperForm.lean} restates Definition~\ref{def:cyc} with natural-number colours $1,\dots,t$, defines $W_c$ as a supremum, and derives the conjectures in that form. \texttt{CycBridge.lean} transfers the value for complete graphs to the vertex set $\{0,\dots,n-1\}$.
+Theorem names in \texttt{Cyc.lean} are in the namespace \lean{CyclicInterval}.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.33\textwidth}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Result & Lean theorem (file) & Extent\\
+\midrule
+Theorem~\ref{thm:main}(i); Conjecture 40 & \lean{conjecture40} (\texttt{Cyc.lean});\newline \lean{PaperForm.c40} (\texttt{PaperForm.lean}) & in full\\
+Conjecture 41 & \lean{conjecture41} (\texttt{Cyc.lean});\newline \lean{PaperForm.c41} (\texttt{PaperForm.lean}) & in full\\
+Theorem~\ref{thm:main}(ii) & \lean{degree_bound} (\texttt{Cyc.lean}) & in full, as $Dt\le2(D-1)n$ for any $D\ge2$ that is at least every degree\\
+Theorem~\ref{thm:Kn} & \lean{Wc_complete} (\texttt{Cyc.lean});\newline \lean{Kn} (\texttt{CycBridge.lean}) & in full\\
+Corollary~\ref{cor:Kmn} & \lean{Wc_completeBipartite} (\texttt{Cyc.lean}) & in full\\
+Lemma~\ref{lem:path} & \lean{core} (\texttt{Cyc.lean}) & for $L\ge2$, in a form with walks; $L=1$ is treated inside \lean{comp}\\
+Proposition~\ref{prop:ring} & part of \lean{Wc_complete} & in part: only $k=3$, $m$ even\\
+Attainment by cycles and by $K_3$; tables in Section~\ref{sec:comp} & none & not at all\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{How to read the Lean statements.}
+\lean{IsCyclicIntervalColoring G t c} has three fields: \lean{proper} (different edges at a vertex have different colours), \lean{surj} (every residue is the colour of an edge of $G$) and \lean{interval} (at each vertex of positive degree $d$ the colours are $a,a+1,\dots,a+(d-1)$ for some residue $a$). The colours are elements of \lean{ZMod t}, and the theorems assume $1\le t$.
+Graphs are of type \lean{SimpleGraph V} with $V$ finite. Connectedness is not assumed in \texttt{Cyc.lean}. Conjecture~41 appears as \lean{t + 3} $\le$ \lean{2 * Fintype.card V}, which avoids truncated subtraction. \lean{HasWc G w} says that $w$ is the greatest $t\ge1$ for which $G$ has such a colouring. In \lean{Wc_complete} the complete graph has vertex set \lean{Fin 3} $\times$ \lean{Fin (2 * j)} and the value is \lean{12 * j - 3}.
+\texttt{PaperForm.lean} assumes, as the paper does, that $G$ is connected and that some colouring exists; its theorem \lean{Wc_mem} shows that the supremum defining $W_c$ is attained.
+
+\paragraph{Versions and checks.}
+The files were compiled with Lean 4.38.0-rc2 and Mathlib at commit \texttt{0d82bbd2}. They contain no \lean{sorry}. For the five main theorems of \texttt{Cyc.lean}, for \lean{c40}, \lean{c41} and \lean{Wc_mem} in \texttt{PaperForm.lean}, and for \lean{Kn} in \texttt{CycBridge.lean}, Lean reports only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. A separate session of the same AI built Mathlib from source, recompiled the files, and had the proofs of the five main theorems, namely
+\lean{conjecture40}, \lean{conjecture41}, \lean{degree_bound}, \lean{Wc_completeBipartite} and \lean{Wc_complete} re-checked by the program \texttt{leanchecker}, which accepted them. When this paper was reviewed, a further session of the same AI recompiled all three files with the versions named above. They compiled without errors, and Lean reported the same axioms. \texttt{leanchecker} was not run again.
+
+\section{Computer checks}\label{sec:comp}
+
+None of the proofs above depends on a computation. The programs are in \path{conjectures/cyclic-edge-coloring/code/}; \texttt{ring.py} is in \path{conjectures/cyclic-edge-coloring/check/}. The following checks were made to look for mistakes and to see how sharp the bounds are.
+
+\paragraph{Exact values over all small graphs.}
+Two programs with different methods compute $W_c(G)$: \texttt{wc\_sat.py} translates the definition to a satisfiability problem, and \texttt{win.cpp} chooses an interval at each vertex and then looks for matchings. They agree on all $142$ connected graphs with $2$ to $6$ vertices and on $852$ of the $853$ connected graphs with $7$ vertices; for $K_7$ the satisfiability solver ran out of time. All connected graphs with $n\le8$ and all connected triangle-free
+graphs with $n\le10$ were computed, and all bounds hold. For the $261{,}080$ connected graphs with $n=9$ and the $90{,}842$ connected triangle-free graphs with $n=11$ it was checked only that no colouring breaks the bounds of Conjectures 40 and 41. The searches for $n\ge7$ start from the upper bounds proved in \cite{PM} and so rely on them.
+
+A third program, \texttt{ext.py}, searches over all graphs of a given size at once. The largest $t$ for any graph with $n$ vertices is:
+\begin{center}
+\begin{tabular}{l|ccccccccc}
+$n$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\ \hline
+largest $t$ & 1 & 3 & 4 & 6 & 9 & 10 & 12 & 14 & 16\\
+$2n-3$ & 1 & 3 & 5 & 7 & 9 & 11 & 13 & 15 & 17
+\end{tabular}
+\end{center}
+The values for $n\le9$ were confirmed by a second program. For $n=10$, the statement that $17$ colours are impossible rests on one run of one solver.
+
+When the maximum degree is required to be at most $D$, the largest $t$ found by \texttt{ext.py} was $n$ for $D=3$ ($4\le n\le16$), $\lfloor5n/4\rfloor$ for $D=4$ ($5\le n\le14$) and $3\lfloor n/2\rfloor$ for $D=5$ ($6\le n\le13$). A second program confirmed this only for $D=3$, $5\le n\le10$; $D=4$, $6\le n\le8$; and $D=5$, $n=7,8$. We have no proof that these patterns continue.
+\texttt{ext.py} starts from the bounds proved here, so its upper values are not an independent test of them.
+
+For complete graphs, $W_c(K_n)=3,4,6,9,9,12$ for $n=3,\dots,8$. The upper values again rest on the programs. An interval cyclic $12$-colouring of $K_8$ is already shown in Figure~3 of \cite{PM}.
+
+\paragraph{The constructions.}
+The colouring of Proposition~\ref{prop:ring} was checked by \texttt{sharp.py} for $m\in\{1,2,4,6,8,10,16\}$ and $3\le k\le8$, and that of $K_{m,n}$ for $2\le m,n\le12$. A separate session of the same AI wrote \texttt{ring.py} from the formulas alone and checked $60$ ring colourings, with $m=1$ and all even $m\le30$, and $K_{m,n}$ for $2\le m,n\le24$; a colouring spoiled on purpose was rejected.
+
+\paragraph{The steps of the proof.}
+\texttt{lemma.py} tested the individual claims of Lemma~\ref{lem:path} and the vertex and colour counts of Lemma~\ref{lem:strip} on strips built from $3{,}171$ colourings of graphs with $5$ to $9$ vertices. \texttt{check.py}, a program using plain backtracking, did similar tests on $1{,}124$ colourings of all connected graphs with at most $6$ vertices. No failure was found. These tests do not cover the covering property or the limit.
+
+\paragraph{A second reading.} A separate session of the same AI read the proof of Theorem~\ref{thm:main} line by line and found no gap. The parts written for this paper (among them the existence of the starting path, the vertex count of the strip, the proof that $\G$ is simple, and the case $D=1$) were read once more by a separate session of the same AI, which found no error in them. That session also ran
+\texttt{ring.py} and \texttt{sharp.py} again, and tested the inequalities of Lemma~\ref{lem:path} on $72{,}554$ randomly coloured connected graphs with at most $9$ vertices, without a failure. For the present text, \texttt{sharp.py}, \texttt{ring.py} and \texttt{check.py} were run again, and so were \texttt{wc\_sat.py} and \texttt{win.cpp} for $n\le6$, with the results stated.
+
+\section{Related work, and how it was searched for}
+
+\paragraph{Sources of the argument.}
+Interval colourings of edges were introduced by Asratian and Kamalian \cite{AK87}. The bound $|V|-1$ for triangle-free graphs is theirs. Kamalian (doctoral thesis, Novosibirsk 1990, known to us only through \cite{CKP}) proved $2|V|-3$ for all graphs with at least two vertices that have an interval colouring, and Giaro, Kubale and Małafiejski \cite{GKM} improved this to $2|V|-4$ for at least three vertices. Lemma~\ref{lem:path}(b)
+has the same shape with an additional term. Its second inequality is the usual count along a path: Asratian and Kamalian \cite{AK94} use the diameter in the same way to prove that a connected graph has at most $(\operatorname{diam}(G)+1)(\Delta(G)-1)+1$ colours (quoted as Theorem~4 in \cite{KamP}). We found it stated nowhere, but have not read all papers in this area and would not be surprised if it is known. Lemma~2.5 of \cite{CKP} is the closest relative of our Sections 4 and~5.
+Lin's recent preprint \cite{Lin} improves the bound $2|V|-4$ by a term that grows with $|V|$, treats $K_{r+1}$-free graphs, and determines the maximum for ordinary interval colourings of $K_n$ with $n$ even. Its relation to Theorem~\ref{thm:main} is described in Remark~\ref{rem:lin}.
+
+\paragraph{Cyclic colourings.}
+Compact cyclic edge-colourings were studied earlier by Nadolski \cite{Nad}; that paper predates the conjectures, and we could not read it. Asratian, Casselgren and Petrosyan \cite{ACP} study which graphs have cyclic interval colourings and prove another conjecture of \cite{PM}, that all complete multipartite graphs have one; they do not state or settle Conjectures 40 and~41.
+
+\paragraph{Complete graphs.}
+For $W_c(K_n)$, \cite{PM} gives the lower bounds $W_c(K_{2n})\ge4n-2-p-q$, where $n=p2^q$ with $p$ odd, and $W_c(K_{2n+1})\ge3n$. Khachatrian and Petrosyan \cite{KP} study the analogous maximum for ordinary interval colourings of $K_{2n}$ and also build colourings from $1$-factorisations, as we do in Proposition~\ref{prop:ring}. We read only the abstract of \cite{KP}. We found no earlier interval cyclic colouring of $K_n$ with $2n-3$ colours for $n\ge12$.
+
+\paragraph{Search for earlier answers.}
+We found no earlier proof of Conjecture 40 or 41. The search was made by AI through web tools on 30 December 2026, as follows.
+\begin{itemize}
+\item OpenAlex lists seven papers that cite \cite{PM}. Six were read \cite{CKP,ACP,ACPdef,PK,ABM,WZ}, and none proves either conjecture. The seventh \cite{CPT}, on $(3,5)$-biregular graphs, was seen only as an abstract; it is about the existence of colourings.
+\item Most of the papers listed as citing \cite{CKP} and \cite{ACP} were checked, some only by title.
+\item In October 2024 Petrosyan, an author of the conjectures, gave a conference talk on this subject. The only upper bound on $W_c$ in its abstract \cite{Talk} is $W_c(G)\le|V(G)|+\Delta(G)-3$ for outerplanar graphs with $\Delta(G)\ge3$. This suggests, but does not prove, that the conjectures were open at that time.
+\item Web searches, and searches of code and text on GitHub, gave no claim on either conjecture. The search page of \texttt{isitsolved.com}, a site that collects such claims, does not admit programs; only its recent claims and most of its journal list were seen.
+\end{itemize}
+Not read: the journal version of \cite{PM}; the body of \cite{CPT}; the paper \cite{Nad}. MathSciNet, zbMATH and Google Scholar were not searched, and results known only by word of mouth would not have been found.
+
+\section{Limits and open points}
+
+\begin{itemize}
+\item \textbf{Wording.} The two conjectures and the definitions were read in text converted from the arXiv PDF of \cite{PM}, not on the printed page. A person should compare Conjectures 40 and 41, the definition of an interval cyclic $t$-colouring, Corollary~30 and Figure~3 with the PDF, and also with the journal version, which may differ.
+\item \textbf{Review.} No human mathematician has reviewed the proofs. A specialist should be asked whether the strip argument, either bound, Lemma~\ref{lem:path}(b) or the colouring of $K_{6j}$ is already known.
+\item \textbf{Complete graphs.} $W_c(K_n)$ is settled here only when $6$ divides $n$. The small values above show that $2n-3$ is not always reached.
+\item \textbf{Fixed maximum degree.} For fixed $D\ge3$ the best constant $\gamma_D$ in a bound $t\le\gamma_Dn$ is not determined here. The computations suggest $\gamma_3=1$, $\gamma_4=\frac54$ and $\gamma_5=\frac32$, compared with $\frac43$, $\frac32$ and $\frac85$ from Theorem~\ref{thm:main}(ii). For $D=5$ the graphs $R(k,2)$ give $\gamma_5\ge\frac32$.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{PM} P.~A. Petrosyan and S.~T. Mkhitaryan, Interval cyclic edge-colorings of graphs, \emph{Discrete Math.} \textbf{339} (2016), no.~7, 1848--1860, \url{https://doi.org/10.1016/j.disc.2016.01.023}; \url{https://arxiv.org/abs/1411.0290}.
+Source of the definitions, the conjectures and the problems. Numbering follows the arXiv version.
+\bibitem{CKP} C.~J. Casselgren, H.~H. Khachatrian and P.~A. Petrosyan, Some bounds on the number of colors in interval and cyclic interval edge colorings of graphs, \emph{Discrete Math.} \textbf{341} (2018), no.~3, 627--637, \url{https://doi.org/10.1016/j.disc.2017.11.001}; \url{https://arxiv.org/abs/1611.07011}.
+Restates the conjectures, proves special cases, and contains the one-period argument (Lemma 2.5). Numbering follows the arXiv version.
+\bibitem{AK87} A.~S. Asratian and R.~R. Kamalian, Interval colorings of edges of a multigraph (in Russian), \emph{Applied Mathematics}~5, Yerevan State University (1987), 25--34. English translation: \url{https://arxiv.org/abs/1401.8079}. The bound in Lemma~\ref{lem:path}(a) is its Theorem~1. The Russian original was not seen; the translation names it as its source, and reference lists of later papers give the same data.
+\bibitem{AK94} A.~S. Asratian and R.~R. Kamalian, Investigation on interval edge-colorings of graphs, \emph{J. Combin. Theory Ser.~B} \textbf{62} (1994), no.~1, 34--43, \url{https://doi.org/10.1006/jctb.1994.1053}. Cited for the same bound and for the diameter bound; not read, known through \cite{CKP} and \cite{KamP}.
+\bibitem{GKM} K. Giaro, M. Kubale and M. Małafiejski, Consecutive colorings of the edges of general graphs, \emph{Discrete Math.} \textbf{236} (2001), 131--143, \url{https://doi.org/10.1016/S0012-365X(00)00437-4}. The bound $2|V|-4$ for ordinary interval colourings; not read, known through \cite{CKP}.
+\bibitem{KamP} R.~R. Kamalian and P.~A. Petrosyan, A note on upper bounds for the maximum span in interval edge-colorings of graphs, \url{https://arxiv.org/abs/0911.5258}. Cited for the diameter bound, which it quotes; read through a text-extraction tool.
+\bibitem{Lin} Y.-C. Lin, The Takagi function and the maximum span of interval edge-colorings, \url{https://arxiv.org/abs/2612.05310} (4 December 2026). Preprint; its statements were read through a text-extraction tool and its proofs were not checked.
+\bibitem{ACP} A.~S. Asratian, C.~J. Casselgren and P.~A. Petrosyan, Some results on cyclic interval edge colorings of graphs, \emph{J. Graph Theory} \textbf{87} (2018), no.~2, 239--252, \url{https://doi.org/10.1002/jgt.22154}; \url{https://arxiv.org/abs/1606.09389}. Existence of cyclic interval colourings.
+\bibitem{ACPdef} A.~S. Asratian, C.~J. Casselgren and P.~A. Petrosyan, Cyclic deficiency of graphs, \url{https://arxiv.org/abs/1711.04292} (2017). Cites \cite{PM}; does not treat the conjectures.
+\bibitem{PK} P.~A. Petrosyan and H.~H. Khachatrian, Further results on the deficiency of graphs, \url{https://arxiv.org/abs/1608.00904} (2016). Cites \cite{PM} for a colouring of complete graphs.
+\bibitem{ABM} M. Avesani, A. Bonisoli and G. Mazzuoccolo, A family of multigraphs with large palette index, \url{https://arxiv.org/abs/1801.01336} (2018). Cites \cite{PM} in passing.
+\bibitem{WZ} N. Wang and Y. Zhao, Note on cyclically interval edge colorings of simple cycles, \emph{Open J. Discrete Math.} \textbf{6} (2016), no.~3, 180--184, \url{https://doi.org/10.4236/ojdm.2016.63016}. Cites \cite{PM} in passing; cycles only.
+\bibitem{CPT} C.~J. Casselgren, P.~A. Petrosyan and B. Toft, On interval and cyclic interval edge colorings of $(3,5)$-biregular graphs, \emph{Discrete Math.} \textbf{340} (2017), no.~11, 2678--2687, \url{https://doi.org/10.1016/j.disc.2016.09.020}. Cites \cite{PM}; only the abstract was seen.
+\bibitem{KP} H.~H. Khachatrian and P.~A. Petrosyan, Interval edge-colorings of complete graphs, \url{https://arxiv.org/abs/1411.5661} (2014, revised 2016). The maximum number of colours in ordinary interval colourings of $K_{2n}$; only the abstract was read.
+\bibitem{Nad} A. Nadolski, Compact cyclic edge-colorings of graphs, \emph{Discrete Math.} \textbf{308} (2008), no.~12, 2407--2417, \url{https://doi.org/10.1016/j.disc.2006.09.058}. Earlier work on cyclic colourings; not read.
+\bibitem{Talk} P.~A. Petrosyan, On cyclic interval colorings of graphs, abstract, International Conference ``Algebra, Logic and their Applications'', Yerevan, 13--19 October 2024, p.~81 of the abstract volume, \url{https://gavrylkiv.cnu.edu.ua/wp-content/uploads/sites/188/2024/11/conference__armenia2024.pdf}.
+\end{thebibliography}
+\end{document}

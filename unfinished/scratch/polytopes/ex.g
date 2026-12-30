@@ -1,0 +1,11 @@
+ex:=function(n,fn) local file, i,g,irr,cl,done,j,k,c,els,pos,f,inv,mul,a,cc,v;
+file:=OutputTextFile(fn,false); SetPrintFormattingStatus(file,false);
+for i in [1..NumberSmallGroups(n)] do g:=SmallGroup(n,i); irr:=Irr(g); els:=AsSSortedList(g); cl:=ConjugacyClasses(g);
+ pos:=List(els,x->PositionProperty(cl,c->x in c));
+ AppendTo(file,"G ",n," ",i,"\n");
+ AppendTo(file,"T"); for a in els do for c in els do AppendTo(file," ",Position(els,a^-1*c)-1); od; od; AppendTo(file,"\n");
+ done:=[];
+ for j in [2..Length(irr)] do if not j in done then cc:=ComplexConjugate(irr[j]); k:=Position(irr,cc); Add(done,k); Add(done,j);
+   v:=List(pos,p->irr[j][1]*irr[j][p]); if k<>j then v:=v+List(pos,p->irr[j][1]*irr[k][p]); fi;
+   AppendTo(file,"C"); for a in v do f:=a; if IsRat(f) then AppendTo(file," ",f); else AppendTo(file," ",Conductor(f),":",JoinStringsWithSeparator(List(CoeffsCyc(f,Conductor(f)),String),",")) ; fi; od; AppendTo(file,"\n"); fi; od;
+od; end;

@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A ternary linear $[72,15,34]$ code\\ and five improved entries in the table of best known ternary codes}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a linear code over $\mathbb{F}_3$ with length $72$, dimension $15$ and minimum distance $34$.
+The online table of best known linear codes lists $33$ as the largest known minimum distance for $[72,15]$.
+Puncturing and shortening the new code also improves the listed lower bounds for $[71,15]$, $[71,14]$, $[70,15]$ and $[70,14]$, each by one.
+We start from the $[82,16,42]$ constacyclic code that the table itself uses for these entries.
+We shorten and puncture it at coordinates chosen by a computer search, and then add one coordinate by Construction~X.
+Two independently written programs enumerate all $3^{15}$ codewords and agree on the full weight distribution.
+A Lean~4 proof covers the parameters of all five codes. Its exhaustive step relies on compiled evaluation (\texttt{native\_decide}).
+\end{abstract}
+
+\paragraph{Provenance.}
+An AI system (Claude, by Anthropic) found this code and checked it, using computer search and exhaustive enumeration.
+A separate AI session repeated the checks with its own programs.
+No human expert has reviewed this work.
+We found no earlier code with these parameters (Section~\ref{sec:prior}). We do not claim it is the first.
+
+\section{Result}
+
+\begin{theorem}\label{thm:main}
+The $15\times 72$ matrix $G$ in Appendix~\ref{app:G} generates a linear $[72,15,34]$ code $C$ over $\mathbb{F}_3$.
+It has $3024$ codewords of weight $34$.
+\end{theorem}
+
+Shortening a linear $[n,k,d]$ code at one coordinate gives an $[n-1,k-1,\ge d]$ code.
+Puncturing it gives an $[n-1,k,\ge d-1]$ code \cite{MS77,HP03}.
+Applied to $C$, these operations give the codes in Table~\ref{tab:cells}.
+For each one we computed the minimum distance directly, and it equals the stated value.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Code & obtained from $C$ by & listed lower bound \cite{Grassl} & new \\
+\midrule
+$[72,15]$ & --- & 33 & 34 \\
+$[71,15]$ & puncturing once & 32 & 33 \\
+$[71,14]$ & shortening once & 33 & 34 \\
+$[70,15]$ & puncturing twice & 31 & 32 \\
+$[70,14]$ & puncturing, then shortening & 32 & 33 \\
+\bottomrule
+\end{tabular}
+\caption{Entries of the table of best known ternary linear codes \cite{Grassl} improved by one. We read the entries on 30 December 2026. The upper bounds listed there are 38, 37, 38, 36 and 37 respectively.}
+\label{tab:cells}
+\end{table}
+
+The table also lists $[70,13]$ and $[69,13]$ at 33 and 32, and $C$ gives $34$ and $33$ there.
+Codes with those parameters were published by others in December~2026 (see Section~\ref{sec:prior}), so these are not new and we do not count them.
+
+\section{Construction}\label{sec:construction}
+
+\paragraph{Parent code.}
+Let $g(x)\in\mathbb{F}_3[x]$ be the degree-66 polynomial
+\begin{align*}
+g(x) ={}& x^{66} + x^{65} + x^{63} + x^{62} + x^{59} + 2x^{58} + 2x^{57} + 2x^{56} + x^{55} + 2x^{54} + 2x^{52} + x^{51} \\
+&\quad + x^{50} + x^{49} + 2x^{48} + x^{44} + x^{43} + x^{41} + x^{40} + 2x^{39} + x^{38} + x^{37} + x^{36} + x^{35} \\
+&\quad + 2x^{31} + x^{30} + 2x^{29} + x^{28} + x^{27} + x^{26} + 2x^{25} + 2x^{23} + x^{22} + 2x^{18} + 2x^{17} + x^{16} \\
+&\quad + 2x^{15} + 2x^{14} + 2x^{12} + 2x^{11} + 2x^{10} + x^{9} + 2x^{8} + 2x^{7} + x^{4} + 2x^{3} + 2x + 1.
+\end{align*}
+This is the generator polynomial of the $[82,16,42]$ constacyclic code (shift constant $2$) that \cite{Grassl} lists as the source of all five entries in Table~\ref{tab:cells}.
+We number the coordinates $0,\dots,81$ by the exponent of $x$.
+The code $P$ is spanned by the coefficient vectors of $x^i g(x)$ for $0\le i\le 15$.
+Its weight enumerator begins $A_{42}=332{,}100$, $A_{45}=560{,}880$, $A_{48}=4{,}184{,}460$ (counting $c$ and $2c$ separately).
+All weights of $P$ are divisible by $3$.
+
+The table obtains these entries from $P$ by puncturing a run of consecutive coordinates and then shortening.
+For example, $[71,15,32]$ comes from puncturing at the last ten coordinates and then shortening.
+We choose the coordinates instead.
+
+\paragraph{Step 1: a $[71,15,33]$ code.}
+Let $S=\{77\}$ and $\Pi=\{6,11,19,37,55,57,63,68,78,79\}$.
+Take the codewords of $P$ that are zero at coordinate $77$, and delete the coordinates in $S\cup\Pi$.
+The result $C_1$ has length $82-1-10=71$ and dimension $15$.
+Shortening alone guarantees only $42-10=32$.
+For $C_1$, no codeword of $P$ of weight $42$ that vanishes on $S$ has more than $9$ nonzero entries in $\Pi$.
+So every nonzero codeword of $C_1$ has weight at least $33$, and in fact $d(C_1)=33$, with $1428$ words of weight $33$.
+
+A simulated-annealing search over pairs $(S,\Pi)$ found these sets.
+It minimised the number of low-weight codewords of $P$ that would fall below the target distance (Section~\ref{sec:method}).
+
+\paragraph{Step 2: Construction X.}
+Write the codewords of $C_1$ as $mG_1$ with $m\in\mathbb{F}_3^{15}$, where $G_1$ is the first $71$ columns of $G$.
+Let $h=(2,1,2,0,2,1,1,1,2,0,2,0,1,1,0)$.
+An exhaustive check over all functionals shows the following: up to a scalar, $h$ is the only nonzero functional with $h\cdot m\ne 0$ for every $m$ such that $mG_1$ has weight $33$.
+So $C_2=\{mG_1 : h\cdot m=0\}$ is a $[71,14,\ge 34]$ subcode.
+Construction~X \cite{SRC72,MS77} with the $[1,1,1]$ code appends the coordinate $h\cdot m$ to each codeword $mG_1$, that is, $G=[\,G_1 \mid h^{\mathsf T}]$.
+Codewords in $C_2$ keep weight $\ge 34$.
+The others have weight $\ge 33$ in the first $71$ coordinates and a nonzero last coordinate.
+This gives the $[72,15,34]$ code $C$ of Theorem~\ref{thm:main}.
+Puncturing $C$ at its last coordinate returns $C_1$.
+
+\section{Verification}\label{sec:verification}
+
+\paragraph{Exhaustive enumeration.}
+Each check below enumerates all $3^{15}=14{,}348{,}907$ messages and computes the weight of every codeword exactly, over the integers modulo~3.
+\begin{itemize}
+\item The search code includes a NumPy checker (rank and minimum distance). It gives rank $15$, minimum distance $34$ and $3024$ words of weight $34$.
+\item A separate AI session wrote two new checkers from the generator file alone, one in C and one in NumPy.
+It first tested them on the ternary Golay codes and on deliberately broken matrices.
+Both give the same full weight distribution:
+\begin{center}\small
+$A_{0}=1$, $A_{34}=3,024$, $A_{35}=12,096$, $A_{36}=32,972$, $A_{37}=47,232$, $A_{38}=70,416$, $A_{39}=90,480$, $A_{40}=161,064$, $A_{41}=319,680$, $A_{42}=498,504$, $A_{43}=663,696$, $A_{44}=890,136$, $A_{45}=1,011,968$, $A_{46}=1,158,192$, $A_{47}=1,405,728$, $A_{48}=1,462,368$, $A_{49}=1,354,896$, $A_{50}=1,333,584$, $A_{51}=1,090,416$, $A_{52}=859,500$, $A_{53}=708,480$, $A_{54}=483,104$, $A_{55}=298,944$, $A_{56}=188,892$, $A_{57}=96,960$, $A_{58}=57,384$, $A_{59}=30,240$, $A_{60}=16,176$, $A_{61}=1,440$, $A_{62}=864$, $A_{63}=16$, $A_{64}=450$, $A_{72}=4$.
+\end{center}
+These numbers sum to $3^{15}$.
+The MacWilliams transform of this distribution has non-negative integer entries, and the dual distance is $7$.
+The same session found that all $72$ punctures of $C$ are $[71,15,33]$ codes and all $72$ shortenings are $[71,14,34]$ codes.
+\end{itemize}
+
+\paragraph{Lean proof.}
+We wrote self-contained Lean~4 files \cite{Lean4} (core library only, Lean 4.37.1).
+In these files a vector over $\mathbb{F}_3$ is a list of natural numbers.
+The weight counts entries not divisible by $3$, and a codeword is a combination $\sum_i c_i r_i$ of the rows with $c_i\in\{0,1,2\}$.
+The proved statements are:
+\begin{enumerate}
+\item every nonzero coefficient vector of length $15$ gives a codeword of weight $\ge 34$. Hence the rows are independent and the dimension is $15$;
+\item a stated coefficient vector gives a codeword of weight exactly $34$;
+\item the four shorter codes have the parameters in Table~\ref{tab:cells}. Puncturing is defined as deleting columns of $G$. For the shortened code, the kernel checks that each of its $14$ generator rows is a codeword of $C$ that vanishes at the last coordinate.
+\end{enumerate}
+A recursive enumerator \texttt{chk} carries out the exhaustive step.
+Its soundness theorem, proved in the kernel, says that if \texttt{chk d G} returns \texttt{true}, then every nonzero combination of the rows of $G$ has weight at least $d$.
+The fact that it returns \texttt{true} on each code ($3^{14}$ or $3^{15}$ leaves) is established with \texttt{native\_decide}.
+That step trusts Lean's compiler and evaluator, and it appears in \texttt{\#print axioms} as one auxiliary axiom per code.
+Everything else in the proofs is checked by the kernel.
+As a control, the same checker rejects a false distance claim on a smaller code.
+
+\section{Comparison with prior work}\label{sec:prior}
+
+We compared $C$ and its derived codes with the following sources on 30 December 2026.
+\begin{itemize}
+\item The live entries of \cite{Grassl} for $[72,15]$, $[71,15]$, $[71,14]$, $[70,15]$ and $[70,14]$.
+All give the bounds in Table~\ref{tab:cells}, with constructions dated 2001-12-17 from the parent code $P$.
+\item MinT \cite{MinT}. Its value for $[70,14]$ is $32$.
+\item An aggregated list of 809 ternary codes reported during 2026 (the file \texttt{data/known\_extra.txt} in the public GitHub repository \texttt{Cole-Godfrey/new-linear-codes}).
+We checked every code in it, and every code that shortening, puncturing or subcodes give from them: none reaches any entry of Table~\ref{tab:cells}.
+This list is the source of the December~2026 $[70,13,34]$ code mentioned above.
+\item Keyword searches of OpenAlex (works since January 2026, which includes arXiv and Zenodo records) and of GitHub code search for these parameters.
+\end{itemize}
+We found no earlier code with any of the five parameter sets.
+We could not check submissions to \cite{Grassl} that are not yet published, lists posted in the last days of December~2026 that are not yet indexed, or work that is not online.
+
+\section{Method and negative results}\label{sec:method}
+
+Shortening and puncturing a parent code $P$ at chosen sets $S$ and $\Pi$ gives distance at least $d_t$ exactly when no codeword $c\in P$ with $c|_S=0$ satisfies $\mathrm{wt}(c)-|\mathrm{supp}(c)\cap\Pi|<d_t$.
+We enumerated the codewords of $P$ of weight at most $d_t+|\Pi|-1$ and indexed them by coordinate.
+Then we ran simulated annealing over $(S,\Pi)$, minimising the number of violating codewords.
+Successful runs reached zero early, typically within the first $40{,}000$ moves, so many short restarts worked better than long runs.
+After each success we tested Construction~X with a length-one auxiliary code, by exhaustive search over functionals.
+
+The same procedure gave nothing new in many other places.
+We tried other cells reachable from $P$, 31 other parent codes that the table uses, and about $12{,}000$ cyclic and constacyclic ternary codes of lengths 60 to 110.
+Some of these runs came within a few violating codewords of a new $[70,16,31]$ and $[66,13,31]$.
+We found 19 further $[72,15,34]$ codes, and all appear to be equivalent; none could be extended to a $[73,15,35]$ code.
+
+\section*{Data}
+The generator matrices of all five codes, the parent code, the search and checking programs, and the Lean files are in the accompanying repository.
+\begin{itemize}
+\item generator matrices: \texttt{records/ternary-codes/generators/}
+\item search programs: \texttt{records/ternary-codes/code/}
+\item checking programs: \texttt{records/ternary-codes/check/}
+\item Lean files: \texttt{lean/TernaryCodes}
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Grassl} M.~Grassl, \emph{Bounds on the minimum distance of linear codes and quantum codes}, online at \url{http://www.codetables.de}, accessed 30 December 2026.
+\bibitem{HP03} W.~C.~Huffman and V.~Pless, \emph{Fundamentals of Error-Correcting Codes}, Cambridge University Press, 2003.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021, pp.~625--635.
+\bibitem{MS77} F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, 1977.
+\bibitem{MinT} R.~Sch\"urer and W.~Ch.~Schmid, \emph{MinT: the database of optimal net, code, OA, and OOA parameters}, online at \url{https://mint.sbg.ac.at}, accessed 30 December 2026.
+\bibitem{SRC72} N.~J.~A.~Sloane, S.~M.~Reddy and C.-L.~Chen, New binary codes, \emph{IEEE Transactions on Information Theory} 18 (1972), 503--510.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Generator matrix}\label{app:G}
+Rows of $G$ (entries in $\{0,1,2\}$; a thin space separates columns 0--35 and 36--71; the last column is $h$).
+\begin{center}\small
+\texttt{012021022122022120001202111212000111\,211011000211120122100101100000000002}\\
+\texttt{001202002222202212000120211121200011\,121101100021112222210110100000000001}\\
+\texttt{000120100212220222200012021112120011\,112110110002111012221011010000000002}\\
+\texttt{000012210021222021220001202111212001\,111211011000211221222001111000000000}\\
+\texttt{000001021022122202122000120211121200\,111121101100021102122100101100000002}\\
+\texttt{000000202102212222212200012021112100\,011112110110002120212210010110000001}\\
+\texttt{000000120200221220221220001202111220\,001111211011000112021221011011000001}\\
+\texttt{000000012010022122022122000120211112\,000111121101100211202222101101100001}\\
+\texttt{000000001221002212202212200012021121\,200011112110110011120122200110110002}\\
+\texttt{000000000102100222220221220001202112\,120001111211011021112212210011011000}\\
+\texttt{120210221220221220012021112120001112\,110110002111202221001011000000000002}\\
+\texttt{000000000022111011200210120200222100\,212200200021012101100211201102012000}\\
+\texttt{000000000001202102212220221220001221\,112120001111211100021120222210011001}\\
+\texttt{000000000010210222002200200122210221\,202212222020020011221121121220200101}\\
+\texttt{000000000010102002100100110212110112\,002121122220011112222120000221002110}\\
+\end{center}
+
+\end{document}

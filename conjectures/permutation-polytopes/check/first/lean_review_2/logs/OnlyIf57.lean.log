@@ -1,0 +1,3 @@
+== OnlyIf57.lean
+'WedgeOnlyIf.conjecture_5_7_only_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

@@ -1,0 +1,6 @@
+L_49_6_5_6_117448.txt  sha256 31c901b1a94339c14223e09e2415d486e9fb8f04c3ad097c043c2a0069a00824
+  check_lottery.cpp: VALID blocks=117448 distinct=117448 msets=13983816 uncovered=0
+  third.py:          missed=0
+L_49_6_5_6_117352.txt  sha256 d64d9bf902c995800822282719d8a8888d496c4b841e9251d43b72a7fb053520
+  check_lottery.cpp: VALID blocks=117352 distinct=117352 msets=13983816 uncovered=0
+  third.py:          missed=0

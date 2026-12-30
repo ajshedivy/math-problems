@@ -1,0 +1,549 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\title{Linear Tur\'an numbers for a triangle together with a short path:\\ two conjectures disproved and the corrected sharp bounds}
+\newcommand{\ex}{\mathrm{ex}^{\mathrm{lin}}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\DeclareMathOperator{\meet}{\sim}
+\newcommand{\nm}{\not\sim}
+\newcommand{\GQ}{\mathrm{GQ}(2,2)}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A linear $r$-graph is an $r$-uniform hypergraph in which two edges share at most one vertex.
+Conjectures 5.1 and 5.2 of arXiv:2612.46824v1 state that such a hypergraph on $n$ vertices has at most $3n/(3r-5)$ edges if it contains no
+triangle $C_3$ and no path $P_5$ (for $n\ge 5r-4$), and, for $r=3$, at most $3n/4$ edges if it contains no $C_3$ and no $P_4''$, a certain five-edge
+tree (for $n\ge 11$). We show that the first is false for every $r\ge4$ and that the second is false.
+The $r\times r$ grid refutes the first and the generalized quadrangle $\GQ$ refutes the second. We prove the bounds that replace them:
+$2n/r$ for every $r\ge4$, and $n$. Both are attained, the first whenever $r^2$ divides $n$ and the second whenever $15$ divides $n$.
+We also determine all hypergraphs that attain them. The two disproofs, the two bounds and the fact that they are attained are proved in Lean~4. The descriptions of the
+extremal hypergraphs are not, and the one for the bound $2n/r$ rests on an argument written for this paper that nobody else has checked.
+\end{abstract}
+\aistatement
+
+\section{The two conjectures}
+
+\subsection{Definitions}
+We use geometric language: vertices are \emph{points} and edges are \emph{lines}. A \emph{linear $r$-graph} $H$ consists of a finite set of points and a set of
+lines, each line being a set of $r$ points, such that two different lines share at most one point. The \emph{degree} $d(p)$ of a point $p$ is the number of
+lines through $p$.
+A point of degree $0$ is \emph{isolated}. The number of points is $n$ and the number of lines is $|E|$.
+\begin{itemize}[nosep]
+\item The \emph{path} $P_k$ consists of $k$ lines $h_1,\dots,h_k$ such that $h_i$ and $h_{i+1}$ share exactly one point, and $h_i\cap h_j=\emptyset$ for $|i-j|\ge2$.
+\item The \emph{triangle} $C_3$ consists of three lines that meet pairwise, in three different points.
+\item The $3$-graph $P_4''$ consists of the path $P_4$ with lines $e_1=x_1x_2x_3$, $e_2=x_3x_4x_5$, $e_3=x_5x_6x_7$, $e_4=x_7x_8x_9$ and the fifth line $e_5=x_3x_{10}x_{11}$, where $x_1,\dots,x_{11}$ are different.
+\end{itemize}
+$H$ is \emph{free} of a family of hypergraphs if it contains no copy of a member as a subhypergraph (not necessarily induced). For a path the disjointness conditions are part of the definition.
+Finally $\ex_r(n,\mathcal F)$ is the largest number of lines of an $\mathcal F$-free linear $r$-graph on $n$ points.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.75,every node/.style={font=\small}]
+\tikzset{pt/.style={circle,fill,inner sep=1.3pt}}
+\draw[thick] (0,0)--(2,1)--(4,0)--(6,1)--(8,0);
+\draw[thick] (2,1)--(3.7,2);
+\foreach \x/\y in {0/0,1/.5,2/1,3/.5,4/0,5/.5,6/1,7/.5,8/0,2.85/1.5,3.7/2} \node[pt] at (\x,\y) {};
+\node[below right] at (.9,.45) {$e_1$}; \node[below left] at (3.1,.4) {$e_2$};\node[below right] at (4.9,.45) {$e_3$};\node[below left] at (7.1,.4) {$e_4$};
+\node[above left] at (2.95,1.5) {$e_5$}; \node[above left] at (2,1) {$x_3$};
+\node at (4,-.9) {$P_4''$};
+\begin{scope}[xshift=11.5cm,yshift=-.3cm]
+\foreach \i in {0,1,2,3}{\draw[thick] (0,.75*\i)--(2.25,.75*\i); \draw[thick] (.75*\i,0)--(.75*\i,2.25);
+\foreach \j in {0,1,2,3} \node[pt] at (.75*\i,.75*\j) {};}
+\node at (1.125,-.6) {$G_4$};
+\end{scope}
+\end{tikzpicture}
+\caption{The forbidden configuration $P_4''$ and the $4\times4$ grid, which has $8$ lines on $16$ points.}
+\end{figure}
+
+\subsection{The published statements}
+The source is Wu, Li, Zhang and Ren \cite{src}. We read it as text extracted by machine from the PDF, in which fractions and superscripts are garbled; the formulas below are our
+reading of that text. In \cite[Definition~2.1]{src} a linear $3$-graph $H^*$ with $9$ lines on $12$ points is defined, and \cite[Theorem~2.1]{src} states that
+$\ex_3(n,\{C_3,P_5\})\le 3n/4$ for $n\ge6$. The $r$-graph $H^*_r$ is obtained from $H^*$ by appending $r-3$ new points to each line, so that it has $9r-15$ points and $9$ lines.
+Section~5 of \cite{src} then contains the following.
+
+\begin{quote}
+\textbf{Conjecture 5.1.} For $n\ge 5r-4$, $\ex_r(n,\{C_3,P_5\})\le \dfrac{3n}{3r-5}$. Equality holds if and only if the linear $r$-uniform hypergraph is also the union of disjoint $H^*_r$.
+\end{quote}
+\begin{quote}
+\textbf{Conjecture 5.2.} For $n\ge 11$, $\ex_3(n,\{C_3,P_4''\})\le \dfrac{3n}{4}$. Equality holds if and only if the linear $3$-uniform hypergraph is also the union of disjoint $H^*$.
+\end{quote}
+
+For $r=3$, Conjecture~5.1 is Theorem~2.1 of \cite{src}. Nothing below concerns or contradicts that theorem, which we have not checked.
+
+\section{Results}
+
+The \emph{grid} $G_r$ has the $r^2$ points $(i,j)$, $1\le i,j\le r$, and the $2r$ lines $\{(i,j):1\le j\le r\}$ (rows) and $\{(i,j):1\le i\le r\}$ (columns).
+The generalized quadrangle $\GQ$ has as points the $15$ two-element subsets of $\{1,\dots,6\}$ and as lines the $15$ partitions of $\{1,\dots,6\}$ into three such subsets.
+
+\begin{theorem}\label{thm:false}
+\begin{enumerate}[label=(\alph*),nosep]
+\item For every $r\ge4$ the bound in Conjecture~5.1 fails for $n=r^2$, because of $G_r$, and it fails for every $n\ge 6r^2$.
+\item The bound in Conjecture~5.2 fails for $n=15$, because of $\GQ$, and it fails for every $n\ge45$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:n}
+Every linear $3$-graph on $n$ points without $C_3$ and $P_4''$ has at most $n$ lines. Equality holds if and only if it is a disjoint union of copies of $\GQ$.
+\end{theorem}
+
+\begin{theorem}\label{thm:2nr}
+Let $r\ge4$. Every linear $r$-graph on $n$ points without $C_3$ and $P_5$ has at most $2n/r$ lines. The grid $G_r$ attains this bound.
+\end{theorem}
+
+For even $r$ let $B_r$ be the following $r$-graph. Take five disjoint sets $V_0,\dots,V_4$ of $r/2$ elements each. The lines of $B_r$ correspond to the elements of $V_0\cup\dots\cup V_4$, and
+its points to the pairs $\{u,w\}$ with $u\in V_i$, $w\in V_{i+1}$ for some $i$ modulo $5$; the point $\{u,w\}$ lies on the two lines $u$ and $w$ and on no other. Then $B_r$ has $5r/2$ lines on $5r^2/4$ points.
+
+\begin{theorem}\label{thm:eq}
+Let $r\ge4$. A linear $r$-graph on $n$ points without $C_3$ and $P_5$ has exactly $2n/r$ lines if and only if each of its connected components is a copy of $G_r$ or, for even $r$, of $B_r$.
+\end{theorem}
+
+\begin{corollary}\label{cor:n}
+Let $r\ge4$ and $n\ge1$. Then $2r\lfloor n/r^2\rfloor\le \ex_r(n,\{C_3,P_5\})\le 2n/r$. The upper bound is attained if and only if
+$r^2\mid n$ when $r$ is odd, and if and only if $n=\frac{r^2}{4}m$ with $m\in\{4,5,8,9,10\}$ or $m\ge12$ when $r$ is even.
+Likewise $15\lfloor n/15\rfloor\le\ex_3(n,\{C_3,P_4''\})\le n$, and the upper bound is attained if and only if $15\mid n$.
+\end{corollary}
+
+\begin{remark}
+Theorem~\ref{thm:2nr} does not extend to $r=3$: the hypergraph $H^*$ has $9$ lines on $12$ points, and $9>2\cdot12/3$. In the proof, $r\ge4$ is used only to have sets of at least three lines.
+\end{remark}
+
+\begin{remark}[Status of the proofs]
+Theorem~\ref{thm:false} for $n=r^2$ and $n=15$, the bound in Theorem~\ref{thm:n}, and Theorem~\ref{thm:2nr} are also proved in Lean (Section~\ref{sec:lean}).
+The equality case of Theorem~\ref{thm:n} was checked by hand by separate sessions of the same AI; they took the uniqueness of $\GQ$ as known, and the short proof of it in Section~\ref{sec:unique} was added
+for this paper. \textbf{The proof of Theorem~\ref{thm:eq} in Section~\ref{sec:eq} was written for this paper and has been checked by nobody else.}
+The statement of Theorem~\ref{thm:eq} was obtained before by a different and longer argument, which separate sessions confirmed (Section~\ref{sec:checks}).
+\end{remark}
+
+\section{The counterexamples}\label{sec:counter}
+
+\begin{lemma}\label{lem:grid}
+$G_r$ is a linear $r$-graph with $2r$ lines on $r^2$ points, and for $r\ge2$ it contains no $C_3$ and no $P_4$, hence no $P_5$.
+\end{lemma}
+\begin{proof}
+Two rows are disjoint, two columns are disjoint, and a row and a column share exactly one point. Among three lines two are of the same kind, hence disjoint; so there is no $C_3$. In a $P_4$ consecutive lines
+meet, so rows and columns alternate and $h_1$, $h_4$ are of different kinds. Then they meet, which is not allowed in $P_4$. The first four lines of a $P_5$ form a $P_4$.
+\end{proof}
+
+\begin{lemma}\label{lem:gqax}
+In $\GQ$ every line has three points, every point lies on three lines, two lines share at most one point, and
+\begin{itemize}[nosep]
+\item[\textup{(Q)}] if a point $x$ is not on a line $\ell$, then exactly one line through $x$ meets $\ell$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+A pair $\{a,b\}$ lies in three partitions, one for each partition of the other four elements into two pairs. Two partitions that share two pairs share the third as well and are equal.
+For (Q) let $x=\{1,2\}\notin\ell$. Then $1$ and $2$ are in different pairs of $\ell$, say $\ell=\{\{1,a\},\{2,b\},\{c,d\}\}$. A line through $x$ contains neither $\{1,a\}$ nor $\{2,b\}$, so it meets $\ell$ exactly when it
+contains $\{c,d\}$, and the only such line is $\{\{1,2\},\{a,b\},\{c,d\}\}$.
+\end{proof}
+
+\begin{lemma}\label{lem:gqfree}
+$\GQ$ contains no $C_3$ and no $P_4''$.
+\end{lemma}
+\begin{proof}
+If $e,f,g$ form a $C_3$ and $x$ is the common point of $e$ and $f$, then $x\notin g$, because the three common points are different. So two lines through $x$ meet $g$, against (Q).
+If $e_1,\dots,e_5$ form a $P_4''$, then $e_1,e_2,e_5$ are three lines through $x_3$, hence all lines through $x_3$. None of them meets $e_4$, and $x_3\notin e_4$. This again contradicts (Q).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:false}]
+(a) We have $r^2\ge5r-4$, since $r^2-5r+4=(r-1)(r-4)\ge0$. By Lemma~\ref{lem:grid} it is enough that $2r>3r^2/(3r-5)$. This is equivalent to $2(3r-5)>3r$, that is $3r>10$, which holds for $r\ge4$.
+Now let $n\ge6r^2$ and $k=\lfloor n/r^2\rfloor\ge6$. Take $k$ disjoint copies of $G_r$ and $n-kr^2$ isolated points. This is a hypergraph without $C_3$ and $P_5$ with $2rk$ lines, and $n<(k+1)r^2\le\frac76kr^2$. Hence
+\[
+\frac{3n}{3r-5}<\frac{7kr^2}{2(3r-5)}\le 2rk ,
+\]
+where the last step is $7r\le4(3r-5)$, that is $5r\ge20$.
+
+(b) $\GQ$ has $15>\frac34\cdot15$ lines, and $15\ge11$. Let $n\ge45$ and $k=\lfloor n/15\rfloor\ge3$. Take $k$ disjoint copies of $\GQ$ and $n-15k\le14$ isolated points. There are $15k$ lines, and
+$n\le15k+14<20k$ because $5k\ge15$. So $\frac34n<15k$.
+\end{proof}
+
+\begin{remark}
+A smaller counterexample to Conjecture~5.2 has $10$ lines on the $13$ points $0,\dots,12$ (and $10>\frac34\cdot13$):
+\begin{gather*}
+\{0,1,2\},\ \{0,3,4\},\ \{0,5,6\},\ \{1,7,8\},\ \{1,9,10\},\\ \{2,11,12\},\ \{3,7,11\},\ \{5,9,11\},\ \{4,8,12\},\ \{6,10,12\}.
+\end{gather*}
+It was found by computer, and that it is linear and contains no $C_3$ and no $P_4''$ was checked by computer only.
+\end{remark}
+
+\section{\texorpdfstring{Triple systems without $C_3$ and $P_4''$}{Triple systems without C3 and P4''}}\label{sec:n}
+
+\subsection{The bound}
+A \emph{component} of a hypergraph is a connected component in the usual sense; an isolated point is a component with one point and no line. We prove the bound for each component, which suffices.
+
+Let $H$ be a connected linear $3$-graph with $v$ points and $e\geq 1$ lines, without $C_3$ and $P_4''$. Because there is no $C_3$ and two lines share at most one point:
+\begin{itemize}[nosep]
+\item[(T)] three lines that meet pairwise pass through a common point.
+\end{itemize}
+
+\begin{lemma}\label{lem:reach}
+Let $x$ be a point on the lines $a_1,\dots,a_d$, $d\ge3$. Let $y\in a_1\setminus\{x\}$, let $e_3\ne a_1$ be a line through $y$, let $z\in e_3\setminus\{y\}$, and let $e_4\ne e_3$ be a line through $z$. Then $e_3$ meets none
+of $a_2,\dots,a_d$; $x\notin e_4$; $e_4$ does not meet $a_1$; and $e_4$ meets exactly one of $a_2,\dots,a_d$. Moreover $d=3$.
+\end{lemma}
+\begin{proof}
+Since $e_3$ and $a_1$ share only $y$, we have $x\notin e_3$ and $z\notin a_1$. If $e_3$ met $a_j$ with $j\ge2$, then $a_1,a_j,e_3$ would meet pairwise and by (T) have a common point; the only common point of $a_1$ and $a_j$ is $x$, and $x\notin e_3$.
+In particular $z\notin a_j$ for every $j$, so $e_4$ is none of $a_1,\dots,a_d$, that is, $x\notin e_4$. If $e_4$ met $a_1$, then $a_1,e_3,e_4$ would have a common point, which must be the common point $y$ of $a_1$ and $e_3$; but $e_3$ and $e_4$ share only $z\neq y$.
+If $e_4$ met $a_i$ and $a_j$, $i\ne j$, then these three lines would have a common point, which is $x$; but $x\notin e_4$. So $e_4$ meets at most one of $a_2,\dots,a_d$.
+
+Suppose $e_4$ misses $a_i$ and $a_j$, where $i,j\ge2$ and $i\neq j$. Then $a_i,a_1,e_3,e_4$ is a $P_4$: consecutive lines share $x$, $y$, $z$ respectively, and $a_i\cap e_3$, $a_i\cap e_4$, $a_1\cap e_4$ are empty.
+The line $a_j$ passes through the common point $x$ of its first two lines, shares only $x$ with them, and misses $e_3$ and $e_4$. So these five lines form a $P_4''$, a contradiction. Hence $e_4$ misses at most one of the $d-1\geq 2$ lines $a_2,\dots,a_d$, and it meets at most one of them.
+So $d-1\le2$, $d=3$, and $e_4$ meets exactly one of $a_2,a_3$.
+\end{proof}
+
+\begin{proof}[Proof of the bound in Theorem~\ref{thm:n}]
+\emph{Case 1: some point $x$ has degree $d\ge4$.} By Lemma~\ref{lem:reach} there is no line $e_4$ as described there. That is, whenever a line $e_3$ does not pass through $x$ and meets a line through $x$ in $y$, the two points of $e_3$ other than $y$ have degree~$1$.
+Call these lines $e_3$ outer, and let $m$ be their number. The lines through $x$ and the outer lines are all the lines of $H$: a further line would, by connectedness, lead to one that meets a line through $x$ (and is then outer) or meets an outer line in a point of degree at least~$2$, which is a point of a line through $x$, so that it is again outer.
+So $H$ has $d+m$ lines. It has the $1+2d$ points on the lines through $x$ and the $2m$ points of degree $1$ on the outer lines, which are all different. So $e=d+m<1+2d+2m=v$.
+
+\emph{Case 2: every point has degree at most $3$.} Counting pairs (point, line) with the point on the line gives $3e=\sum_pd(p)\le3v$.
+\end{proof}
+
+\subsection{Equality}
+Suppose $H$ (still connected with $e\ge1$) has $e=v$. By the proof just given we are in Case~2 and every point has degree $3$. We show that $H$ satisfies (Q).
+
+Let $x$ be a point and $a_1,a_2,a_3$ the lines through it. Let $N$ be the set of the six points other than $x$ on these lines. Let $z\ne x$ be a point outside $N$ that lies on a line $e_3$ meeting $N$. By Lemma~\ref{lem:reach}, up to renumbering, $e_3$ meets $a_1$ and no other $a_i$, and each of the two other lines through $z$
+meets exactly one of $a_2,a_3$, necessarily in a point of $N$. So \emph{every} line through $z$ meets $N$. Consequently every point of such a line is $x$, or in $N$, or a point of the same kind as $z$, and by connectedness every point other than $x$ is in $N$ or of the same kind as $z$.
+Hence every line $\ell$ with $x\notin\ell$ meets $N$. By (T) it does not meet two of the $a_i$, because they share only $x$. So exactly one line through $x$ meets $\ell$, which is (Q).
+
+It remains to see that (Q), with three points on each line and three lines through each point, determines the hypergraph.
+
+\subsection{\texorpdfstring{Uniqueness of $\GQ$}{Uniqueness of GQ(2,2)}}\label{sec:unique}
+This is classical (see \cite{PT} for generalized quadrangles in general); we give a short proof so that the paper is self-contained.
+\begin{lemma}
+Let $Q$ be a non-empty linear $3$-graph in which every point has degree $3$ and which satisfies \textup{(Q)}. Then $Q$ is isomorphic to $\GQ$.
+\end{lemma}
+\begin{proof}
+Call two different points \emph{collinear} if some line contains both. By (Q), three pairwise collinear points lie on one line: otherwise, for such points $x,y,z$ not on one line, the lines $xy$ and $xz$ are different and both meet the line $yz$, and $x$ is not on it.
+
+\emph{Counting.} Fix a point $x$. Six points are collinear with it. Every other point $z$ is, by (Q) applied to $z$ and the three lines through $x$, collinear with exactly three of these six, one on each line. Each of the six lies on two lines not through $x$, whose $4$ further points are not collinear with $x$.
+So there are $6\cdot4/3=8$ such points $z$, and $Q$ has $15$ points and $15\cdot3/3=15$ lines.
+
+\emph{A grid.} A line $L$ meets $3\cdot2=6$ other lines, so some line $M$ is disjoint from $L$. By (Q) each point of $L=\{p_1,p_2,p_3\}$ is collinear with exactly one point of $M$, and conversely. Name the points of $M$ so that $p_i$ and $m_i$ are collinear, and let $n_i$ be the third point of the line $p_im_i$.
+These three lines are pairwise disjoint: a common point of the lines $p_im_i$ and $p_jm_j$ would be collinear with $p_i$ and $p_j$, hence on $L$ by the first remark, hence $p_i=p_j$.
+By (Q), $n_1$ is collinear with a point of the line $p_2m_2n_2$. It is not $p_2$, since $n_1,p_1,p_2$ would be pairwise collinear and $n_1$ would lie on $L$; similarly it is not $m_2$. So $n_1$ and $n_2$ are collinear, and in the same way so are $n_1,n_3$ and $n_2,n_3$. Hence $\{n_1,n_2,n_3\}$ is a line.
+We have found nine points, the \emph{cells}, and six lines forming a $3\times3$ grid; write its cells as $(i,j)$, with rows and columns as lines.
+
+\emph{The other lines.} Each cell lies on exactly one further line. Such a line contains no second cell: two cells in the same row or column share only that row or column, and two other cells are not collinear, since both are collinear with a cell $c$ in the row of one and the column of the other, and the three are not on one line.
+So the nine further lines correspond to the nine cells, and each contains two of the six points that are not cells. These are all $15$ lines. Let $U$ be the set of these six points and $\Gamma$ the graph on $U$ whose edges are the pairs contained in the nine lines. Two points of $U$ are in at most one line, so $\Gamma$ has nine edges and every vertex has degree $3$. By the first remark $\Gamma$ has no triangle.
+Take an edge $uw$ of $\Gamma$. The neighbourhoods of $u$ and $w$ are disjoint and have three elements each, so they partition $U$, and each contains no edge. So $\Gamma=K_{3,3}$, with parts $U'$ and $U''$.
+
+\emph{The labelling.} Each edge of $\Gamma$ is labelled with the cell on its line, and different edges have different labels. For $u\in U$ let $T_u$ be the set of the three cells labelling the edges at $u$. By (Q), $u$ is collinear with exactly one cell of each row and of each column, so $T_u$ is the graph of a permutation $\sigma_u$ of $\{1,2,3\}$.
+The sets $T_u$, $u\in U'$, partition the cells. Two permutations $\sigma,\tau$ of $\{1,2,3\}$ have disjoint graphs exactly when $\sigma^{-1}\tau$ has no fixed point, that is, when it is a $3$-cycle; so $\{\sigma_u:u\in U'\}$ is the set of even or the set of odd permutations. The same holds for $U''$.
+For $u\in U'$ and $w\in U''$ the sets $T_u$ and $T_w$ share exactly one cell, the label of $uw$, so $\sigma_u\ne\sigma_w$ and $U'$ and $U''$ belong to different parities. After exchanging the names $U'$ and $U''$ if necessary, $U'$ corresponds to the even and $U''$ to the odd permutations, and the line at the cell $(i,j)$ is $\{(i,j),u,w\}$ where $u$ and $w$ are the points with $\sigma_u(i)=j=\sigma_w(i)$.
+So $Q$ is determined up to isomorphism. By Lemma~\ref{lem:gqax} $\GQ$ satisfies the hypotheses, so $Q\cong\GQ$.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:n}]
+If a hypergraph on $n$ points attains the bound, so does each component. A component without lines has one point and does not attain it. So each component has a line and is a copy of $\GQ$ by the above. Conversely, a disjoint union of copies of $\GQ$ has as many lines as points,
+and it contains no $C_3$ and no $P_4''$ by Lemma~\ref{lem:gqfree}, since both are connected.
+\end{proof}
+
+\section{\texorpdfstring{The bound $2n/r$}{The bound 2n/r}}\label{sec:2nr}
+
+Let $r\ge4$ and let $H$ be a linear $r$-graph without $C_3$ and $P_5$. For lines $x,y$ we write $x\meet y$ (``$x$ \emph{meets} $y$'') if $x\neq y$ and $x\cap y\ne\emptyset$, and $x\nm y$ otherwise. We use the following facts.
+\begin{itemize}[nosep]
+\item[(D)] Three lines that meet pairwise pass through one point. (Otherwise they form a $C_3$.)
+\item[(P)] There are no five lines $h_1,\dots,h_5$ with $h_i\meet h_{i+1}$ for $1\leq i\leq 4$ and $h_i\nm h_j$ for $|i-j|\ge2$. We call such a sequence an \emph{induced path}. (Its lines are automatically different: if $h_i=h_j$ with $i<j$ and $j\geq i+2$, then either $j<5$ and $h_i\meet h_{j+1}$, or $j=5$ and either $i>1$ and $h_{i-1}\meet h_j$, or $i=1$ and $h_1=h_5\meet h_4$; each is excluded. So it would form a $P_5$.)
+\item[(I)] If a line $h$ meets every line of a set $Y$ of pairwise disjoint lines, then $|Y|\le r$. (The lines of $Y$ meet $h$ in different points.)
+\end{itemize}
+
+\subsection{Reduction and counting}\label{sec:count}
+We prove $r|E|\le2n$ by induction on $|E|$; it is clear for $|E|=0$. Suppose some line $a$ has at most one point of degree at least $2$. Remove $a$ and its points of degree $1$, of which there are at least $r-1$. By induction
+\begin{equation}\label{eq:red}
+r|E|\le r+2\bigl(n-(r-1)\bigr)=2n-(r-2)<2n .
+\end{equation}
+So from now on we assume
+\begin{itemize}[nosep]
+\item[(M)] every line has at least two points of degree at least $2$.
+\end{itemize}
+For a line $a$ let $\ell(a)$ be the number of its points of degree $1$ and $s(a)$ the number of its points of degree at least $3$. Call $a$ \emph{bad} if $\ell(a)<s(a)$.
+
+\begin{proposition}\label{prop:claim}
+Under \textup{(M)}, a point of degree at least $3$ lies on at most two bad lines.
+\end{proposition}
+
+\begin{proof}[Proof of the bound in Theorem~\ref{thm:2nr} from Proposition~\ref{prop:claim}]
+Let $S$ be the set of points of degree at least $3$, let $n_i$ be the number of points of degree $i$, and let $g(p)$ be the number of lines through $p$ that are not bad. By Proposition~\ref{prop:claim}, $g(p)\ge d(p)-2$ for $p\in S$. Hence
+\begin{equation}\label{eq:chain}
+\sum_{p\in S}(d(p)-2)\ \le\ \sum_{p\in S}g(p)\ =\sum_{a\text{ not bad}}s(a)\ \le\sum_{a\text{ not bad}}\ell(a)\ \le\ \sum_{a}\ell(a)\ =\ n_1 .
+\end{equation}
+The first equality counts the pairs $(p,a)$ with $p\in S$, $p\in a$ and $a$ not bad in two ways; the last holds because a point of degree $1$ lies on one line. Therefore
+\begin{equation}\label{eq:sum}
+r|E|-2n=\sum_p(d(p)-2)=\sum_{p\in S}(d(p)-2)-n_1-2n_0\le0. \qedhere
+\end{equation}
+\end{proof}
+Together with Lemma~\ref{lem:grid} this proves Theorem~\ref{thm:2nr}, once Proposition~\ref{prop:claim} is proved.
+
+\subsection{Three lines through a point}\label{sec:three}
+Let $p$ be a point and $a_1,a_2,a_3$ three different lines through $p$. For $i=1,2,3$ let $N_i$ be the set of lines $x$ with $x\meet a_i$ and $p\notin x$. We call $N_1,N_2,N_3$ the \emph{parts}.
+
+\begin{lemma}\label{lem:parts}
+\begin{enumerate}[label=(\alph*),nosep]
+\item A line in $N_i$ does not meet $a_j$ for $j\ne i$. So the parts are disjoint, and contain none of $a_1,a_2,a_3$.
+\item If $d(p)\geq 3$ then $|N_i|\ge r-2+s(a_i)-\ell(a_i)$. In particular $|N_i|\ge r-1$ if $a_i$ is bad.
+\item If $x,x'\in N_i$ are different and both meet a line $y\neq a_i$ with $y\nm a_i$, then $x\nm x'$.
+\item If $j,k$ are the two indices different from $i$ and $f\in N_j$, $g\in N_k$ meet, then at most one line of $N_i$ meets both $f$ and $g$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $x\in N_i$ meets $a_j$, then $x,a_i,a_j$ have a common point by (D). The only common point of $a_i$ and $a_j$ is $p$, but $p\notin x$.
+
+(b) $N_i$ consists of the lines other than $a_i$ through the points $q\in a_i\setminus\{p\}$, and no line is counted for two points $q$. So $|N_i|=\sum_{q\in a_i\setminus\{p\}}(d(q)-1)$. A summand is $0$ if $d(q)=1$, is $1$ if $d(q)=2$, and is at least $2$ if $d(q)\ge3$.
+Since $d(p)\ge3$, the set $a_i\setminus\{p\}$ has $r-1$ points, of which $\ell(a_i)$ have degree $1$ and $s(a_i)-1$ have degree at least $3$. So $|N_i|\ge(r-1)-\ell(a_i)+(s(a_i)-1)$.
+
+(c) Suppose $x\meet x'$, and let $w$ be their common point. By (D) for $x,x',y$ we get $w\in y$, and by (D) for $x,x',a_i$ we get $w\in a_i$. So $y$ and $a_i$ share $w$, a contradiction.
+
+(d) Let $w$ be the common point of $f$ and $g$. If different $x,x'\in N_i$ both meet $f$ and $g$, then $w\in x$ and $w\in x'$ by (D), so $x\meet x'$. But $f\neq a_i$ and $f\nm a_i$ by (a), so (c) with $y=f$ gives $x\nm x'$.
+\end{proof}
+
+A \emph{transversal} is a triple of lines, one from each part.
+\begin{lemma}\label{lem:one}
+In a transversal the number of meeting pairs is not $1$.
+\end{lemma}
+\begin{proof}
+Let $x\in N_i$, $y\in N_j$, $z\in N_k$ with $\{i,j,k\}=\{1,2,3\}$, and suppose that only $x$ and $y$ meet. Then $y,x,a_i,a_k,z$ is an induced path: consecutive lines meet, $y$ misses $a_i$ and $a_k$, $x$ misses $a_k$, and $z$ misses $a_i$ by Lemma~\ref{lem:parts}(a), and $z$ misses $x$ and $y$ by assumption. This contradicts (P).
+\end{proof}
+We use Lemma~\ref{lem:one} in this form: if $x\meet y$ and $z\nm x$, then $z\meet y$; and if $z\nm x$ and $z\nm y$, then $x\nm y$.
+
+\begin{lemma}\label{lem:rainbow}
+If every part has at least two lines and some part has at least three, then no transversal has three meeting pairs.
+\end{lemma}
+\begin{proof}
+Suppose $e\in N_1$, $f\in N_2$, $g\in N_3$ meet pairwise. We first show:
+\begin{equation}\label{eq:star}
+\text{not both $N_2$ and $N_3$ contain a line that misses $e$.}
+\end{equation}
+Suppose $v\in N_2$ and $w\in N_3$ miss $e$. Take $x\in N_1$, $x\ne e$. By Lemma~\ref{lem:parts}(d), $x$ misses $f$ or $g$. Statement \eqref{eq:star} is symmetric in the indices $2$ and $3$, so we may assume $x\nm f$. We determine the relations between $e,f,x,v,w$ and $g$ with Lemma~\ref{lem:one}.
+\begin{itemize}[nosep]
+\item From $(e,f,w)$: $e\meet f$ and $w\nm e$, so $f\meet w$.
+\item From $(x,f,w)$: $f\meet w$ and $x\nm f$, so $x\meet w$.
+\item From $(e,v,w)$: $e\nm v$ and $e\nm w$, so $v\nm w$.
+\item From $(x,v,w)$: $x\meet w$ and $v\nm w$, so $x\meet v$.
+\item From $(x,f,g)$: $f\meet g$ and $x\nm f$, so $x\meet g$. Now $e$ and $x$ both meet $g$, and $e\nm x$ by Lemma~\ref{lem:parts}(c).
+\item From $(e,v,g)$: $e\meet g$ and $v\nm e$, so $v\meet g$. Now $f$ and $v$ both meet $g$. They are different, because $f\meet e$ and $v\nm e$. So $f\nm v$ by Lemma~\ref{lem:parts}(c).
+\end{itemize}
+So $e\meet f\meet w\meet x\meet v$, while $e\nm w$, $e\nm x$, $e\nm v$, $f\nm x$, $f\nm v$ and $w\nm v$. This is an induced path, contradicting (P), and \eqref{eq:star} is proved.
+
+By symmetry the analogue of \eqref{eq:star} holds for $f$ (with $N_1$ and $N_3$) and for $g$ (with $N_1$ and $N_2$). Number the parts so that $|N_1|\ge3$, and take $x\in N_1$, $x\ne e$. As before $x$ misses $f$ or $g$, and by the symmetry between the indices $2$ and $3$ we may assume $x\nm f$.
+\begin{enumerate}[nosep,label=\arabic*.]
+\item By \eqref{eq:star} for $f$, every line of $N_3$ meets $f$. Take $w\in N_3$, $w\ne g$. Then $w\meet f$. Since $e\meet f$ and $g$ meets both, Lemma~\ref{lem:parts}(d) gives $w\nm e$.
+\item By \eqref{eq:star} for $e$, every line of $N_2$ meets $e$. Take $y\in N_2$, $y\ne f$. Then $y\meet e$. Since $e\meet g$ and $f$ meets both, $y\nm g$.
+\item By \eqref{eq:star} for $g$, every line of $N_1$ meets $g$. Let $x'$ be any line of $N_1$ other than $e$. Then $x'\meet g$, and since $f\meet g$ and $e$ meets both, $x'\nm f$.
+\item From $(x',y,g)$: $x'\meet g$ and $y\nm g$, so $x'\meet y$. From $(x',f,w)$: $f\meet w$ and $x'\nm f$, so $x'\meet w$. From $(e,y,w)$: $e\meet y$ and $w\nm e$, so $y\meet w$.
+\end{enumerate}
+So every line $x'\ne e$ of $N_1$ meets both $y$ and $w$, and $y\meet w$. By Lemma~\ref{lem:parts}(d) there is only one such line. Hence $|N_1|=2$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:some}
+Assume \textup{(M)}, $|N_1|\ge r-1$ and $|N_2|\ge r-1$. Then some two lines of different parts meet.
+\end{lemma}
+\begin{proof}
+Suppose not. Let $e\in N_1$, and let $w$ be the common point of $e$ and $a_1$. By (M) there is a point $q\in e$, $q\ne w$, of degree at least $2$; let $h\ne e$ be a line through $q$. Then $h\meet e$. The line $h$ does not meet $a_1$ and is not $a_1$: we have $q\notin a_1$, and if $h\meet a_1$ then $h,e,a_1$ have a common point by (D), which is $w$, so that $h$ and $e$ share $w$ and $q$.
+In particular $p\notin h$. If $h$ met $a_2$ or $a_3$, then $h$ would be in $N_2$ or $N_3$ and meet $e\in N_1$, against our assumption. So $h$ meets none of $a_1,a_2,a_3$, and it is none of them because $p\notin h$.
+
+Let $y\in N_2$. In the sequence $h,e,a_1,a_2,y$ consecutive lines meet, and $h\nm a_1$, $h\nm a_2$, $e\nm a_2$, $e\nm y$, $a_1\nm y$. By (P) it is not an induced path, so $h\meet y$. Thus $h$ meets every line of $N_2$.
+Let $x\in N_1$, and fix $y\in N_2$. In the sequence $h,y,a_2,a_1,x$ consecutive lines meet, and $h\nm a_2$, $h\nm a_1$, $y\nm a_1$, $y\nm x$, $a_2\nm x$. So $h\meet x$. Thus $h$ meets every line of $N_1\cup N_2$. Two lines of the same part are disjoint by Lemma~\ref{lem:parts}(c) with $y=h$, and two lines of different parts are disjoint by assumption.
+By (I), $2(r-1)\le|N_1\cup N_2|\le r$, so $r\le2$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:colour}
+Suppose no transversal has exactly one or exactly three meeting pairs, no part is empty, and some two lines of different parts meet. Then the lines of $N_1\cup N_2\cup N_3$ can be coloured with two colours $\cC,\cD$, both of which occur, such that lines $x,y$ of different parts meet if and only if their colours differ.
+\end{lemma}
+\begin{proof}
+For lines $x,y$ of different parts put $\delta(x,y)=1$ if $x\meet y$ and $\delta(x,y)=0$ otherwise. Every transversal $(x,y,z)$ has $0$ or $2$ meeting pairs, so $\delta(x,y)\equiv\delta(x,z)+\delta(y,z)$ modulo $2$. Calculate modulo $2$. Fix $x_0\in N_1$ and $z_0\in N_3$. Define $c(x)=\delta(x,z_0)$ for $x\in N_1\cup N_2$ and $c(z)=\delta(x_0,z)+\delta(x_0,z_0)$ for $z\in N_3$. We check that $\delta=c+c$ for lines of different parts.
+\begin{itemize}[nosep]
+\item For $x\in N_1$, $y\in N_2$: $\delta(x,y)=\delta(x,z_0)+\delta(y,z_0)=c(x)+c(y)$.
+\item For $y\in N_2$, $z\in N_3$: $\delta(y,z)=\delta(x_0,y)+\delta(x_0,z)=c(x_0)+c(y)+\delta(x_0,z)=c(y)+c(z)$, because $c(x_0)=\delta(x_0,z_0)$.
+\item For $x\in N_1$, $z\in N_3$ take any $y\in N_2$: $\delta(x,z)=\delta(x,y)+\delta(y,z)=c(x)+c(z)$ by the first two cases.
+\end{itemize}
+So the values $0$ and $1$ of $c$ serve as colours. Both occur, because two lines of different parts meet.
+\end{proof}
+
+\begin{lemma}\label{lem:final}
+In the situation of Lemma~\ref{lem:colour}, suppose that both colours occur in each part. Then at most one part has three or more lines.
+\end{lemma}
+\begin{proof}
+Two lines of the same part and the same colour are disjoint: a line of the other colour in another part meets both, and Lemma~\ref{lem:parts}(c) applies, since by Lemma~\ref{lem:parts}(a) that line misses $a_i$.
+
+Let $N_i$ be a part with at least three lines. We claim that it contains a $\cC$-line and a $\cD$-line that are disjoint. Otherwise every $\cC$-line of $N_i$ meets every $\cD$-line of $N_i$. Two of the lines have the same colour; call them $x,x'$, and let $y\in N_i$ have the other colour. Then $x\meet y$ and $x'\meet y$. By (D), $x,y,a_i$ have a common point, which is the common point $w$ of $y$ and $a_i$; in the same way $w\in x'$. So $x$ and $x'$ meet, although they have the same colour.
+
+Suppose now that two parts, say $N_1$ and $N_2$, have at least three lines. Take disjoint lines $c_1,d_1\in N_1$ and disjoint lines $c_2,d_2\in N_2$, where $c_i$ has colour $\cC$ and $d_i$ colour $\cD$, and a $\cC$-line $c_3\in N_3$. In the sequence
+\[
+c_1,\ d_2,\ c_3,\ d_1,\ c_2
+\]
+consecutive lines are in different parts and have different colours, so they meet. The pairs $c_1c_3$, $c_1c_2$, $d_2d_1$, $c_3c_2$ are in different parts and have the same colour, so they are disjoint, and $c_1d_1$, $d_2c_2$ are disjoint by choice. This is an induced path, contradicting (P).
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:claim}}
+Let $d(p)\ge3$ and suppose that $p$ lies on three bad lines $a_1,a_2,a_3$. By Lemma~\ref{lem:parts}(b), $|N_i|\ge r-1\ge3$ for $i=1,2,3$. By Lemmas~\ref{lem:one}, \ref{lem:rainbow} and \ref{lem:some} the hypotheses of Lemma~\ref{lem:colour} hold. By Lemma~\ref{lem:final} it is enough to show that both colours occur in each part.
+
+Suppose that all lines of $N_k$ have the same colour, say $\cC$. Since $\cD$ occurs, there is a $\cD$-line $f$ in another part $N_j$. Let $N_i$ be the third part. The line $f$ meets $a_j$ and all lines of $N_k$. The lines of $N_k$ are pairwise disjoint by Lemma~\ref{lem:parts}(c) with $y=f$, and they miss $a_j$.
+
+If $N_i$ contains a $\cC$-line $e$, then $f$ meets $e$ as well, and $e$ is disjoint from the lines of $N_k$ (same colour) and from $a_j$. So $f$ meets the $|N_k|+2\ge r+1$ pairwise disjoint lines in $N_k\cup\{a_j,e\}$, against (I).
+
+If all lines of $N_i$ have colour $\cD$, take $g\in N_k$. It has colour $\cC$, so it meets all lines of $N_i$, which are pairwise disjoint by Lemma~\ref{lem:parts}(c), it meets $f$, which is disjoint from the lines of $N_i$ (same colour), and it meets $a_k$, which is disjoint from $f$ and from the lines of $N_i$. So $g$ meets the $|N_i|+2\ge r+1$ pairwise disjoint lines in $N_i\cup\{f,a_k\}$, against (I). \qed
+
+\medskip
+This completes the proof of Theorem~\ref{thm:2nr}.
+
+\section{\texorpdfstring{The systems with exactly $2n/r$ lines}{The systems with exactly 2n/r lines}}\label{sec:eq}
+
+\noindent\emph{The argument in this section was written for this paper and has been checked by nobody else.} It uses no cited theorem and no computation. Its first part is a version of Proposition~\ref{prop:claim} in which one of the three lines is allowed one line less in its part.
+
+\begin{proposition}\label{prop:strong}
+Let $r\ge4$, assume \textup{(M)}, and let $a_1,a_2,a_3$ be three lines through a point $p$. With the notation of Section~\ref{sec:three}, it is impossible that $|N_1|\ge r-1$, $|N_2|\ge r-1$ and $|N_3|\ge r-2$.
+\end{proposition}
+\begin{proof}
+Suppose it holds. Then $|N_1|,|N_2|\ge3$ and $|N_3|\ge2$, so Lemmas~\ref{lem:one}, \ref{lem:rainbow} and \ref{lem:some} apply and give the hypotheses of Lemma~\ref{lem:colour}. By Lemma~\ref{lem:final} some part has lines of only one colour. We use repeatedly that lines of different parts and the same colour are disjoint, that lines of one part that all meet a line of another part are pairwise disjoint (Lemma~\ref{lem:parts}(a),(c)), and that a line of $N_i$ is disjoint from $a_j$ for $j\neq i$.
+
+\emph{Case 1: $N_1$ or $N_2$ has only one colour.} By symmetry let all lines of $N_1$ have colour $\cC$. We claim:
+\begin{equation}\label{eq:mono}
+\text{if one of $N_2,N_3$ contains a $\cD$-line, then all lines of the other have colour $\cD$.}
+\end{equation}
+Indeed, let $f$ be a $\cD$-line in $N_j$, $j\in\{2,3\}$, and suppose the other part contains a $\cC$-line $e$. Then $f$ meets $a_j$, $e$ and all lines of $N_1$, and these are pairwise disjoint. Their number is at least $2+(r-1)>r$, against (I).
+
+The colour $\cD$ occurs, so it occurs in $N_2$ or $N_3$. Applying \eqref{eq:mono} twice (no part is empty), all lines of $N_2$ and of $N_3$ have colour $\cD$. Take $x\in N_1$. It meets $a_1$, all lines of $N_2$ and all lines of $N_3$, and these are pairwise disjoint. By (I), $1+(r-1)+(r-2)\le r$, so $r\le2$, a contradiction.
+
+\emph{Case 2: $N_1$ and $N_2$ contain both colours, and $N_3$ only one, say $\cC$.} Let $f$ be a $\cD$-line of $N_1$. It meets $a_1$, all lines of $N_3$ and all $\cC$-lines of $N_2$, and these are pairwise disjoint. If $N_2$ has $\gamma_2$ lines of colour $\cC$, then (I) gives $1+(r-2)+\gamma_2\le r$, so $\gamma_2\le1$, and $N_2$ has at least $r-2$ lines of colour $\cD$. By symmetry $N_1$ has at least $r-2$ lines of colour $\cD$.
+Now take $g\in N_3$. It has colour $\cC$ and meets $a_3$ and all $\cD$-lines of $N_1$ and of $N_2$, and these are pairwise disjoint. By (I), $1+2(r-2)\le r$, so $r\le3$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:deg2}
+Let $r\ge4$, and let $H$ be a linear $r$-graph without $C_3$ and $P_5$ with $r|E|=2n$. Then every point of $H$ has degree $2$.
+\end{proposition}
+\begin{proof}
+If some line had at most one point of degree at least $2$, then \eqref{eq:red}, where the induction hypothesis is now the bound of Theorem~\ref{thm:2nr}, would give $r|E|<2n$. So (M) holds, and \eqref{eq:chain} and \eqref{eq:sum} apply. Since $r|E|=2n$, equality holds throughout \eqref{eq:chain}, and $n_0=0$.
+
+Suppose there is a point $p$ of degree $d(p)\ge3$. Equality in the first step of \eqref{eq:chain} gives $g(p)=d(p)-2$, so $p$ lies on exactly two bad lines $a_1,a_2$ and on at least one line $a_3$ that is not bad. Equality in the second inequality of \eqref{eq:chain} gives $s(a)=\ell(a)$ for every line $a$ that is not bad, in particular for $a_3$.
+By Lemma~\ref{lem:parts}(b), $|N_1|\ge r-1$, $|N_2|\ge r-1$ and $|N_3|\ge r-2+s(a_3)-\ell(a_3)=r-2$. This contradicts Proposition~\ref{prop:strong}. So no point has degree at least $3$. Now \eqref{eq:sum} reads $0=-n_1-2n_0$, so $n_1=n_0=0$.
+\end{proof}
+
+It remains to describe the hypergraphs in which every point has degree $2$. Let $L$ be the graph whose vertices are the lines of $H$, two being adjacent when they meet. As every point lies on exactly two lines and two lines share at most one point, the points of $H$ correspond to the edges of $L$, and a point lies on a line exactly when the corresponding edge contains the corresponding vertex. So $H$ is determined by $L$, and $L$ is $r$-regular.
+Conversely, every $r$-regular graph $L$ gives in this way a linear $r$-graph in which every point has degree $2$. In this correspondence, $H$ is connected exactly when $L$ is (when there are no isolated points or vertices, as here). A $C_3$ in $H$ is a triangle in $L$, and a $P_5$ in $H$ is an induced path on five vertices in $L$.
+The graph of $G_r$ is $K_{r,r}$, and the graph of $B_r$ is $C_5[r/2]$, the graph obtained from the cycle $C_5$ by replacing each vertex by $r/2$ pairwise non-adjacent vertices and each edge by all edges between the two sets.
+
+\begin{proposition}\label{prop:graph}
+Let $r\ge1$. A connected $r$-regular graph without triangles and without an induced path on five vertices is $K_{r,r}$ or, with $r$ even, $C_5[r/2]$. Conversely these graphs have these properties.
+\end{proposition}
+\begin{proof}
+Let $L$ be connected, $r$-regular, triangle-free, without an induced path on five vertices.
+
+\emph{Step 1: for any two disjoint edges $xy$, $x'y'$ some edge of $L$ joins $\{x,y\}$ to $\{x',y'\}$.} Suppose not. Let $u_0,u_1,\dots,u_m$ be a shortest path from $\{x,y\}$ to $\{x',y'\}$; then $m\ge2$. Let $u_{-1}$ be the other end of the edge $xy$, and $u_{m+1}$ the other end of $x'y'$.
+The path $u_0\dots u_m$ is induced, being shortest. The vertex $u_{-1}$ is not adjacent to $u_1$, since $u_{-1},u_0,u_1$ would be a triangle, and not to $u_j$ with $2\le j\le m$, since $u_{-1},u_j,\dots,u_m$ would be a shorter path between the two sets. In the same way $u_{m+1}$ is adjacent to none of $u_0,\dots,u_{m-1}$. By assumption $u_{-1}$ and $u_{m+1}$ are not adjacent.
+So $u_{-1},u_0,\dots,u_{m+1}$ is an induced path on $m+3\ge5$ vertices, a contradiction.
+
+\emph{Step 2: $L$ bipartite.} Let $X,Y$ be the two sides. If $x,x'\in X$ have $N(x)\ne N(x')$, then, both sets having $r$ elements, there are $y\in N(x)\setminus N(x')$ and $y'\in N(x')\setminus N(x)$, and the edges $xy$, $x'y'$ contradict Step~1. So all vertices of $X$ have the same $r$ neighbours. By connectedness these are all of $Y$. So $L$ is complete bipartite with $|Y|=r$, and $|X|=r$ by regularity.
+
+\emph{Step 3: $L$ not bipartite.} A shortest odd cycle is an induced cycle. Its length is not $3$, and it is not $7$ or more, since otherwise five consecutive vertices form an induced path. So $L$ contains an induced cycle $Z=v_0v_1v_2v_3v_4$; indices are taken modulo $5$.
+Let $w$ be a vertex outside $Z$. Its neighbours on $Z$ are pairwise non-adjacent, so there are at most two.
+\begin{itemize}[nosep]
+\item If $w$ has exactly one neighbour $v_i$ on $Z$, the edges $wv_i$ and $v_{i+2}v_{i+3}$ contradict Step~1.
+\item If $w$ has no neighbour on $Z$, let $u$ be a neighbour of $w$; it is outside $Z$. By Step~1 applied to $wu$ and $v_iv_{i+1}$, the vertex $u$ is adjacent to $v_i$ or $v_{i+1}$, for each $i$. But $u$ has at most two neighbours on $Z$, and two vertices of a $5$-cycle do not meet all five of its edges.
+\end{itemize}
+So $w$ has exactly two neighbours on $Z$, and they are not adjacent; they are $v_{i-1}$ and $v_{i+1}$ for a unique $i$. Let $V_i$ consist of $v_i$ and all such $w$. Every vertex of $V_i$, including $v_i$, has $v_{i-1}$ and $v_{i+1}$ as its only neighbours on $Z$.
+
+Two vertices of $V_i$ have the common neighbour $v_{i-1}$, and a vertex of $V_i$ and one of $V_{i+2}$ have the common neighbour $v_{i+1}$; so in both cases they are not adjacent. Let $w\in V_i$ and $w'\in V_{i+1}$. Consider the edges $wv_{i-1}$ and $w'v_{i+2}$, which are disjoint (note $w\neq v_{i+2}$ and $w'\neq v_{i-1}$). The vertices $w$ and $v_{i+2}$ are not adjacent, nor are $v_{i-1}$ and $w'$, nor are $v_{i-1}$ and $v_{i+2}$. By Step~1, $w$ and $w'$ are adjacent.
+So $L$ is obtained from $C_5$ by replacing $v_i$ by the independent set $V_i$. With $n_i=|V_i|$, regularity gives $n_{i-1}+n_{i+1}=r$ for all $i$, that is, $n_{i+2}=r-n_i$. Applying this five times, $n_i=n_{i+10}=r-n_i$, so $n_i=r/2$ for all $i$.
+
+\emph{Converse.} $K_{r,r}$ and $C_5[r/2]$ are connected and $r$-regular and have no triangles. In both graphs two vertices in the same class (side, or set $V_i$) have the same neighbours. The five vertices of an induced path have pairwise different sets of neighbours within the path, so they would be in five different classes. This is impossible in $K_{r,r}$, and in $C_5[r/2]$ they would induce a $5$-cycle.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eq}]
+If $H$ has $2n/r$ lines, then by Proposition~\ref{prop:deg2} every point has degree $2$. The graph $L_i$ of each component is connected, $r$-regular, triangle-free and without an induced path on five vertices, so the component is $G_r$ or $B_r$ by Proposition~\ref{prop:graph}. Conversely, $G_r$ and $B_r$ contain no $C_3$ and no $P_5$ by Proposition~\ref{prop:graph}, and neither does a disjoint union of copies of them, since $C_3$ and $P_5$ are connected. All points have degree $2$, so $r|E|=2n$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:n}]
+The lower bounds come from disjoint copies of $G_r$ or $\GQ$ together with isolated points, and the upper bounds are Theorems~\ref{thm:2nr} and \ref{thm:n}. By Theorem~\ref{thm:eq} the bound $2n/r$ is attained exactly when $n=\alpha r^2$ for odd $r$, and exactly when $n=\alpha r^2+\beta\frac{5r^2}4=\frac{r^2}4(4\alpha+5\beta)$ for even $r$, with integers $\alpha,\beta\ge0$. The positive integers of the form $4\alpha+5\beta$ are $4,5,8,9,10$ and all integers from $12$ on.
+The last statement follows from Theorem~\ref{thm:n}.
+\end{proof}
+
+\section{What is proved in Lean}\label{sec:lean}
+The file \lean{Turan.lean} in the accompanying repository was compiled with Lean 4.38.0-rc2 and Mathlib commit \lean{0d82bbd2} (for Mathlib see \cite{mathlib}). All names below are in the namespace \lean{LinearTuran}. The proofs contain no \lean{sorry} and depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+Lines are \lean{Finset}s of points. \lean{IsLinear r E} says that every line in $E$ has $r$ points and two different lines share at most one. \lean{HasC3 E}, \lean{HasP5 E} and \lean{HasP4pp E} say that $E$ contains three lines meeting pairwise in single points that are different, five lines forming a $P_5$, and five lines forming a $P_4''$. The last is expressed by a $P_4$ $e_1e_2e_3e_4$ and a line $e_5$ with $e_5\cap(e_1\cup e_2\cup e_3\cup e_4)=e_1\cap e_2$, which for lines with three points is the configuration defined in Section~1. The bounds are written without division.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+Result & Theorem in \lean{Turan.lean} & Extent\\
+\midrule
+Conjecture 5.1 is false for every $r\ge4$ & \lean{conjecture_5_1_false} & in full (uses the grid, $n=r^2$)\\
+Conjecture 5.2 is false & \lean{conjecture_5_2_false} & in full (uses $\GQ$, $n=15$)\\
+Theorem~\ref{thm:false} for every $n\ge6r^2$, or every $n\ge45$ & none & not at all\\
+Theorem~\ref{thm:n}, bound $|E|\le n$ & \lean{card_le} & in full\\
+\quad the bound is attained & \lean{card_le_sharp} & in full, for $n=15$\\
+\quad equality case & none & not at all\\
+Theorem~\ref{thm:2nr}, bound $r|E|\le2n$ & \lean{card_le_two_mul_div} & in full\\
+\quad the bound is attained & \lean{card_le_two_mul_div_sharp} & in full, for $n=r^2$\\
+Theorem~\ref{thm:eq} and Corollary~\ref{cor:n} & none & only the two bounds in the corollary\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean proof of the bound $2n/r$ has the structure of Section~\ref{sec:2nr}. The correspondence is: Lemma~\ref{lem:one}, \lean{tr}; Lemma~\ref{lem:parts}(c) and (d), \lean{ind} and \lean{uniq}; Lemma~\ref{lem:rainbow}, \lean{rain}; Lemma~\ref{lem:some}, \lean{caseA}; the case with both colours, \lean{caseB}; Proposition~\ref{prop:claim}, \lean{key3} and \lean{two_bad}; the counting, \lean{count_le}; the induction, \lean{bound_aux}.
+Lemma~\ref{lem:rainbow} is stated here under a weaker hypothesis than in Lean, where all three parts have at least three lines; the weaker form is needed only in Section~\ref{sec:eq}. The Lean proof of \lean{card_le} distributes weights from lines to points instead of treating components, but its key lemma, \lean{key}, is Lemma~\ref{lem:reach} for $d\ge4$.
+
+A separate session of the same AI compiled the file with its own build of Lean 4.38.0-rc2 and another Mathlib commit (tag \lean{v4.38.0-rc2}), after replacing the import of \lean{Mathlib.Tactic} by six narrower imports. It confirmed the axioms and compared the definitions with the extracted text of \cite{src}.
+
+\section{Computer checks}\label{sec:checks}
+None of the proofs above depends on these checks.
+\begin{itemize}
+\item \emph{Counterexamples.} Several independently written programs confirmed from the definitions that $G_r$ (for $r=4,\dots,8$) is linear and contains no $C_3$ and no $P_5$, and that $\GQ$ is linear and contains no $C_3$ and no $P_4''$. The programs find the forbidden configurations in control examples. A program also confirmed that $B_r$ is linear, contains no $C_3$ and no $P_5$, and has $r|E|=2n$, for $r=4,6,8$.
+\item \emph{Small systems.} A separate session enumerated all connected systems up to isomorphism, adding one line at a time. For $r=3$ without $C_3$ and $P_4''$, up to $11$ lines: never more lines than points (an earlier program by the first session reached $13$ lines with the same result). For $r=4$ without $C_3$ and $P_5$, up to $11$ lines: never more than $2n/r$, with equality for exactly two systems, with $8$ lines on $16$ points and $10$ lines on $20$ points. For $r=5$, up to $10$ lines: never more than $2n/r$, with equality for exactly one system, with $10$ lines on $25$ points.
+These are the numbers of $G_4$, $B_4$ and $G_5$, in agreement with Theorem~\ref{thm:eq}.
+\item \emph{Proposition~\ref{prop:strong}.} For this paper we gave the core of its proof to a SAT solver. For $r=4,5,6$ and parts of exactly $r-1$, $r-1$, $r-2$ lines, there is no relation ``meets'' on the lines $a_1,a_2,a_3$ and the lines of the parts such that some two lines of different parts meet, (P) and (I) hold, and two different lines that both meet each of two meeting lines meet each other, which is a consequence of (D). Larger parts are covered, because one can pass to subsets that contain a meeting pair. This confirms everything in the proposition for $r=4,5,6$ except Lemma~\ref{lem:some}, which excludes the case of no meeting pair.
+\item \emph{The earlier proof.} Theorem~\ref{thm:eq} was first obtained by a longer argument with two versions of the step that excludes points of degree at least $3$. One uses a structure theorem from the literature for graphs without an induced five-vertex path and without two triangles sharing an edge, together with an enumeration of graphs on at most nine vertices. The other is a long case analysis without a cited theorem. A separate session checked the second version and the equality case and found no gap; it did not certify the first, because it could not read the cited theorem in the original. Neither is used here.
+\end{itemize}
+
+\section{Related work and the search for earlier answers}
+The systematic study of linear Tur\'an numbers of small trees in triple systems began with Gy\'arf\'as, Ruszink\'o and S\'ark\"ozy \cite{GRS}. The notion of a linear Tur\'an number was introduced by Collier-Cartaino, Graber and Jiang \cite{CGJ}; triple systems without triangles go back to Ruzsa and Szemer\'edi \cite{RS}. Here we follow the attributions in \cite{src}.
+For paths alone, Ramani \cite{Ram} states that a linear $r$-graph without $P_4$ has at most $(r+1)n/r$ lines, and Tang, Wu and Zhang \cite{TWZ} that a linear $3$-graph without $P_5$ has at most $15n/11$ lines. Neither statement forbids $C_3$, and neither gives the bounds of this paper. We read the abstract of \cite{TWZ} and a machine summary of \cite{Ram}, not the papers in full.
+Generalized quadrangles are treated in the book of Payne and Thas \cite{PT}.
+
+We found no earlier answer to Conjectures 5.1 and 5.2. The search on 30 December 2026 consisted of web searches, GitHub searches (code, repositories and issues) by arXiv number and topic, OpenAlex searches by title and abstract, and searches in several public collections of machine-generated results. OpenAlex did not list \cite{src} under its number, so very recent papers may be missing there.
+Google Scholar, MathSciNet and zbMATH were not searched. The conjectures were one day old, so an answer that is not yet indexed is possible.
+The arXiv page of \cite{src} could not be opened, because the fetch service we used was rate limited at every attempt. So its version history and comments field are unchecked, and a later version may already correct the conjectures.
+
+\section{Limits}
+\begin{itemize}
+\item A person should compare the definitions of $P_k$, $C_3$ and $P_4''$ and the wording of both conjectures with the published PDF of \cite{src}. In particular, $P_4''$ must have its extra line at $x_3$. The neighbouring configuration $P_4'$ of \cite[Definition~2.2]{src}, with the extra line at $x_5$, is contained in $\GQ$. The copied text supports our reading: it says that $H^*$ contains no $P_4''$, and a program confirmed this for the extra line at $x_3$ but found that $H^*$ contains the configurations with the extra line at $x_4$, $x_5$ or $x_6$.
+\item Theorem~\ref{thm:eq} and the uniqueness proof in Section~\ref{sec:unique} should be read by a specialist; neither is formalized.
+\item We have not determined $\ex_r(n,\{C_3,P_5\})$ for $r\ge4$ when $n$ is not one of the values in Corollary~\ref{cor:n}, nor $\ex_3(n,\{C_3,P_4''\})$ when $15\nmid n$. The bounds in Corollary~\ref{cor:n} leave a gap of less than $2r$ and at most $14$ lines, respectively.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{src} Wu, Li, Zhang and Ren, \emph{Linear Tur\'an problems for forbidding a triangle together with $P_5$ or $P_4'$ in linear $3$-graphs}, arXiv:2612.46824v1, 29 December 2026. \url{https://arxiv.org/abs/2612.46824}. [Source of the two conjectures. Title from a search engine's listing of the arXiv page, surnames from our notes; given names, final title and version history not confirmed.]
+\bibitem{CGJ} C. Collier-Cartaino, N. Graber and T. Jiang, Linear Tur\'an numbers of linear cycles and cycle-complete Ramsey numbers, \emph{Combinatorics, Probability and Computing} 27 (2018), no.~3, 358--386. \url{https://doi.org/10.1017/S0963548317000530}. [Origin of the notion of linear Tur\'an number.]
+\bibitem{GRS} A. Gy\'arf\'as, M. Ruszink\'o and G. N. S\'ark\"ozy, Linear Tur\'an numbers of acyclic triple systems, \emph{European Journal of Combinatorics} 99 (2022), 103435. \url{https://doi.org/10.1016/j.ejc.2021.103435}. [Linear Tur\'an numbers of small trees in triple systems.]
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381. \url{https://doi.org/10.1145/3372885.3373824}. [The library used by the Lean file.]
+\bibitem{PT} S. E. Payne and J. A. Thas, \emph{Finite Generalized Quadrangles}, 2nd ed., EMS Series of Lectures in Mathematics, European Mathematical Society, 2009 (preface dated March 2009). \url{https://doi.org/10.4171/066}. [Background on generalized quadrangles; no particular statement is used.]
+\bibitem{Ram} M. Ramani, Linear Tur\'an numbers of four-edge uniform paths via incidence rank, arXiv:2609.20173, September 2026. \url{https://arxiv.org/abs/2609.20173}. [Bound for $P_4$ alone.]
+\bibitem{RS} I. Z. Ruzsa and E. Szemer\'edi, Triple systems with no six points carrying three triangles, in: \emph{Combinatorics (Proc. Fifth Hungarian Colloq., Keszthely, 1976), Vol.~II}, Colloq. Math. Soc. J\'anos Bolyai 18, North-Holland, 1978, 939--945. [Triple systems without triangles. Data taken from an encyclopedia entry, not from the volume.]
+\bibitem{TWZ} C. Tang, H. Wu and J. Zhang, The linear Tur\'an number of the $3$-graph $P_5$, arXiv:2601.19068v1, 27 January 2026. \url{https://arxiv.org/abs/2601.19068}. [Bound for $P_5$ alone, $r=3$.]
+\end{thebibliography}
+\end{document}

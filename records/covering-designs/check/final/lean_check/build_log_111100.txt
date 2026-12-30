@@ -1,0 +1,23 @@
+K49b_Data exit 0 in 24 s
+K49b_Reps exit 0 in 1 s
+K49b_S2 exit 0 in 116 s
+K49b_S1 exit 0 in 118 s
+K49b_S0 exit 0 in 122 s
+K49b_T1 exit 0 in 9 s
+K49b_T0 exit 0 in 14 s
+K49b_T3 exit 0 in 10 s
+K49b_T2 exit 0 in 13 s
+K49b_R0 exit 0 in 11 s
+K49b_R1 exit 0 in 12 s
+K49b_R3 exit 0 in 7 s
+K49b_R2 exit 0 in 11 s
+K49b_R4 exit 0 in 8 s
+K49b_R5 exit 0 in 9 s
+K49b_R6 exit 0 in 8 s
+K49b_R7 exit 0 in 11 s
+K49b_S3 exit 0 in 116 s
+K49b_Closed0 exit 0 in 93 s
+K49b_Closed1 exit 0 in 86 s
+K49b exit 0 in 1 s
+CheckK49b exit 0 in 1 s
+ALLDONE

@@ -1,0 +1,59 @@
+c90eff389a1dde001326138fc18b07e27bb12810ad08a9315c82c030868b0b3c  C_36_5_3_782.txt
+4709a8432ba9298956d8f1b4abfe850683a0f24527d654ba7d100ff2f66067d8  C_21_6_5_3787.txt
+{'blocks': 782, 'distinct': 782, 'subsets': 7140, 'uncovered': 0, 'points_used': 36, 'multiplicity': {1: 6529, 2: 572, 3: 21, 4: 17, 16: 1}}
+VALID
+{'blocks': 3787, 'distinct': 3787, 'subsets': 20349, 'uncovered': 0, 'points_used': 21, 'multiplicity': {1: 18334, 2: 1774, 3: 124, 4: 117}}
+VALID
+accepts Fano C(7,3,2)=7 {'blocks': 7, 'distinct': 7, 'subsets': 21, 'uncovered': 0, 'points_used': 7, 'multiplicity': {1: 21}}
+accepts S(5,8,24), 759 octads {'blocks': 759, 'distinct': 759, 'subsets': 42504, 'uncovered': 0, 'points_used': 24, 'multiplicity': {1: 42504}}
+accepts S(5,6,12), 132 hexads {'blocks': 132, 'distinct': 132, 'subsets': 792, 'uncovered': 0, 'points_used': 12, 'multiplicity': {1: 792}}
+accepts all 6-subsets of 9, t=5 {'blocks': 84, 'distinct': 84, 'subsets': 126, 'uncovered': 0, 'points_used': 9, 'multiplicity': {4: 126}}
+rejects Fano minus a block -> 3 of 21 2-subsets uncovered, first (1, 2)
+rejects wrong count -> block count 7 != 8
+rejects S(5,8,24) with one point changed -> 35 of 42504 5-subsets uncovered, first (1, 3, 6, 7, 10)
+rejects point 0 -> block 1 has a point outside 1..7
+rejects point v+1 -> block 8 has a point outside 1..7
+rejects repeated point -> block 8 does not have 3 distinct points
+rejects short block -> block 8 does not have 3 distinct points
+C_36_5_3_782.txt: single-block deletions tested, still a cover in 0 cases
+  mutated block 138 -> rejected ['5 of 7140 3-subsets uncovered, first (6, 8, 25)']
+  mutated block 65 -> rejected ['6 of 7140 3-subsets uncovered, first (5, 7, 13)']
+  mutated block 508 -> rejected ['5 of 7140 3-subsets uncovered, first (3, 8, 23)']
+  mutated block 668 -> rejected ['5 of 7140 3-subsets uncovered, first (1, 2, 20)']
+  mutated block 215 -> rejected ['5 of 7140 3-subsets uncovered, first (5, 10, 13)']
+  mutated block 30 -> rejected ['5 of 7140 3-subsets uncovered, first (4, 7, 16)']
+  mutated block 623 -> rejected ['5 of 7140 3-subsets uncovered, first (7, 13, 19)']
+  mutated block 457 -> rejected ['5 of 7140 3-subsets uncovered, first (5, 10, 24)']
+  mutated block 235 -> rejected ['6 of 7140 3-subsets uncovered, first (1, 9, 26)']
+  mutated block 105 -> rejected ['5 of 7140 3-subsets uncovered, first (13, 17, 18)']
+  mutated block 23 -> rejected ['5 of 7140 3-subsets uncovered, first (1, 4, 14)']
+  mutated block 555 -> rejected ['6 of 7140 3-subsets uncovered, first (17, 24, 27)']
+  mutated block 391 -> rejected ['3 of 7140 3-subsets uncovered, first (6, 8, 33)']
+  mutated block 744 -> rejected ['5 of 7140 3-subsets uncovered, first (13, 14, 31)']
+  mutated block 228 -> rejected ['6 of 7140 3-subsets uncovered, first (9, 10, 26)']
+  mutated block 508 -> rejected ['5 of 7140 3-subsets uncovered, first (3, 8, 34)']
+  mutated block 354 -> rejected ['5 of 7140 3-subsets uncovered, first (16, 18, 24)']
+  mutated block 225 -> rejected ['5 of 7140 3-subsets uncovered, first (11, 13, 26)']
+  mutated block 297 -> rejected ['5 of 7140 3-subsets uncovered, first (7, 13, 15)']
+  mutated block 570 -> rejected ['6 of 7140 3-subsets uncovered, first (1, 2, 15)']
+C_21_6_5_3787.txt: single-block deletions tested, still a cover in 0 cases
+  mutated block 2578 -> rejected ['5 of 20349 5-subsets uncovered, first (1, 5, 8, 15, 19)']
+  mutated block 1215 -> rejected ['4 of 20349 5-subsets uncovered, first (4, 6, 10, 13, 14)']
+  mutated block 1363 -> rejected ['5 of 20349 5-subsets uncovered, first (1, 2, 14, 15, 18)']
+  mutated block 2052 -> rejected ['3 of 20349 5-subsets uncovered, first (2, 3, 12, 16, 19)']
+  mutated block 3400 -> rejected ['5 of 20349 5-subsets uncovered, first (2, 8, 10, 14, 20)']
+  mutated block 1243 -> rejected ['4 of 20349 5-subsets uncovered, first (1, 11, 16, 18, 21)']
+  mutated block 3615 -> rejected ['4 of 20349 5-subsets uncovered, first (4, 5, 12, 14, 15)']
+  mutated block 2070 -> rejected ['3 of 20349 5-subsets uncovered, first (4, 6, 10, 13, 18)']
+  mutated block 3496 -> rejected ['4 of 20349 5-subsets uncovered, first (1, 2, 7, 8, 10)']
+  mutated block 995 -> rejected ['5 of 20349 5-subsets uncovered, first (1, 6, 7, 9, 20)']
+  mutated block 1656 -> rejected ['4 of 20349 5-subsets uncovered, first (5, 6, 14, 17, 18)']
+  mutated block 709 -> rejected ['1 of 20349 5-subsets uncovered, first (2, 3, 6, 14, 18)']
+  mutated block 3616 -> rejected ['5 of 20349 5-subsets uncovered, first (3, 7, 8, 13, 21)']
+  mutated block 2763 -> rejected ['5 of 20349 5-subsets uncovered, first (3, 4, 12, 14, 17)']
+  mutated block 355 -> rejected ['5 of 20349 5-subsets uncovered, first (3, 6, 16, 17, 18)']
+  mutated block 2083 -> rejected ['2 of 20349 5-subsets uncovered, first (1, 2, 4, 10, 18)']
+  mutated block 671 -> rejected ['4 of 20349 5-subsets uncovered, first (3, 7, 10, 12, 15)']
+  mutated block 1611 -> rejected ['5 of 20349 5-subsets uncovered, first (5, 8, 10, 14, 15)']
+  mutated block 3002 -> rejected ['2 of 20349 5-subsets uncovered, first (1, 3, 10, 13, 18)']
+  mutated block 179 -> rejected ['5 of 20349 5-subsets uncovered, first (7, 8, 12, 14, 17)']
