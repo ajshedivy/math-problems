@@ -44,7 +44,7 @@ tree (for $n\ge 11$). We show that the first is false for every $r\ge4$ and that
 The $r\times r$ grid refutes the first and the generalized quadrangle $\GQ$ refutes the second. We prove the bounds that replace them:
 $2n/r$ for every $r\ge4$, and $n$. Both are attained, the first whenever $r^2$ divides $n$ and the second whenever $15$ divides $n$.
 We also determine all hypergraphs that attain them. The two disproofs, the two bounds and the fact that they are attained are proved in Lean~4. The descriptions of the
-extremal hypergraphs are not, and the one for the bound $2n/r$ rests on an argument written for this paper that nobody else has checked.
+extremal hypergraphs are not, and the one for the bound $2n/r$ rests on an argument that was written for this paper and has been read once more by a separate session of the same AI, but by no human.
 \end{abstract}
 \aistatement
 
@@ -131,14 +131,22 @@ Likewise $15\lfloor n/15\rfloor\le\ex_3(n,\{C_3,P_4''\})\le n$, and the upper bo
 \end{corollary}
 
 \begin{remark}
-Theorem~\ref{thm:2nr} does not extend to $r=3$: the hypergraph $H^*$ has $9$ lines on $12$ points, and $9>2\cdot12/3$. In the proof, $r\ge4$ is used only to have sets of at least three lines.
+Theorem~\ref{thm:2nr} does not extend to $r=3$: the hypergraph $H^*$ has $9$ lines on $12$ points, and $9>2\cdot12/3$. In the proof of Theorem~\ref{thm:2nr}, $r\ge4$ is used only to have sets of at least three lines.
 \end{remark}
 
 \begin{remark}[Status of the proofs]
 Theorem~\ref{thm:false} for $n=r^2$ and $n=15$, the bound in Theorem~\ref{thm:n}, and Theorem~\ref{thm:2nr} are also proved in Lean (Section~\ref{sec:lean}).
-The equality case of Theorem~\ref{thm:n} was checked by hand by separate sessions of the same AI; they took the uniqueness of $\GQ$ as known, and the short proof of it in Section~\ref{sec:unique} was added
-for this paper. \textbf{The proof of Theorem~\ref{thm:eq} in Section~\ref{sec:eq} was written for this paper and has been checked by nobody else.}
-The statement of Theorem~\ref{thm:eq} was obtained before by a different and longer argument, which separate sessions confirmed (Section~\ref{sec:checks}).
+The equality case of Theorem~\ref{thm:n} was checked by hand by separate sessions of the same AI, which took the uniqueness of $\GQ$ as known.
+The statement of Theorem~\ref{thm:eq} was obtained before by a different and longer argument, which a separate session confirmed (Section~\ref{sec:checks}).
+The following parts were written for this paper; they are not in Lean and were not covered by those earlier checks:
+\begin{itemize}[nosep]
+\item in Theorem~\ref{thm:false}, that the conjectured bounds fail for every $n\ge6r^2$ and for every $n\ge45$;
+\item the proof in Section~\ref{sec:unique} that $\GQ$ is unique;
+\item Lemma~\ref{lem:rainbow} under the hypothesis stated here, which is weaker than in Lean, and the proof of Lemma~\ref{lem:colour} by calculation modulo~$2$;
+\item all of Section~\ref{sec:eq}, that is, Propositions~\ref{prop:strong}, \ref{prop:deg2} and \ref{prop:graph} and the proof of Theorem~\ref{thm:eq} from them;
+\item Corollary~\ref{cor:n}, in particular the list of all $n$ for which the bounds are attained.
+\end{itemize}
+Each of these parts has been read once more by a separate session of the same AI, which found no error in them. No human has checked them.
 \end{remark}
 
 \section{The counterexamples}\label{sec:counter}
@@ -202,12 +210,12 @@ Let $H$ be a connected linear $3$-graph with $v$ points and $e\geq 1$ lines, wit
 \end{itemize}
 
 \begin{lemma}\label{lem:reach}
-Let $x$ be a point on the lines $a_1,\dots,a_d$, $d\ge3$. Let $y\in a_1\setminus\{x\}$, let $e_3\ne a_1$ be a line through $y$, let $z\in e_3\setminus\{y\}$, and let $e_4\ne e_3$ be a line through $z$. Then $e_3$ meets none
+Let $x$ be a point of degree $d\ge3$ and let $a_1,\dots,a_d$ be the lines through $x$. Let $y\in a_1\setminus\{x\}$, let $e_3\ne a_1$ be a line through $y$, let $z\in e_3\setminus\{y\}$, and let $e_4\ne e_3$ be a line through $z$. Then $e_3$ meets none
 of $a_2,\dots,a_d$; $x\notin e_4$; $e_4$ does not meet $a_1$; and $e_4$ meets exactly one of $a_2,\dots,a_d$. Moreover $d=3$.
 \end{lemma}
 \begin{proof}
 Since $e_3$ and $a_1$ share only $y$, we have $x\notin e_3$ and $z\notin a_1$. If $e_3$ met $a_j$ with $j\ge2$, then $a_1,a_j,e_3$ would meet pairwise and by (T) have a common point; the only common point of $a_1$ and $a_j$ is $x$, and $x\notin e_3$.
-In particular $z\notin a_j$ for every $j$, so $e_4$ is none of $a_1,\dots,a_d$, that is, $x\notin e_4$. If $e_4$ met $a_1$, then $a_1,e_3,e_4$ would have a common point, which must be the common point $y$ of $a_1$ and $e_3$; but $e_3$ and $e_4$ share only $z\neq y$.
+In particular $z\notin a_j$ for every $j$, so $e_4$ is none of $a_1,\dots,a_d$. As these are all lines through $x$, we get $x\notin e_4$. If $e_4$ met $a_1$, then $a_1,e_3,e_4$ would have a common point, which must be the common point $y$ of $a_1$ and $e_3$; but $e_3$ and $e_4$ share only $z\neq y$.
 If $e_4$ met $a_i$ and $a_j$, $i\ne j$, then these three lines would have a common point, which is $x$; but $x\notin e_4$. So $e_4$ meets at most one of $a_2,\dots,a_d$.
 
 Suppose $e_4$ misses $a_i$ and $a_j$, where $i,j\ge2$ and $i\neq j$. Then $a_i,a_1,e_3,e_4$ is a $P_4$: consecutive lines share $x$, $y$, $z$ respectively, and $a_i\cap e_3$, $a_i\cap e_4$, $a_1\cap e_4$ are empty.
@@ -217,7 +225,7 @@ So $d-1\le2$, $d=3$, and $e_4$ meets exactly one of $a_2,a_3$.
 
 \begin{proof}[Proof of the bound in Theorem~\ref{thm:n}]
 \emph{Case 1: some point $x$ has degree $d\ge4$.} By Lemma~\ref{lem:reach} there is no line $e_4$ as described there. That is, whenever a line $e_3$ does not pass through $x$ and meets a line through $x$ in $y$, the two points of $e_3$ other than $y$ have degree~$1$.
-Call these lines $e_3$ outer, and let $m$ be their number. The lines through $x$ and the outer lines are all the lines of $H$: a further line would, by connectedness, lead to one that meets a line through $x$ (and is then outer) or meets an outer line in a point of degree at least~$2$, which is a point of a line through $x$, so that it is again outer.
+Call these lines $e_3$ outer, and let $m$ be their number. An outer line meets only one line through $x$, by the first statement of Lemma~\ref{lem:reach}, whose proof does not use $z$ and $e_4$. The lines through $x$ and the outer lines are all the lines of $H$: otherwise, by connectedness, some further line would meet one of them. It cannot meet a line through $x$, since it would then be outer. So it meets an outer line in a point of degree at least~$2$; but that point is on a line through $x$, a contradiction.
 So $H$ has $d+m$ lines. It has the $1+2d$ points on the lines through $x$ and the $2m$ points of degree $1$ on the outer lines, which are all different. So $e=d+m<1+2d+2m=v$.
 
 \emph{Case 2: every point has degree at most $3$.} Counting pairs (point, line) with the point on the line gives $3e=\sum_pd(p)\le3v$.
@@ -244,7 +252,7 @@ Call two different points \emph{collinear} if some line contains both. By (Q), t
 So there are $6\cdot4/3=8$ such points $z$, and $Q$ has $15$ points and $15\cdot3/3=15$ lines.
 
 \emph{A grid.} A line $L$ meets $3\cdot2=6$ other lines, so some line $M$ is disjoint from $L$. By (Q) each point of $L=\{p_1,p_2,p_3\}$ is collinear with exactly one point of $M$, and conversely. Name the points of $M$ so that $p_i$ and $m_i$ are collinear, and let $n_i$ be the third point of the line $p_im_i$.
-These three lines are pairwise disjoint: a common point of the lines $p_im_i$ and $p_jm_j$ would be collinear with $p_i$ and $p_j$, hence on $L$ by the first remark, hence $p_i=p_j$.
+These three lines are pairwise disjoint: let $c$ be a common point of the lines $p_im_i$ and $p_jm_j$, $i\ne j$. If $c\notin L$, then $c,p_i,p_j$ are pairwise collinear but not on one line, against the first remark. If $c\in L$, then $c=p_i$ and $c=p_j$, because each of the two lines shares only one point with $L$; again a contradiction.
 By (Q), $n_1$ is collinear with a point of the line $p_2m_2n_2$. It is not $p_2$, since $n_1,p_1,p_2$ would be pairwise collinear and $n_1$ would lie on $L$; similarly it is not $m_2$. So $n_1$ and $n_2$ are collinear, and in the same way so are $n_1,n_3$ and $n_2,n_3$. Hence $\{n_1,n_2,n_3\}$ is a line.
 We have found nine points, the \emph{cells}, and six lines forming a $3\times3$ grid; write its cells as $(i,j)$, with rows and columns as lines.
 
@@ -413,7 +421,7 @@ This completes the proof of Theorem~\ref{thm:2nr}.
 
 \section{\texorpdfstring{The systems with exactly $2n/r$ lines}{The systems with exactly 2n/r lines}}\label{sec:eq}
 
-\noindent\emph{The argument in this section was written for this paper and has been checked by nobody else.} It uses no cited theorem and no computation. Its first part is a version of Proposition~\ref{prop:claim} in which one of the three lines is allowed one line less in its part.
+\noindent\emph{The argument in this section was written for this paper. It has been read once more by a separate session of the same AI, and by no human.} It uses no cited theorem and no computation. Its first part is a version of Proposition~\ref{prop:claim} in which one of the three lines is allowed one line less in its part.
 
 \begin{proposition}\label{prop:strong}
 Let $r\ge4$, assume \textup{(M)}, and let $a_1,a_2,a_3$ be three lines through a point $p$. With the notation of Section~\ref{sec:three}, it is impossible that $|N_1|\ge r-1$, $|N_2|\ge r-1$ and $|N_3|\ge r-2$.
@@ -483,7 +491,7 @@ The last statement follows from Theorem~\ref{thm:n}.
 \end{proof}
 
 \section{What is proved in Lean}\label{sec:lean}
-The file \lean{Turan.lean} in the accompanying repository was compiled with Lean 4.38.0-rc2 and Mathlib commit \lean{0d82bbd2} (for Mathlib see \cite{mathlib}). All names below are in the namespace \lean{LinearTuran}. The proofs contain no \lean{sorry} and depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The file \lean{lean/LinearTuran/Turan.lean} in the accompanying repository was compiled with Lean 4.38.0-rc2 and Mathlib commit \lean{0d82bbd2} (for Mathlib see \cite{mathlib}). All names below are in the namespace \lean{LinearTuran}. The proofs contain no \lean{sorry} and depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 
 Lines are \lean{Finset}s of points. \lean{IsLinear r E} says that every line in $E$ has $r$ points and two different lines share at most one. \lean{HasC3 E}, \lean{HasP5 E} and \lean{HasP4pp E} say that $E$ contains three lines meeting pairwise in single points that are different, five lines forming a $P_5$, and five lines forming a $P_4''$. The last is expressed by a $P_4$ $e_1e_2e_3e_4$ and a line $e_5$ with $e_5\cap(e_1\cup e_2\cup e_3\cup e_4)=e_1\cap e_2$, which for lines with three points is the configuration defined in Section~1. The bounds are written without division.
 
@@ -500,13 +508,13 @@ Theorem~\ref{thm:n}, bound $|E|\le n$ & \lean{card_le} & in full\\
 \quad equality case & none & not at all\\
 Theorem~\ref{thm:2nr}, bound $r|E|\le2n$ & \lean{card_le_two_mul_div} & in full\\
 \quad the bound is attained & \lean{card_le_two_mul_div_sharp} & in full, for $n=r^2$\\
-Theorem~\ref{thm:eq} and Corollary~\ref{cor:n} & none & only the two bounds in the corollary\\
+Theorem~\ref{thm:eq} and Corollary~\ref{cor:n} & none & only the two upper bounds in the corollary, and that they are attained for $n=r^2$ and $n=15$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 The Lean proof of the bound $2n/r$ has the structure of Section~\ref{sec:2nr}. The correspondence is: Lemma~\ref{lem:one}, \lean{tr}; Lemma~\ref{lem:parts}(c) and (d), \lean{ind} and \lean{uniq}; Lemma~\ref{lem:rainbow}, \lean{rain}; Lemma~\ref{lem:some}, \lean{caseA}; the case with both colours, \lean{caseB}; Proposition~\ref{prop:claim}, \lean{key3} and \lean{two_bad}; the counting, \lean{count_le}; the induction, \lean{bound_aux}.
-Lemma~\ref{lem:rainbow} is stated here under a weaker hypothesis than in Lean, where all three parts have at least three lines; the weaker form is needed only in Section~\ref{sec:eq}. The Lean proof of \lean{card_le} distributes weights from lines to points instead of treating components, but its key lemma, \lean{key}, is Lemma~\ref{lem:reach} for $d\ge4$.
+Lemma~\ref{lem:rainbow} is stated here under a weaker hypothesis than in Lean (at least two lines in each part and three in one), where all three parts have at least three lines; the weaker form is needed only in Section~\ref{sec:eq}. The Lean proof of \lean{card_le} distributes weights from lines to points instead of treating components, but its key lemma, \lean{key}, is Lemma~\ref{lem:reach} for $d\ge4$.
 
 A separate session of the same AI compiled the file with its own build of Lean 4.38.0-rc2 and another Mathlib commit (tag \lean{v4.38.0-rc2}), after replacing the import of \lean{Mathlib.Tactic} by six narrower imports. It confirmed the axioms and compared the definitions with the extracted text of \cite{src}.
 
@@ -516,7 +524,11 @@ None of the proofs above depends on these checks.
 \item \emph{Counterexamples.} Several independently written programs confirmed from the definitions that $G_r$ (for $r=4,\dots,8$) is linear and contains no $C_3$ and no $P_5$, and that $\GQ$ is linear and contains no $C_3$ and no $P_4''$. The programs find the forbidden configurations in control examples. A program also confirmed that $B_r$ is linear, contains no $C_3$ and no $P_5$, and has $r|E|=2n$, for $r=4,6,8$.
 \item \emph{Small systems.} A separate session enumerated all connected systems up to isomorphism, adding one line at a time. For $r=3$ without $C_3$ and $P_4''$, up to $11$ lines: never more lines than points (an earlier program by the first session reached $13$ lines with the same result). For $r=4$ without $C_3$ and $P_5$, up to $11$ lines: never more than $2n/r$, with equality for exactly two systems, with $8$ lines on $16$ points and $10$ lines on $20$ points. For $r=5$, up to $10$ lines: never more than $2n/r$, with equality for exactly one system, with $10$ lines on $25$ points.
 These are the numbers of $G_4$, $B_4$ and $G_5$, in agreement with Theorem~\ref{thm:eq}.
-\item \emph{Proposition~\ref{prop:strong}.} For this paper we gave the core of its proof to a SAT solver. For $r=4,5,6$ and parts of exactly $r-1$, $r-1$, $r-2$ lines, there is no relation ``meets'' on the lines $a_1,a_2,a_3$ and the lines of the parts such that some two lines of different parts meet, (P) and (I) hold, and two different lines that both meet each of two meeting lines meet each other, which is a consequence of (D). Larger parts are covered, because one can pass to subsets that contain a meeting pair. This confirms everything in the proposition for $r=4,5,6$ except Lemma~\ref{lem:some}, which excludes the case of no meeting pair.
+\item \emph{A second enumeration.} The session that read this paper repeated these three enumerations with its own program (\nolinkurl{conjectures/linear-turan/code/equality_enum.py}; isomorphic copies are removed with the program \lean{nauty}), up to $11$, $11$ and $10$ lines.
+It found the same numbers of systems and the same three cases of equality with $2n/r$, in all of which every point has degree $2$. For $r=4,5$ it also confirmed Proposition~\ref{prop:strong} for every system found that satisfies (M) and every point of degree at least $3$ in it.
+\item \emph{Proposition~\ref{prop:graph}.} The same program went through all connected triangle-free $r$-regular graphs with at most $12,16,14,14,15$ vertices for $r=2,3,4,5,6$. Those without an induced path on five vertices are, for each $r$, one graph with $2r$ vertices and, for even $r$, one with $5r/2$ vertices.
+\item \emph{Proposition~\ref{prop:strong} and Lemma~\ref{lem:rainbow}.} The program \nolinkurl{conjectures/linear-turan/code/equality_sat.py} gives the core of the proof of Proposition~\ref{prop:strong} to a SAT solver. For $r=4,5,6$ and parts of exactly $r-1$, $r-1$, $r-2$ lines, there is no relation ``meets'' on the lines $a_1,a_2,a_3$ and the lines of the parts such that Lemma~\ref{lem:parts}(a) holds, some two lines of different parts meet, (P) and (I) hold, and two different lines that both meet each of two meeting lines meet each other, which is a consequence of (D). Larger parts are covered, because one can pass to subsets that contain a meeting pair. This confirms everything in the proposition for $r=4,5,6$ except Lemma~\ref{lem:some}, which excludes the case of no meeting pair.
+Without (I), and with three pairwise meeting lines from different parts instead of one meeting pair, there is no such relation for parts of $3,2,2$ lines. This confirms Lemma~\ref{lem:rainbow}, again because one can pass to subsets. As a control, relations do exist for $r=4$ and parts of $3,3,1$ lines in the first test and for parts of $2,2,2$ lines in the second.
 \item \emph{The earlier proof.} Theorem~\ref{thm:eq} was first obtained by a longer argument with two versions of the step that excludes points of degree at least $3$. One uses a structure theorem from the literature for graphs without an induced five-vertex path and without two triangles sharing an edge, together with an enumeration of graphs on at most nine vertices. The other is a long case analysis without a cited theorem. A separate session checked the second version and the equality case and found no gap; it did not certify the first, because it could not read the cited theorem in the original. Neither is used here.
 \end{itemize}
 
@@ -527,7 +539,7 @@ Generalized quadrangles are treated in the book of Payne and Thas \cite{PT}.
 
 We found no earlier answer to Conjectures 5.1 and 5.2. The search on 30 December 2026 consisted of web searches, GitHub searches (code, repositories and issues) by arXiv number and topic, OpenAlex searches by title and abstract, and searches in several public collections of machine-generated results. OpenAlex did not list \cite{src} under its number, so very recent papers may be missing there.
 Google Scholar, MathSciNet and zbMATH were not searched. The conjectures were one day old, so an answer that is not yet indexed is possible.
-On 30 December 2026 the arXiv page of \cite{src} showed one version, submitted the day before, and no comment. A later version may correct the conjectures.
+The arXiv abstract page of \cite{src} was opened on 30 December 2026. It listed only version~1 and no comments, so at that time no later version corrected the conjectures. The full text could not be opened again, because the fetch service we used was rate limited, and the wording of the conjectures was compared only with our extracted copy.
 
 \section{Limits}
 \begin{itemize}
@@ -537,7 +549,7 @@ On 30 December 2026 the arXiv page of \cite{src} showed one version, submitted t
 \end{itemize}
 
 \begin{thebibliography}{9}
-\bibitem{src} Wu, Li, Zhang and Ren, \emph{Linear Tur\'an problems for forbidding a triangle together with $P_5$ or $P_4'$ in linear $3$-graphs}, arXiv:2612.46824v1, 29 December 2026. \url{https://arxiv.org/abs/2612.46824}. [Source of the two conjectures. Title from a search engine's listing of the arXiv page, surnames from our notes; given names, final title and version history not confirmed.]
+\bibitem{src} Y. Wu, P. Li, L. Zhang and H. Ren, \emph{Linear Tur\'an problems for forbidding a triangle together with $P_5$ or $P_4'$ in linear $3$-graphs}, arXiv:2612.46824v1, 29 December 2026. \url{https://arxiv.org/abs/2612.46824}. [Source of the two conjectures. Title, authors, date and version checked on the arXiv abstract page.]
 \bibitem{CGJ} C. Collier-Cartaino, N. Graber and T. Jiang, Linear Tur\'an numbers of linear cycles and cycle-complete Ramsey numbers, \emph{Combinatorics, Probability and Computing} 27 (2018), no.~3, 358--386. \url{https://doi.org/10.1017/S0963548317000530}. [Origin of the notion of linear Tur\'an number.]
 \bibitem{GRS} A. Gy\'arf\'as, M. Ruszink\'o and G. N. S\'ark\"ozy, Linear Tur\'an numbers of acyclic triple systems, \emph{European Journal of Combinatorics} 99 (2022), 103435. \url{https://doi.org/10.1016/j.ejc.2021.103435}. [Linear Tur\'an numbers of small trees in triple systems.]
 \bibitem{mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381. \url{https://doi.org/10.1145/3372885.3373824}. [The library used by the Lean file.]

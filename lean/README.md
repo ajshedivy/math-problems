@@ -34,9 +34,13 @@ You can also build one folder at a time, for example `lake build LinearTuran`. E
 | GirthFive | GirthFive (definitions and checker), Firm1, Firm2, Provisional, Extra242, Cage202 | All 47 graphs exist with the stated size, no triangle and no 4-cycle | That the sizes beat published ones, or are largest possible |
 | Coverings | C21_6_5, C36_5_3, Check21, Check36 | C(21,6,5) <= 3786 and C(36,5,3) <= 782 | |
 | Lottery649 | K49b and its parts, CheckK49b | 111,100 tickets guarantee a match of 5 in every 6/49 draw | The other 91 lottery designs |
-| TernaryCodes | Code72, DerivedP71, DerivedP70, DerivedS71, DerivedS70, Neg | The five codes have the stated length, dimension and distance | The step that lists all 3^14 or 3^15 codewords uses `native_decide`, so it also trusts Lean's compiler. This shows as one extra axiom per code |
+| TernaryCodes | Code72, DerivedP71, DerivedP70, DerivedS71, DerivedS70 | The five codes have the stated length, dimension and distance | The step that lists all 3^14 or 3^15 codewords uses `native_decide`, so it also trusts Lean's compiler. This shows as one extra axiom per code |
 
 No Lean proof here covers the plane graph theorem, the odd spanning tree theorem or the cyclic group polytope theorem. Those rest on hand proofs.
+
+`TernaryCodes/Neg.lean` is meant to fail: it makes a false claim to show that the checker refuses it. The build leaves it out.
+
+This Lean version refuses `native_decide` by default. `lakefile.toml` allows it for TernaryCodes only (`trustEvalAsAxioms`).
 
 `Provisional.lean` keeps an old file name. Its 13 graphs were cleared by the later check.
 

@@ -138,7 +138,7 @@ The searches for n ≥ 7 start from the upper bounds proved in the original pape
 
 ## Literature
 
-**Added later: a close preprint.** Y.-C. Lin, [arXiv:2612.05310](https://arxiv.org/abs/2612.05310) (4 December 2026), states bounds for ordinary interval colourings of K_{r+1}-free graphs. Put through our strip argument, they would also give Conjecture 40, Conjecture 41 for every graph except K_n, and most of the degree bound. As far as we could see it does not mention cyclic colourings. We have not checked its proofs. The [paper](../../papers/interval-cyclic-colorings/interval-cyclic-colorings.pdf) explains the relation.
+**Closest recent work.** Y.-C. Lin, [arXiv:2612.05310](https://arxiv.org/abs/2612.05310) (4 December 2026), bounds ordinary interval colourings of K_{r+1}-free graphs by (2 - 2/r)n + O(1) colours (Theorem 10.2). It does not mention cyclic colourings. Put into the covering argument above, it would give Conjecture 40, the bound 2n(D-1)/D for graphs without a K_{D+1}, and Conjecture 41 for every graph except K_n, where it gives only 2n - 2. It does not give the value of W_c(K_n). We read its statements through a text tool and did not check its proofs. Our proof does not use it.
 
 **No earlier proof found.** Details are in the project file `PRIORITY_CHECK.md`.
 

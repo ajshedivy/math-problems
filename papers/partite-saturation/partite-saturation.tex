@@ -31,7 +31,7 @@ checked by the Lean kernel, but whether the Lean statements say what the publish
 \maketitle
 
 \begin{abstract}
-Girão, Kittipassorn and Popielarz studied the least number of edges in a $K_r$-partite-saturated $k$-partite graph with $n$ vertices in each part. This number is $\alpha(k,r)n+o(n)$, and they bounded $\alpha(k,r)$ from above by means of a second parameter: $\beta_2(k,r)$, the least order of a $K_r$-free $k$-partite graph in which any $k-2$ parts contain a $K_{r-1}$. They conjectured that $\beta_2(k,r)=4r-k-2$ for $2\le r<k<2r-1$ (Conjecture 13) and that $\alpha(k,r)=(k-1)(4r-k-6)$ for $5<r<k<2r-4$ (Conjecture 24). We show that both are false. Conjecture 13 holds exactly when $k=2r-2$ or $(k,r)\in\{(5,4),(6,5)\}$; the two sporadic values rest on a finite computation. Conjecture 24 fails for every pair in the published range $5<r<k<2r-4$; the first case is $\alpha(7,6)\le 60$ instead of $66$. We also show that $\beta_2(2r-3,r)=2r$ for $r\ge5$ and, with a small exact computation, that $\beta_2(k,k-1)\le(5k-7)/2$ for odd $k\ge7$, where Conjecture 13 predicts $3k-6$. The disproofs of both conjectures are verified in Lean; the values for which Conjecture 13 is true and the last two results are not.
+Girão, Kittipassorn and Popielarz studied the least number of edges in a $K_r$-partite-saturated $k$-partite graph with $n$ vertices in each part. This number is $\alpha(k,r)n+o(n)$ for a constant $\alpha(k,r)$, and they bounded $\alpha(k,r)$ from above by means of a second parameter: $\beta_2(k,r)$, the least order of a $K_r$-free $k$-partite graph in which any $k-2$ parts contain a $K_{r-1}$. They conjectured that $\beta_2(k,r)=4r-k-2$ for $2\le r<k<2r-1$ (Conjecture 13) and that $\alpha(k,r)=(k-1)(4r-k-6)$ for $5<r<k<2r-4$ (Conjecture 24). We show that both are false. Conjecture 13 holds exactly when $k=2r-2$ or $(k,r)\in\{(5,4),(6,5)\}$; the two sporadic values rest on a finite computation. Conjecture 24 fails for every pair in the published range $5<r<k<2r-4$; the first case is $\alpha(7,6)\le 60$ instead of $66$. We also show that $\beta_2(2r-3,r)=2r$ for $r\ge5$ and, with a small exact computation, that $\beta_2(k,k-1)\le(5k-7)/2$ for odd $k\ge7$, where Conjecture 13 predicts $3k-6$. The disproofs of both conjectures are verified in Lean; the values for which Conjecture 13 is true and the last two results are not.
 \end{abstract}
 \aistatement
 
@@ -254,7 +254,7 @@ For completeness we note that the bound $\beta_2(k,r)\le4r-k-2$ of \cite[Proposi
 \section{Lower bounds}\label{sec:lower}
 
 \subsection{The bound \texorpdfstring{$\beta_2(k,r)\ge2r$}{beta2(k,r) >= 2r}}
-A graph $H$ is \emph{$\alpha$-critical} if $\alpha(H-e)=\alpha(H)+1$ for every edge $e$ of $H$. We use a theorem of Hajnal \cite{Haj}, as it is stated in \cite[Theorem A]{GL}. There it reads $\deg(x)\le2\tau-n+1$ for a graph of order $n$ without isolated vertices that is critical for the vertex cover number $\tau$. As $\tau=n-\alpha$, this is the following statement.
+A graph $H$ is \emph{$\alpha$-critical} if $\alpha(H-e)=\alpha(H)+1$ for every edge $e$ of $H$. We use a theorem of Hajnal \cite{Haj}, as it is stated in \cite[Theorem A]{GL}. There it reads $\deg(x)\le2\tau-n+1$ for a graph of order $n$ without isolated vertices that is critical for the vertex cover number $\tau$, that is, $\tau$ drops by one when any edge is deleted; the graph need not be connected. As $\tau=n-\alpha$, criticality for $\tau$ is $\alpha$-criticality and $2\tau-n+1=n-2\alpha+1$, so this is the following statement.
 
 \begin{theorem}[Hajnal]\label{haj}
 Let $H$ be an $\alpha$-critical graph with $n$ vertices and no isolated vertex. Then every vertex of $H$ has degree at most $n-2\alpha(H)+1$.
@@ -341,7 +341,7 @@ Let $6\le r\le k\le2r-5$ and $(k,r)\ne(6,6)$. We apply Proposition~\ref{prop:fai
 \end{proof}
 
 \subsection{The first case without \texorpdfstring{$\alpha(k,r)$}{alpha(k,r)}}
-For $(k,r)=(7,6)$ we have $(k-1)(4r-k-6)=66$ and $\alpha(7,6)\le6\cdot10=60$. One can also see the failure directly in terms of $\mathrm{sat}(n,7,6)$, without the definition of $\alpha$ and without Theorem 1 of \cite{GKP}.
+For $(k,r)=(7,6)$ we have $(k-1)(4r-k-6)=66$ and $\alpha(7,6)\le6\cdot10=60$. With Theorem 1 of \cite{GKP}, Conjecture~\ref{c24} would give $\mathrm{sat}(n,7,6)=66n+o(n)$. That this is false can be seen directly, without using the definition of $\alpha$.
 
 \begin{proposition}\label{prop:sat76}
 $\mathrm{sat}(n,7,6)\le60n-52$ for every $n\ge3$.
@@ -447,7 +447,7 @@ So $\beta_2(r+1,r)\le(\frac52+o(1))r$, while $\beta_2(r+1,r)\ge2r$ for $r\ge3$ b
 
 \section{What is proved in Lean}\label{sec:lean}
 
-Two Lean files in the accompanying repository belong to this paper. \texttt{PS.lean} treats Conjecture~\ref{c13}. \texttt{C24.lean}, which imports it, treats Conjecture~\ref{c24}; it was written by the separate session of the same AI that checked the results. They use Mathlib \cite{mathlib} at commit \texttt{0d82bbd2}. The check was made with Lean 4.38.0-rc2. While this paper was written both files were compiled once more, against the same Mathlib commit, with a Lean built from source that reports itself as version 4.38.0, commit \texttt{f0762daa}. There is no \texttt{sorry}, and for \lean{conj13_false}, \lean{alpha_lt}, \lean{conj24_false}, \lean{not_conj13} and \lean{not_conj24} Lean reports only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. All names are in the namespace \lean{PS}.
+Two Lean files belong to this paper, both in the folder \texttt{lean/PartiteSaturation/} of the accompanying repository. \texttt{PS.lean} treats Conjecture~\ref{c13}. \texttt{C24.lean}, which imports it, treats Conjecture~\ref{c24}; it was written by the separate session of the same AI that checked the results. They use Mathlib \cite{mathlib} at commit \texttt{0d82bbd2}. The check was made with Lean 4.38.0-rc2. While this paper was written both files were compiled once more, against the same Mathlib commit, with a Lean built from source that reports itself as version 4.38.0, commit \texttt{f0762daa}. There is no \texttt{sorry}, and for \lean{conj13_false}, \lean{alpha_lt}, \lean{conj24_false}, \lean{not_conj13} and \lean{not_conj24} Lean reports only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. All names are in the namespace \lean{PS}.
 
 \begin{center}\small
 \begin{longtable}{@{}p{0.25\textwidth}p{0.47\textwidth}p{0.2\textwidth}@{}}
@@ -460,7 +460,7 @@ Proposition~\ref{prop:graphs} & \texttt{PS.lean}: \lean{has75}, \lean{has86}, \l
 Proposition~\ref{prop:fail} & \texttt{PS.lean}: \lean{has_lt}, \lean{conj13_false} & in full\\
 Conjecture~\ref{c13} is false & \texttt{C24.lean}: \lean{not_conj13} & in full\\
 Proposition~\ref{prop7} & \texttt{C24.lean}: \lean{alphaVal_of_has} & in full\\
-Theorem~\ref{t2} & \texttt{C24.lean}: \lean{alpha_lt} (range $6\le r\le k\le2r-5$, not $(6,6)$), \lean{conj24_false} (published range) & in full (as a strict inequality)\\
+Theorem~\ref{t2} & \texttt{C24.lean}: \lean{alpha_lt} (range $6\le r\le k\le2r-5$, not $(6,6)$), \lean{conj24_false} (published range) & the strict inequality with $(k-1)(4r-k-6)$ in full; the sharper bound $(k-1)(4r-k-7)$ appears only as a step inside the proof\\
 Conjecture~\ref{c24} is false & \texttt{C24.lean}: \lean{not_conj24} & in full\\
 Theorem~\ref{t1} & only the failing pairs, as above; the equality cases are not formalised & in part\\
 Propositions~\ref{prop:2r}, \ref{prop:small}, \ref{prop:sat76} & & not at all\\
@@ -478,14 +478,14 @@ Subtraction of natural numbers is truncated in Lean, but in these ranges no diff
 
 \section{Computer checks}\label{sec:checks}
 
-The proofs that depend on a computation are Proposition~\ref{prop:small}, Remark~\ref{rem:exact} and Theorem~\ref{t4}. The other checks are controls. File names refer to the accompanying repository.
+The proofs that depend on a computation are Proposition~\ref{prop:small}, Remark~\ref{rem:exact} and Theorem~\ref{t4}. The other checks are controls. Paths refer to the accompanying repository. The first three programs are in \texttt{conjectures/partite-saturation/code/}.
 
 \begin{itemize}[leftmargin=1.5em]
 \item \texttt{partite.py} checks the explicit graphs (those of Section~\ref{sec:graphs} and of Appendix~\ref{app}) from the definition. It then builds a good graph by Lemmas~\ref{lemA} and \ref{lemB} for every pair $(k,r)$ with $r<k<2r-1$ and $3\le r\le10$ and checks each one. For each pair with $5<r<k<2r-4$ and $r\le9$ it builds the saturated graph of Proposition~\ref{prop7}, checks saturation, and counts the edges at $X$. All checks pass.
 \item \texttt{partite\_chain.py} carries out the finite check of Section~\ref{sec:start}, and compares the map of Lemma~\ref{lem:transfer} with a direct count for the first three steps ($k=19,21,23$).
 \item \texttt{partite\_sat.py} is the first, uncertified solver search behind Proposition~\ref{prop:small} and Remark~\ref{rem:exact}.
 \end{itemize}
-A separate session of the same AI then checked the work line by line and wrote its own programs, which share no code with the above.
+A separate session of the same AI then checked the work line by line and wrote its own programs, which share no code with the above. They are in \texttt{conjectures/partite-saturation/check/}.
 \begin{itemize}[leftmargin=1.5em]
 \item It found its own good graphs for $(7,5,10)$, $(8,6,13)$ and $(7,6,14)$ with a solver, and checked them and the graphs in \texttt{PS.lean} from the definition by listing maximal cliques.
 \item It built from its own $(7,5,10)$-good graph saturated graphs with $n=4,8,12$ vertices in each of $7$ parts and checked saturation directly. They have $60n-52$ edges.
@@ -493,7 +493,15 @@ A separate session of the same AI then checked the work line by line and wrote i
 \item It wrote the exhaustive search for $(5,4,8)$ (\texttt{ex548.cpp}) and the certified search for $(6,5,11)$ (\texttt{lb6511.py}) that are used in Proposition~\ref{prop:small}.
 \item It re-implemented the transfer map and the dynamic program (\texttt{t4.py}). They agree with a direct computation for $k=19$ and $21$, and again profile $12$ equals profile $6$ and all profiles are good.
 \end{itemize}
-While this paper was written, \texttt{partite.py}, \texttt{partite\_chain.py}, \texttt{t4.py}, \texttt{ex548.cpp} and the certified search for $(6,5,11)$ were run again, with the same results. The certified search was extended to $(7,6,13)$ and $(8,6,12)$ for Remark~\ref{rem:exact}, by changing only the parameters in \texttt{lb6511.py}. The covers in Section~\ref{sec:graphs} that show $K_r$-freeness, and the table in Proposition~\ref{prop:sat76}, were found by program at this stage; they can be checked by hand.
+While this paper was written, \texttt{partite.py}, \texttt{partite\_chain.py}, \texttt{t4.py}, \texttt{ex548.cpp} and the certified search for $(6,5,11)$ were run again, with the same results. For Remark~\ref{rem:exact} the certified search was extended to $(7,6,13)$ and $(8,6,12)$. The program is \path{conjectures/partite-saturation/code/lb_general.py}; it writes the same formulas as \texttt{lb6511.py}, with $k$, $r$ and $N$ as arguments. The covers in Section~\ref{sec:graphs} that show $K_r$-freeness, and the table in Proposition~\ref{prop:sat76}, were found by program at this stage; they can be checked by hand.
+
+\emph{A second reading.} The parts written for this paper (the covers and clique tables in Section~\ref{sec:graphs}, Remark~\ref{rem:exact}, Proposition~\ref{prop:sat76} and Corollary~\ref{cor:even} with the bound on $\alpha(k,r)$ after it), and the other proofs, were read once more by a separate session of the same AI. It wrote new programs that read the graphs and tables from the source text of this paper. They confirmed that
+\begin{itemize}[leftmargin=1.5em,nosep]
+\item the four graphs of Section~\ref{sec:graphs} and the four of Appendix~\ref{app} are good, and every entry of the covers and clique tables is correct;
+\item the table in Proposition~\ref{prop:sat76} is correct, and the graphs described there are saturated and have $60n-52$ edges for $n=3,4,5,6$;
+\item $H_0,\dots,H_{12}$ are good, both by their profiles and by a direct computation without profiles, and profile $12$ equals profile $6$;
+\item there are no $(5,4,8)$-, $(6,5,11)$-, $(7,6,13)$- or $(8,6,12)$-good graphs without empty parts, by a differently built formula, again with all proofs verified by DRAT-trim.
+\end{itemize}
 
 \section{Related work}\label{sec:related}
 
@@ -557,14 +565,14 @@ As in Section~\ref{sec:graphs}, all cross pairs are edges except those listed. T
 \begin{thebibliography}{99}\small
 \bibitem{CHLT} D. Chakraborti, K. Hendrey, B. Lund, C. Tompkins, \emph{Rainbow saturation for complete graphs}, arXiv:2212.04640 (2022). [Cites \cite{GKP}; does not discuss the conjectures.]
 \bibitem{CFFS} B. L. Currie, J. R. Faudree, R. J. Faudree, J. R. Schmitt, \emph{A survey of minimum saturated graphs}, Electron. J. Combin., Dynamic Survey DS19, second edition, 2021. [Background; repeats the bounds of \cite{GKP}.]
-\bibitem{EHM} P. Erdős, A. Hajnal, J. W. Moon, \emph{A problem in graph theory}, Amer. Math. Monthly 71 (1964), 1107--1110. [Origin of saturation numbers. Bibliographic data taken from the reference list of \cite{XHL}.]
-\bibitem{FJPW} M. Ferrara, M. S. Jacobson, F. Pfender, P. S. Wenger, \emph{Graph saturation in multipartite graphs}, J. Comb. 7 (2016), 1--19; arXiv:1408.3137. [Triangle saturation in multipartite graphs. Journal data taken from the reference list of \cite{XHL}.]
+\bibitem{EHM} P. Erdős, A. Hajnal, J. W. Moon, \emph{A problem in graph theory}, Amer. Math. Monthly 71 (1964), 1107--1110, doi:10.2307/2311408. [Origin of saturation numbers. First page and volume from Crossref; page range as cited in \cite{GL}.]
+\bibitem{FJPW} M. Ferrara, M. S. Jacobson, F. Pfender, P. S. Wenger, \emph{Graph saturation in multipartite graphs}, J. Comb. 7 (2016), no. 1, 1--19, doi:10.4310/joc.2016.v7.n1.a1; arXiv:1408.3137. [Triangle saturation in multipartite graphs.]
 \bibitem{GKP} A. Girão, T. Kittipassorn, K. Popielarz, \emph{Partite saturation of complete graphs}, SIAM J. Discrete Math. 33 (2019), no. 4, 2346--2359, doi:10.1137/18M1166559; arXiv:1708.01607. [Source of both conjectures. Numbering follows the arXiv version.]
 \bibitem{GL} A. Gyárfás, J. Lehel, \emph{Order plus size of $\tau$-critical graphs}, arXiv:1908.05225. [Theorem A is the form of Hajnal's theorem used here.]
 \bibitem{Haj} A. Hajnal, \emph{A theorem on $k$-saturated graphs}, Canad. J. Math. 17 (1965), 720--724, doi:10.4153/CJM-1965-072-1. [Degree bound for $\alpha$-critical graphs; not read directly, see \cite{GL}.]
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020), 367--381, doi:10.1145/3372885.3373824. [Library used for the formal proofs.]
 \bibitem{Pop} K. Popielarz, \emph{Problems in extremal graph theory}, PhD thesis, University of Memphis, 2018, \url{https://digitalcommons.memphis.edu/etd/1898}. [States the conjecture on $\alpha(k,r)$ with a wider range.]
-\bibitem{Rob} B. Roberts, \emph{Partite saturation problems}, J. Graph Theory 85 (2017), 429--445; arXiv:1506.02445. [The case $k=r=4$ and bounds for $k=r$. Journal data taken from the reference list of \cite{XHL}.]
+\bibitem{Rob} B. Roberts, \emph{Partite saturation problems}, J. Graph Theory 85 (2017), no. 2, 429--445, doi:10.1002/jgt.22071; arXiv:1506.02445. [The case $k=r=4$ and bounds for $k=r$.]
 \bibitem{WHH} N. Wetzler, M. J. H. Heule, W. A. Hunt Jr., \emph{DRAT-trim: efficient checking and trimming using expressive clausal proofs}, Proc. SAT 2014, Lecture Notes in Comput. Sci. 8561, Springer, 2014, 422--429, doi:10.1007/978-3-319-09284-3\_31. [Checker for the unsatisfiability proofs.]
 \bibitem{XHL} Y. Xu, Z. He, M. Lu, \emph{Partite saturation number of cycles}, arXiv:2410.11194. [Cites \cite{GKP}; does not discuss the conjectures.]
 \bibitem{XHLQ} Y. Xu, Z. He, M. Lu, Y. Qiu, \emph{All minimum $C_4$-saturated multipartite graphs}, arXiv:2606.28903 (2026). [Cites \cite{GKP}; does not discuss the conjectures.]

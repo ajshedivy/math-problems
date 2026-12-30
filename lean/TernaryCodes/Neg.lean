@@ -1,4 +1,9 @@
 /-
+  THIS FILE IS MEANT TO FAIL. It is a test of the checker, and `lake build` leaves it out.
+  It claims distance 36 for a small code whose distance is lower, and Lean must refuse `GT_check`
+  ("evaluated that the proposition ... is false"). To try it: lake env lean -D trustEvalAsAxioms=true TernaryCodes/Neg.lean
+-/
+/-
   Machine-checked facts about a ternary linear code [72,15,34] (Lean 4 core, no Mathlib).
   Vectors over GF(3) are lists of naturals; a codeword is enc c G reduced mod 3 coordinatewise,
   and wt counts coordinates that are nonzero mod 3.

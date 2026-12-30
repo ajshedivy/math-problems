@@ -65,6 +65,6 @@ roots = ["Rado", "RadoBridge"]
 [[lean_lib]]
 name = "TernaryCodes"
 srcDir = "TernaryCodes"
-roots = ["Code72", "DerivedP70", "DerivedP71", "DerivedS70", "DerivedS71", "Neg"]
+roots = ["Code72", "DerivedP70", "DerivedP71", "DerivedS70", "DerivedS71"]
 # These files use `native_decide`, which this Lean version refuses unless it is allowed here.
 leanOptions = { trustEvalAsAxioms = true }

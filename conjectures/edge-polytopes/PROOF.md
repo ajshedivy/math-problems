@@ -11,7 +11,7 @@ pull request 2731 of github.com/1337isnot1337/solved-conjectures ("Prove the edg
 that repository's own history and proof files show that its edge-polytope item is about negative coefficients (Ferroni-Higashitani Conjecture 4.9(i)), not about roots.
 So the negative answer to Question 1.1 is NOT first. What we did not find anywhere: the strip itself fails for edge polytopes, with roots of order D^2.
 **Fair wording.** The strip bound, known to fail for general lattice polytopes, also fails for edge polytopes of connected simple graphs, with real parts of order D^2. This does not
-disprove a conjecture about edge polytopes, because the source poses none about the strip there. Whether it is new is open: one public list (github.com/lizaixi01/paper-audit-desk, issue 1076) was not read.
+disprove a conjecture about edge polytopes, because the source poses none about the strip there. We found no earlier answer. Issue 1076 of github.com/lizaixi01/paper-audit-desk, an automated check of the source paper, does not mention the strip.
 **Closest earlier work.** Matsui et al., *Ehrhart series for connected simple graphs*, arXiv:1102.4804. Its Theorem 3.3, Fact 4.1 and Lemma 4.5 already contain
 the product formula over blocks, the numerators for cycles and the Rodriguez-Villegas argument, so Theorem A(b) below is not new in substance. Its Proposition 4.6 proves that the strip HOLDS for
 bipartite polygon trees (even cycles glued along edges). That does not contradict Theorem 1: a theta graph is a polygon tree only if one of its paths is a single edge.
