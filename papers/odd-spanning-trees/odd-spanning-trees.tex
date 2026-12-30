@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{pdftitle={Odd spanning trees under a degree-sum condition}}
+\title{Odd spanning trees under a degree-sum condition}
+\renewcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. Nothing in this paper is checked in Lean.
+\end{minipage}}\end{center}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A spanning tree is odd if all its vertices have odd degree. Let $G$ be a connected graph of even order $n\ge10$ in which any two nonadjacent vertices have degree sum at least $n-2$. We show that $G$ has an odd spanning tree unless one of two parity obstructions is present: $G$ is bipartite with both parts even, or $G$ has a bridge whose deletion leaves two components of even order. This answers Problem~6.1 of Chen, Zhang and Li (arXiv:2612.42630) affirmatively. The proof is an elementary case analysis. It contains a self-contained proof of their theorem on odd spanning trees through a prescribed edge. The proof is not formalised; the statement was checked by computer for all graphs of order $10$.
+\end{abstract}
+\aistatement
+
+\section{Introduction}\label{sec:intro}
+All graphs in this paper are finite, simple and undirected. A tree is \emph{odd} if all its vertices have odd degree. An \emph{odd spanning tree} (OST) of $G$ is a spanning tree of $G$ that is odd. An odd tree has an even number of vertices. Chen, Zhang and Li~\cite{CZL} ask:
+\begin{quote}
+``Problem 6.1. Let $G$ be a connected graph of even order $n\ge10$ such that $d_G(u)+d_G(v)\ge n-2$ for every pair of nonadjacent vertices $u,v$. If $G$ has no OST, must $G$ be bipartite with both parts of even cardinality or have a bridge whose deletion leaves two components of even order?''
+\end{quote}
+We call these two types of graphs the \emph{even bipartite} type and the \emph{even bridge} type.
+
+\begin{theorem}\label{thm:ost}
+Let $G$ be a connected graph of even order $n\ge10$ such that $d(u)+d(v)\ge n-2$ for all nonadjacent $u,v$. Then $G$ has an odd spanning tree if and only if $G$ is neither of the even bipartite nor of the even bridge type.
+\end{theorem}
+So the answer to Problem~6.1 is yes. The condition $n\ge10$ is needed: by~\cite[Remark~2.3]{CZL} there is one exceptional graph of order $8$ with minimum degree~$3$.
+
+\emph{The easy direction.} Suppose that $G$ has an OST $T$ and that $n$ is even, so $|E(T)|=n-1$ is odd. If $G$ is bipartite with parts $A,B$, then $n-1=\sum_{a\in A}d_T(a)\equiv|A|\pmod2$, so $|A|$ is odd. If $G$ has a bridge $e$ and $A$ is the vertex set of one component of $G-e$, then $e\in E(T)$ and $\sum_{a\in A}d_T(a)=2|E(T[A])|+1$ is odd, so again $|A|$ is odd. Thus graphs of the two types have no OST. Sections~\ref{sec:edgepres} to~\ref{sec:tri} prove the converse.
+
+\emph{How the proof goes.} Section~\ref{sec:edgepres} proves a theorem of~\cite{CZL} on odd spanning trees through a prescribed edge. If some edge $xy$ of $G$ lies in no triangle, the neighbourhoods of $x$ and $y$ are disjoint, and a tree is built from the double star around $xy$ by a case analysis on their sizes (Sections~\ref{ss:A} and~\ref{ss:A6}). If every edge lies in a triangle, a largest odd tree in $G$ is shown to be spanning (Section~\ref{sec:tri}).
+
+\emph{Status of the proof.} The proof was read line by line by separate sessions of the same AI, which found it correct. One of them replaced an argument in case~B3 (the paragraph on $K_{4,4}$) by a shorter one, and a further session read the new argument once more. The proof is long, has many cases, and is not in Lean. An earlier version cited two theorems of~\cite{CZL}, their Theorems~2.2 and~2.4. The proof below uses neither. Theorem~2.4 is re-proved in full as Theorem~\ref{thm:edge}. Theorem~2.2, which describes all graphs with $\delta\ge n/2-1$ and no OST, was used once, in one special configuration, and only that configuration is treated here (Lemma~\ref{lem:special}); Theorem~2.2 itself is not re-proved.
+
+\section{Prescribing one edge}\label{sec:edgepres}
+\begin{theorem}[{\cite[Theorem~2.4]{CZL}}]\label{thm:edge}
+Let $G$ be a graph of even order $n\ge2$ with $\delta(G)\ge n/2$, and let $xy\in E(G)$. Then $G$ has an OST containing $xy$ unless
+\begin{enumerate}[label=(\roman*)]
+\item $4\mid n$ and $G\cong K_{n/2,n/2}$, or
+\item $n\equiv2\pmod4$ and $G-xy\cong K_{n/2,n/2}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $T$ be an odd tree in $G$ that contains $xy$ and has as many vertices as possible; the edge $xy$ itself is such a tree. Let $R=V(G)\setminus V(T)$ and $r=|R|$, which is even. Suppose that $r\ge2$; then $n\ge4$.
+
+A vertex $u$ of $T$ has at most one neighbour in $R$, since two such neighbours could be attached to $u$ as leaves. A vertex of $R$ has at least $n/2-(r-1)$ neighbours in $V(T)$. Counting the edges between $R$ and $V(T)$ we get
+\begin{equation}\label{eq:rcount}
+r\left(\tfrac n2-r+1\right)\le n-r,\qquad\text{that is,}\qquad -(r-2)\left(r-\tfrac n2\right)\le0 .
+\end{equation}
+Moreover each vertex of $T$ has at least $n/2-1$ neighbours in $V(T)$, so $|V(T)|\ge n/2$ and $r\le n/2$. With $r\ge2$, \eqref{eq:rcount} leaves only $r=2$ and $r=n/2$, and in both cases equality holds in~\eqref{eq:rcount}. Hence every vertex of $T$ has exactly one neighbour in $R$, every vertex of $R$ has exactly $n/2-r+1$ neighbours in $V(T)$, and $R$ is a clique.
+
+\emph{Case $r=n/2=m>2$.} Then $m$ is even, so $m\ge4$. Each vertex of $R$ has exactly one neighbour in $V(T)$, and conversely. Each vertex of $T$ has at least $m-1$ neighbours in $V(T)$, and $|V(T)|=m$, so $V(T)$ is a clique. Let $x',y'\in R$ be the neighbours of $x,y$, and let $w$ be a further vertex of $T$. The edges $xy,xx',yy',yw$, the edges from $x$ to $V(T)\setminus\{x,y,w\}$ and the edges from $x'$ to $R\setminus\{x',y'\}$ form a spanning tree of $G$. Here $x$ has degree $2+(m-3)=m-1$, $y$ has degree $3$, $x'$ has degree $1+(m-2)=m-1$, and all other vertices are leaves. So this is an OST containing $xy$, contrary to the maximality of $T$.
+
+\emph{Case $r=2$.} Let $R=\{v,v'\}$. Then $v\sim v'$, and $A=N(v)\cap V(T)$ and $B=N(v')\cap V(T)$ partition $V(T)$ into two sets of size $n/2-1$. We say that an edge with both ends in $V(T)$ \emph{crosses} if it has one end in $A$ and one in $B$.
+
+If $T$ has an edge $aa'\ne xy$ that does not cross, say $a,a'\in A$, replace it by the path $a\,v\,a'$ and attach $v'$ to $v$. All degrees are odd ($v$ has degree $3$), and we have an OST containing $xy$, a contradiction; the case $a,a'\in B$ is the same with $v,v'$ exchanged. So every edge of $T$ other than possibly $xy$ crosses.
+
+Suppose that $G$ has an edge $pq\ne xy$ with both ends in $V(T)$ that does not cross. Then $pq\notin E(T)$, so the path in $T$ from $p$ to $q$ has at least two edges, and one of its two end edges is not $xy$. By symmetry let this be the edge $pc$ at $p$. It crosses, so $c$ and $q$ lie on different sides. Now $T+pq-pc$ is a tree on $V(T)$ in which exactly $q$ and $c$ have even degree. Attach $v$ to the one of $q,c$ that lies in $A$ and $v'$ to the one in $B$. This is an OST containing $xy$, a contradiction.
+
+So every edge of $G$ inside $V(T)$, except possibly $xy$, crosses. Therefore every edge of $G$, except possibly $xy$, joins the two sets $A\cup\{v'\}$ and $B\cup\{v\}$, each of size $n/2$. If $xy$ crosses, then $G$ is bipartite with these parts, and $\delta(G)\ge n/2$ gives $G\cong K_{n/2,n/2}$. All $n-3$ edges of $T$ cross, so $n-3=\sum_{a\in A}d_T(a)\equiv|A|=n/2-1\pmod2$. Hence $n/2$ is even, and we are in case~(i). If $xy$ does not cross, let $C\in\{A,B\}$ be the side not containing $x,y$. The part of size $n/2$ that contains $C$ contains neither $x$ nor $y$, so by the degree condition each of its vertices is adjacent to the whole other part. So $G-xy\cong K_{n/2,n/2}$. Exactly $n-4$ edges of $T$ cross, so $n-4=\sum_{u\in C}d_T(u)\equiv|C|=n/2-1\pmod2$. Hence $n/2$ is odd, and we are in case~(ii).
+\end{proof}
+We shall use the following property of the exceptional graphs: in case~(i) every vertex, and in case~(ii) every vertex other than $x$ and $y$, is nonadjacent to exactly $n/2-1$ other vertices.
+
+\section{Conventions}
+Throughout, $G$ satisfies the hypotheses of Theorem~\ref{thm:ost}. We describe trees by parents: ``$u$ \emph{takes} $v$'' means that the parent of $v$ is changed to, or defined as, $u$. We always start from a tree, let vertices that have parents be moved, or let new vertices be hung; in each case one checks at once that no cycle arises. In a tree rooted at a vertex or at an edge $xy$, a vertex other than the root (or other than $x,y$) has odd degree if and only if its number of children is even. If the root is the edge $xy$, the same holds for $x$ and for $y$, where the children of $x$ are its neighbours other than $y$.
+
+\section{Some edge lies in no triangle}\label{ss:A}
+\begin{lemma}\label{lem:A}
+If some edge $xy$ of $G$ lies in no triangle, then $G$ has an OST, or $G$ is of the even bipartite or the even bridge type.
+\end{lemma}
+The proof takes this and the next section. Put
+\begin{gather*}S=V(G)\setminus\{x,y\},\qquad s=|S|=n-2\ge8,\\ X=N(x)\cap S,\qquad Y=N(y)\cap S,\qquad D=X\cup Y,\qquad Z=S\setminus D,\end{gather*}
+and let $k_x=|X|$, $k_y=|Y|$, $\zeta=|Z|$. The number $s$ is even, $X\cap Y=\emptyset$, and we may assume that $k_x\ge k_y$. As $G$ is connected, $k_x\ge1$. For $u\in S$ let $N_S(u)=N(u)\cap S$, $d_S(u)=|N_S(u)|$, and let $m(u)=s-1-d_S(u)$ be the number of other vertices of $S$ that $u$ \emph{misses}, that is, is not adjacent to.
+
+A vertex $u\in X$ is not adjacent to $y$, so $(s-m(u))+(1+k_y)\ge n-2=s$. Arguing in the same way for $Y$ with $x$ and for $Z$ with $y$ we get
+\begin{equation}\label{eq:miss}
+m(u)\le k_y+1\ (u\in X),\qquad m(u)\le k_x+1\ (u\in Y),\qquad m(u)\le k_y\ (u\in Z).
+\end{equation}
+
+\paragraph{A1: $k_x=1$, $k_y=0$.} Let $X=\{a\}$. Then $xa$ is a bridge, and its deletion leaves components with vertex sets $\{x,y\}$ and $S$, both even.
+
+\paragraph{A2: $k_x=k_y=1$.} Let $X=\{a\}$, $Y=\{b\}$ and $O=S\setminus\{a,b\}$, so $|O|=s-2\ge6$. By~\eqref{eq:miss}, $m(a),m(b)\le2$, and $m(u)\le1$ for $u\in O$. We hang $x$ on $a$ and $y$ on $b$ as leaves and do not use the edge $xy$.
+
+\emph{Let $a\sim b$.} Each vertex of $O$ misses at most one of $a,b$, and at most four vertices of $O$ miss one of them. So at least two vertices of $O$ are adjacent to both. Take the edge $ab$ and join each vertex of $O$ to $a$ or $b$ so that $a$ and $b$ both receive an odd number of them. This is possible, because $|O|$ is even and a vertex adjacent to both can be switched. Now $a$ and $b$ have odd degree, and we have an OST.
+
+\emph{Let $a\not\sim b$.} Each of $a,b$ misses at most one vertex of $O$, so some $c\in O$ is adjacent to both. The vertex $c$ misses at most one vertex $u_0$. If $u_0$ exists, it lies in $O$ and, as $m(u_0)\le1$, it is adjacent to $a$ and $b$. Take the path $a\,c\,b$. Attach to $a$ a leaf $p\in O\setminus\{c\}$, where $p=u_0$ if $u_0$ exists and $p$ is any neighbour of $a$ otherwise. Attach to $b$ a leaf $q\in O\setminus\{c,p\}$ and to $c$ the remaining $s-5$ vertices of $O$. Then $a$ and $b$ have degree $3$, and $c$ has degree $s-3$, which is odd. This is an OST.
+
+\paragraph{A3: $k_y=0$, $k_x\ge2$.} By~\eqref{eq:miss}, $m(u)\le1$ for all $u\in S$. Take $a\ne a'$ in $X$, and let $H$ be the graph $G[S]$, with the edge $aa'$ added if it is absent. Then $\delta(H)\ge s-2\ge s/2$. In an exceptional graph of Theorem~\ref{thm:edge} at least $s-2$ vertices miss $s/2-1\ge3$ vertices, which is not the case for $H$. So $H$ has an OST containing $aa'$. We apply the following construction.
+\begin{quote}
+$(*)$ Replace the edge $aa'$ by the path $a\,x\,a'$ and add the edge $xy$.
+\end{quote}
+Now $x$ has degree $3$, $y$ has degree $1$, and the other degrees are unchanged. The result is an OST of $G$.
+
+\paragraph{A4: $k_y=1$, $k_x\ge2$.} Let $Y=\{q\}$. By~\eqref{eq:miss}, $m\le2$ on $X$ and $m\le1$ on $Z$. If $N_S(q)=\emptyset$, then $xy$ is a bridge, and its deletion leaves the component $\{y,q\}$ and one of order $n-2$. So let $q$ have a neighbour in $S$. We build a tree rooted at the edge $xy$ in which $x$ has exactly two children $a,a'\in X$ and $y$ has none. All other vertices of $S$ have to be placed so that every vertex has an even number of children.
+
+\emph{First case: $q$ has a neighbour $a\in X$.} Let $a'$ be another vertex of $X$, and let $a$ take $q$. Call a vertex of $S\setminus\{a,a',q\}$ \emph{bad} if it misses both $a$ and $a'$, and \emph{flexible} if it is adjacent to both. As $m(a)\le2$, there are at most two bad vertices. A bad vertex $u$ has $m(u)\ge2$, so it lies in $X$ and misses exactly $a$ and $a'$.
+\begin{itemize}
+\item \emph{No bad vertex.} There are $s-3\ge5$ vertices in $S\setminus\{a,a',q\}$, and at most $4$ of them miss $a$ or $a'$. So one is flexible. Let $a$ or $a'$ take each of them. Together with $q$ the number of children of $a$ and $a'$ is $s-2$, which is even, and with the flexible vertex we can make both numbers even. This gives an OST.
+\item \emph{Exactly one bad vertex $c$.} Then $c$ is adjacent to all of $S\setminus\{a,a',c\}$, and each of $a,a'$ misses at most one further vertex. Let $W=S\setminus\{a,a',q,c\}$. It has $s-4\ge4$ vertices, none bad, and each misses at most two vertices, so $W$ contains two adjacent vertices $h,c'$. Let $h$ take $c$ and $c'$. The set $W\setminus\{c'\}$, which contains $h$, has $s-5\ge3$ vertices. Each is adjacent to $a$ or $a'$, and at most two are not flexible. Let $a$ or $a'$ take each of them. With $q$ this makes $s-4$ children, an even number, and a flexible vertex adjusts the parity.
+\item \emph{Two bad vertices $c_1,c_2$.} Then $a$ and $a'$ miss only $c_1$ and $c_2$, so all vertices of $S\setminus\{a,a',q,c_1,c_2\}$ are flexible. There are $s-5\ge3$ of them. Let $h$ be one; it is adjacent to $c_1$ and $c_2$ and takes them. Let $a$ or $a'$ take each of the $s-5$ flexible vertices, $h$ included. With $q$ this makes $s-4$ children, and the parity can be adjusted.
+\end{itemize}
+
+\emph{Second case: $q$ has no neighbour in $X$.} Then $q\sim p$ for some $p\in Z$. Take any $a\ne a'$ in $X$. Each of them misses $q$ and at most one more vertex. No $u\in S\setminus\{a,a',q\}$ misses both $a$ and $a'$: if $u\in X$, it would miss $q,a,a'$, contrary to $m(u)\le2$, and if $u\in Z$, then $m(u)\le1$. As $m(p)\le1$ and $S\setminus\{a,a',q,p\}$ has $s-4\ge4$ vertices, $p$ has a neighbour $e$ in this set. Let $p$ take $q$ and $e$. Each of the other $s-4$ vertices of $S\setminus\{a,a'\}$ ($p$ included) is adjacent to $a$ or $a'$, and at most two of them are not adjacent to both. Their number is even and at least $4$, so $a$ and $a'$ can take them so that both get an even number. This is an OST.
+
+\paragraph{A5: $2\le k_y\le k_x\le s/2-2$.} By~\eqref{eq:miss}, $m\le s/2-1$ on $S$, so $\delta(G[S])\ge s/2$. Further $\zeta\ge s-2(s/2-2)=4$, and each vertex of $Z$ misses at most $k_y\le s/2-2$ vertices of $S$. Take $a\ne a'$ in $X$, and let $H$ be $G[S]$ with $aa'$ added if it is absent. In an exceptional graph all but at most two vertices miss exactly $s/2-1$ vertices, which is not true for $H$ because of the at least four vertices of $Z$. So $H$ has an OST containing $aa'$, and $(*)$ gives an OST of $G$.
+
+\section{The case \texorpdfstring{$k_y\ge2$, $k_x\ge s/2-1$}{of large degrees}}\label{ss:A6}
+This is the only case that is left for Lemma~\ref{lem:A}. As $s=k_x+k_y+\zeta$, \eqref{eq:miss} gives
+\begin{equation}\label{eq:deg}
+d_S(u)\ge\zeta+k_x-2\ (u\in X),\qquad d_S(u)\ge\zeta+k_y-2\ (u\in Y),\qquad d_S(u)\ge\zeta+k_x-1\ (u\in Z).
+\end{equation}
+A vertex of $Z$ has at most $\zeta-1$ neighbours in $Z$, so it has at least $k_x$ neighbours in $D$.
+
+In this section every tree is obtained from the \emph{double star}: the edge $xy$ is the root, the vertices of $X$ are the children of $x$ and those of $Y$ are the children of $y$. The vertices of $Z$ have to be placed. In the end $x$ and $y$, like all other vertices, must have an even number of children.
+
+If $k_x=k_y$, then $\zeta=s-2k_x$ is even and at most $2$. The case $\zeta=2$ is the subject of the next lemma.
+
+\begin{lemma}\label{lem:special}
+If $k_x=k_y$ and $\zeta=2$, then $G$ has an OST or is of the even bipartite type.
+\end{lemma}
+\begin{proof}
+Let $k=k_x=k_y$ and $Z=\{z,z'\}$. Then $n=2k+4\ge10$, so $k\ge3$. By~\eqref{eq:deg}, $d_S\ge k$ on $D$ and $d_S\ge k+1$ on $Z$. Let $W=N(z)\cap D$ and $W'=N(z')\cap D$. Both sets have at least $k$ elements, and $|D|=2k$. If one of them has exactly $k$ elements, then $z\sim z'$. The situation is symmetric under exchanging $z$ and $z'$, and under exchanging $x,X$ with $y,Y$.
+
+\emph{Let $k$ be even.} If some $u\in D$ is adjacent to both $z$ and $z'$, let $u$ take them; this is an OST. Otherwise $W$ and $W'$ partition $D$, $|W|=|W'|=k\ge4$ and $z\sim z'$. Each $u\in W$ has at least $k-1\ge3$ neighbours in $D$. Consider the condition
+\begin{quote}
+(P) there are $u\in W$, $p\in N(u)\cap D$ and $q\in W$ such that $u,p,q$ are distinct and $p,q$ are both in $X$ or both in $Y$.
+\end{quote}
+If (P) holds, let $u$ take $z$ and $p$, and let $z$ take $z'$ and $q$. One of $x,y$ has lost two children, and we have an OST. Suppose now that (P) fails.
+
+We claim that $W$ does not meet both $X$ and $Y$ in at least two vertices. Suppose it does, and let $u\in W$, say $u\in X$. If $u$ had a neighbour $p\in Y$, then $W\cap Y$ would contain some $q\ne p$, and (P) would hold. So $u$ has at least three neighbours $p$ in $X$. For each of them the failure of (P) gives $W\cap X\subseteq\{u,p\}$, and using two different $p$ we get $W\cap X=\{u\}$, a contradiction.
+
+So by symmetry we may assume that $|W\cap X|\le1$, and then $|W\cap Y|\ge k-1\ge3$. If $u\in W\cap Y$ had a neighbour $p\in Y$, some $q\in(W\cap Y)\setminus\{u,p\}$ would show that (P) holds. So every $u\in W\cap Y$ has no neighbour in $Y$ and at least three in $X$. If there were some $q\in W\cap X$, we could choose $p\in N(u)\cap X$ with $p\ne q$, and (P) would hold. So $W\cap X=\emptyset$, hence $W=Y$, and $Y$ is independent. It follows that $W'=X$. The same argument with $z$ and $z'$ exchanged shows that no vertex of $W'\cap X=X$ has a neighbour in $X$ (if (P) with $z',W'$ in place of $z,W$ holds, we have an OST). So $G$ is bipartite with parts $X\cup\{y,z\}$ and $Y\cup\{x,z'\}$, both of even size $k+2$.
+
+\emph{Let $k$ be odd.} Now $x$ and $y$ must each lose an odd number of children. Each of the following configurations gives an OST.
+\begin{itemize}
+\item[(O1)] Some $c\in D$ is adjacent to $z$ and $z'$, and some $u\in D$ has neighbours $p\in X$ and $q\in Y$: let $c$ take $z,z'$ and let $u$ take $p,q$. (Here $c=u$ and $c\in\{p,q\}$ are allowed.)
+\item[(O2)] Some $c\in D$ is adjacent to $z$ and $z'$, and one of $z,z'$, say $z$, has neighbours $p\in X\setminus\{c\}$ and $q\in Y\setminus\{c\}$: let $c$ take $z,z'$ and let $z$ take $p,q$.
+\item[(O3)] $z\sim z'$, and there are $c\in W$, $p\in N(c)\cap D$ and $q\in W\setminus\{c\}$ such that one of $p,q$ is in $X$ and the other in $Y$: let $c$ take $z,p$ and let $z$ take $z',q$. The same with $z,W$ and $z',W'$ exchanged.
+\end{itemize}
+Suppose that none of them occurs. We derive a contradiction or an OST.
+
+\emph{(I) $W\cap W'=\emptyset$.} Then $W$ and $W'$ partition $D$, $|W|=|W'|=k$ and $z\sim z'$. Each $c\in W$ has at least $k-1\ge2$ neighbours in $D$. If $c$ has a neighbour in $X$, the failure of (O3) gives $W\cap Y\subseteq\{c\}$, and if it has one in $Y$, then $W\cap X\subseteq\{c\}$. Suppose that $W$ meets both $X$ and $Y$. As $|W|\ge3$, one of $W\cap X$, $W\cap Y$ has at least two elements, say $W\cap Y$. Then no $c\in W$ satisfies $W\cap Y\subseteq\{c\}$, so $W\cap X\subseteq\{c\}$ for every $c\in W$. Taking $c\in W\cap Y$ gives $W\cap X=\emptyset$, a contradiction. So $W$ is $X$ or $Y$, and $W'$ is the other one. The same alternative shows that a vertex $c\in W=X$ has no neighbour in $Y$, and similarly in the case $W=Y$. So there are no edges between $X$ and $Y$, and by the degree bound $X$ and $Y$ are cliques. Let $z_X$ be the vertex of $Z$ with neighbourhood $X$ in $D$, and $z_Y$ the other one. In the tree with root edge $xy$, let $x$ have two children $f,g\in X$, and let $f$ take the $k-1$ vertices of $(X\setminus\{f,g\})\cup\{z_X\}$. Do the same for $y,Y,z_Y$. As $k-1$ is even, this is an OST.
+
+\emph{(II) Some $c$ lies in $W\cap W'$.} As (O1) does not occur, no vertex of $D$ has neighbours in both $X$ and $Y$. As (O2) does not occur, $W\setminus\{c\}$ is contained in $X$ or in $Y$, and so is $W'\setminus\{c\}$. Both sets have at least $k-1\ge2$ elements.
+\begin{itemize}
+\item \emph{They lie on different sides.} By symmetry let $c\in X$ and $W\setminus\{c\}\subseteq X$, $W'\setminus\{c\}\subseteq Y$. Then $W=X$ and $|W|=k$, so $z\sim z'$. If $c$ had a neighbour $p\in X$, let $c$ take $z',p$ and let $z'$ take $z$ and some $q\in W'\setminus\{c\}\subseteq Y$; this is (O3). If $c$ had a neighbour $p\in Y$, let $c$ take $z,p$ and let $z$ take $z'$ and some $q\in W\setminus\{c\}\subseteq X$; this is (O3) again. So $c$ has no neighbour in $D$. But $c$ has at least $k-2\ge1$ of them, a contradiction.
+\item \emph{They lie on the same side, and $c$ on the other.} Let $W\setminus\{c\},W'\setminus\{c\}\subseteq X$ and $c\in Y$. As $|X|=k$, these two sets have at least $k-2\ge1$ common elements. Let $c^*$ be one. Then $c^*$ is adjacent to $z$ and $z'$, and $z$ is adjacent to $c\in Y$ and to some element of $X\setminus\{c^*\}$. This is (O2), a contradiction.
+\item \emph{They and $c$ lie on the same side.} Let this side be $X$. Then $W=W'=X$ and $z\sim z'$. If some $c'\in X$ had a neighbour $p\in Y$, then with some $q\in X\setminus\{c'\}$ we would have (O3). So there are no edges between $X$ and $Y$. A vertex $b\in Y$ is adjacent neither to $z$ nor to $z'$, so $N_S(b)\subseteq Y\setminus\{b\}$ has at most $k-1$ elements, contrary to $d_S(b)\ge k$.\qedhere
+\end{itemize}
+\end{proof}
+
+From now on we may assume that $k_x>k_y$ or $\zeta=0$. If $k_x>k_y$, then every $z\in Z$ has at least $k_x-k_y\ge1$ neighbours in $X$, and any two vertices of $Z$ have at least $2k_x-(k_x+k_y)=k_x-k_y\ge1$ common neighbours in $D$. ``\emph{Pair the rest}'' means: split the vertices of $Z$ that have no place yet, always an even number, into pairs, and hang each pair on a common neighbour in $D$. These vertices become leaves, and the parities of all numbers of children stay the same.
+
+\paragraph{A6a: $k_x$ and $k_y$ even.} Then $\zeta$ is even. Pair the rest in the double star. This is an OST.
+
+\paragraph{A6b: $k_x$ and $k_y$ odd.} Then both are at least $3$, and $\zeta$ is even. If some $u\in D$ has neighbours $p\in X$ and $q\in Y$, let $u$ take $p$ and $q$ and pair the rest. This is an OST. So assume that
+\begin{equation}\label{eq:noboth}
+\text{no vertex of $D$ has both a neighbour in $X$ and a neighbour in $Y$.}
+\end{equation}
+
+\emph{Let $\zeta=0$.} If $X$ and $Y$ are independent, then $G$ is bipartite with parts $X\cup\{y\}$ and $Y\cup\{x\}$, both even.
+
+Suppose that $X$ contains an edge, and let $I$ be the set of vertices of $X$ that have a neighbour in $X$. By~\eqref{eq:noboth} they have no neighbour in $Y$. All neighbours of $i\in I$ in $S$ lie in $I$, and by~\eqref{eq:deg} there are at least $k_x-2$ of them. So $|I|\ge k_x-1$. If $I=X$, there is no edge between $X$ and $Y$, and $xy$ is a bridge whose deletion leaves components with vertex sets $X\cup\{x\}$ and $Y\cup\{y\}$, both even. Otherwise $X\setminus I=\{a_0\}$. The vertex $a_0$ has no neighbour in $X$, and $d_S(a_0)\ge k_x-2\ge1$, so $a_0\sim b$ for some $b\in Y$. By~\eqref{eq:noboth} $b$ has no neighbour in $Y$, and the vertices of $I$ have none in $Y$, so $N_S(b)=\{a_0\}$. By~\eqref{eq:deg}, $k_y-2\le1$, so $k_y=3$. For $i\in I$ we have $a_0\not\sim i$, $d(a_0)\le1+3$ and $d(i)\le1+(k_x-2)$. So $d(a_0)+d(i)\le k_x+3=s=n-2$. Hence equality holds, and $a_0$ is adjacent to all of $Y$. By~\eqref{eq:noboth} the vertices of $Y$ have no neighbour in $Y$, and so each has degree $2$. Two of them are nonadjacent with degree sum $4<n-2$, a contradiction.
+
+Suppose that $Y$ contains an edge, and let $J$ be the set of vertices of $Y$ with a neighbour in $Y$. In the same way $|J|\ge k_y-1$, and if $J=Y$, then $xy$ is a bridge of the even type. Otherwise $Y\setminus J=\{b_0\}$, and $b_0$ has a neighbour $a\in X$ because $d_S(b_0)\ge k_y-2\ge1$. By~\eqref{eq:noboth} $a$ has no neighbour in $X$, and vertices of $J$ have none in $X$, so $N_S(a)=\{b_0\}$. By~\eqref{eq:deg}, $k_x-2\le1$, so $k_y\le k_x\le3$ and $s\le6$, a contradiction.
+
+\emph{Let $\zeta\ge2$.} Then $k_x>k_y$, so $k_x\ge k_y+2$. Every $z\in Z$ has at least two neighbours in $X$, and any two vertices of $Z$ have at least two common neighbours in $D$.
+
+Suppose first that some $z\in Z$ has a neighbour $q\in Y$. Take $z'\in Z\setminus\{z\}$, a common neighbour $u\ne q$ of $z$ and $z'$ in $D$, and $p\in N(z)\cap X$ with $p\ne u$. Let $u$ take $z,z'$, let $z$ take $p,q$, and pair the rest. This is an OST.
+
+Otherwise $N(z)\cap D\subseteq X$ for all $z\in Z$, and as this set has at least $k_x$ elements, it equals $X$. Each $z$ misses all of $Y$, and $m(z)\le k_y$, so $Z$ is a clique. If some $a\in X$ is adjacent to some $b\in Y$, take $z\ne z'$ in $Z$ and $p\in X\setminus\{a\}$; let $a$ take $b,z$, let $z$ take $z',p$, and pair the rest. This is an OST. Otherwise there are no edges from $Y$ to $X\cup Z$, and $xy$ is a bridge. Its deletion leaves the component on $Y\cup\{y\}$, which is even.
+
+\paragraph{A6c: exactly one of $k_x,k_y$ is odd.} Then $\zeta$ is odd, in particular $\zeta\ge1$ and $k_x>k_y$. Let $P\in\{X,Y\}$ be the set of odd size, and let $U$ be the set of vertices of $D$ that have a neighbour in $Z$. As a vertex of $Z$ has at least $k_x$ neighbours in $D$, $|U|\ge k_x$. If some $u\in U$, with $u\sim z\in Z$, has a neighbour $p\in P$, let $u$ take $z$ and $p$, and pair the remaining $\zeta-1$ vertices. This is an OST. So assume that
+\begin{equation}\label{eq:UP}
+\text{no vertex of $U$ has a neighbour in $P$.}
+\end{equation}
+
+\medskip\noindent\emph{Case $P=X$.} Here $k_x\ge3$ is odd and $k_y\ge2$ is even. As $|U|\ge k_x>k_y$, some $a\in X$ lies in $U$. By~\eqref{eq:UP}, $N_S(a)\subseteq Y\cup Z$, so $\zeta+k_x-2\le\zeta+k_y$. By parity $k_y=k_x-1$. If some $a\in X$ were not in $U$, it would have no neighbour in $Z$, and by~\eqref{eq:UP} none in $U$. Then
+\[d_S(a)\le|D\setminus U|-1\le k_y-1=k_x-2<\zeta+k_x-2,\]
+contrary to~\eqref{eq:deg}. So $X\subseteq U$, and $X$ is independent by~\eqref{eq:UP}. By~\eqref{eq:miss} each $a\in X$ misses at most $k_y+1=k_x$ vertices of $S$. As it misses the $k_x-1$ other vertices of $X$, it misses at most one vertex of $Y\cup Z$. By~\eqref{eq:UP} a vertex of $U\cap Y$ is missed by all of $X$, so $|U\cap Y|\le1$.
+\begin{itemize}
+\item \emph{$U\cap Y=\{b_0\}$.} Let $z\in Z$ be a neighbour of $b_0$. Every vertex of $X$ is adjacent to all of $Z$ and of $Y\setminus\{b_0\}$. Take $a\ne p$ in $X$ and $b_1\in Y\setminus\{b_0\}$. Let $a$ take $z,b_1$, let $z$ take $b_0,p$, and pair the rest. Then $x$ has $k_x-1$ and $y$ has $k_y-2$ children, and this is an OST.
+\item \emph{$U=X$.} Then $N(z)\cap D=X$ for all $z\in Z$. As $m(z)\le k_y$ and $z$ misses $Y$, $Z$ is a clique. If $\zeta\ge3$, take $a\ne p$ in $X$ and distinct $z_1,z_2,z_3\in Z$; let $a$ take $z_1,z_2$, let $z_1$ take $z_3,p$, and pair the rest. This is an OST. Let $\zeta=1$ and $Z=\{z\}$. If $Y$ is independent, then $G$ is bipartite with parts $X\cup\{y\}$ and $Y\cup\{x,z\}$, both even. Otherwise let $b\sim b'$ in $Y$. If both had at most one neighbour in $X$, at least $2(k_x-1)$ pairs between $X$ and $Y$ would be nonadjacent. But there are at most $k_x$ such pairs, one for each vertex of $X$, and $2(k_x-1)>k_x$. So one of them, say $b$, has two neighbours $a\ne p$ in $X$. Let $a$ take $z,b$ and let $b$ take $b',p$. Then $x$ has $k_x-1$ and $y$ has $k_y-2$ children, and this is an OST.
+\end{itemize}
+
+\noindent\emph{Case $P=Y$.} Here $k_y\ge3$ is odd and $k_x\ge4$ is even. By~\eqref{eq:UP} no vertex of $U$ has a neighbour in $Y$.
+\begin{itemize}
+\item \emph{There is $b\in Y\setminus U$.} Then $b$ has no neighbour in $Z$ and none in $U$, so
+\[\zeta+k_y-2\le d_S(b)\le|D\setminus U|-1=k_x+k_y-|U|-1\le k_y-1 .\]
+So $\zeta=1$, and then equality holds throughout: $|U|=k_x$ and $d_S(b)=k_y-1$. Let $Z=\{z\}$ and $t=|U\cap Y|$; we have $t\le k_y-1\le k_x-2$. If $t=0$, then $U=X$, and by~\eqref{eq:UP} and the definition of $U$ there are no edges from $Y$ to $X\cup Z$. So $xy$ is a bridge, and its deletion leaves the component on $Y\cup\{y\}$, which is even. Suppose that $t\ge1$ and let $q\in U\cap Y$. By~\eqref{eq:UP}, $q$ has no neighbour in $Y$, and in particular $q\not\sim b$; and no vertex of $X\cap U$ is adjacent to $q$. So $N_S(q)\subseteq\{z\}\cup(X\setminus U)$. As $|X\setminus U|=k_x-(k_x-t)=t$, we get $d(q)\le2+t$, while $d(b)=1+(k_y-1)=k_y$. Hence $2+t+k_y\ge n-2=k_x+k_y+1$, so $t\ge k_x-1$, a contradiction.
+\item \emph{$Y\subseteq U$.} By~\eqref{eq:UP}, $Y$ is independent. Choose $q\in Y$ and $z\in Z$ with $z\sim q$. The vertex $z$ has at least $k_x-k_y\ge1$ neighbours in $X$.
+
+Suppose it has two, $u$ and $p'$. As $u\in U$, $N_S(u)\subseteq Z\cup X$, so by~\eqref{eq:deg} $u$ has at least $k_x-2\ge2$ neighbours in $X$. Choose one, $p\ne p'$. Let $u$ take $z,p$, let $z$ take $q,p'$, and pair the rest. Then $x$ has $k_x-2$ and $y$ has $k_y-1$ children, and this is an OST.
+
+Suppose that $z$ has exactly one neighbour $u$ in $X$. As $z$ has at least $k_x$ neighbours in $D$, $1+k_y\ge k_x$. So $k_y=k_x-1$, and $z$ is adjacent to all of $Y$. If some $q'\in Y$ has a neighbour $p\in X$ with $p\ne u$, take $q''\in Y\setminus\{q'\}$; let $q'$ take $z,p$, let $z$ take $u,q''$, and pair the rest. Then $x$ has $k_x-2$ and $y$ has $k_y-1$ children, and this is an OST. Otherwise no vertex of $X$ except possibly $u$ has a neighbour in $Y$. But $u\in U$ has none by~\eqref{eq:UP}. So for $b\in Y$ we have $N_S(b)\subseteq Z$ and $\zeta\ge\zeta+k_y-2$, contrary to $k_y\ge3$.
+\end{itemize}
+This completes the proof of Lemma~\ref{lem:A}.\hfill$\square$
+
+\section{Every edge lies in a triangle}\label{sec:tri}
+\begin{lemma}\label{lem:B}
+If every edge of $G$ lies in a triangle, then $G$ has an OST.
+\end{lemma}
+\begin{proof}
+Suppose that $G$ has no OST. Let $T$ be an odd tree in $G$ with the maximum number of vertices. We use new notation: $S=V(T)$, $R=V(G)\setminus S$, $s=|S|$ and $r=|R|$. Both $s$ and $r$ are even, and $s,r\ge2$. For $u\in S$ let $d_R(u)$ be the number of neighbours of $u$ in $R$. Then
+\begin{equation}\label{eq:dR}
+d_R(u)\le1\qquad(u\in S),
+\end{equation}
+since two neighbours in $R$ could be attached to $u$ as leaves. For $v\in R$ let $s_v$ be the number of neighbours of $v$ in $S$. By~\eqref{eq:dR}, $\sum_{v\in R}s_v\le s$. For $u\in S$ let $m(u)$ be the number of other vertices of $S$ that $u$ misses, and for $v\in R$ let $m(v)$ be the number of other vertices of $R$ that $v$ misses. For nonadjacent $u\in S$ and $v\in R$ the hypothesis reads $(s-1-m(u)+d_R(u))+(s_v+r-1-m(v))\ge s+r-2$, that is,
+\begin{equation}\label{eq:SR}
+m(u)+m(v)\le s_v+d_R(u).
+\end{equation}
+
+Let $b\in R$ have a neighbour $a\in S$, and let $a'$ be the third vertex of a triangle on $ab$. By~\eqref{eq:dR}, $a'\in S$. So $b\sim a$, $b\sim a'$ and $a\sim a'$. We call $aa'$ a \emph{base} of $b$. In particular $s_b\ge2$.
+
+\begin{claim}\label{cl:M}
+If $aa'$ is a base of $b$, and $G[S]$ has an OST containing $aa'$, then $b$ has no neighbour in $R$.
+\end{claim}
+\noindent Indeed, let $b\sim v\in R$. In the OST of $G[S]$ replace $aa'$ by the path $a\,b\,a'$ and add the edge $bv$. The result is an odd tree with $s+2$ vertices, a contradiction.
+
+\paragraph{B1: $r=2$.} Let $R=\{x,y\}$; then $s=n-2\ge8$. If $x\sim y$, a triangle on $xy$ has its third vertex in $S$, contrary to~\eqref{eq:dR}. So $x\not\sim y$ and $d(x)+d(y)\ge n-2=s$. By~\eqref{eq:dR} it follows that $S$ is the disjoint union of $X=N(x)$ and $Y=N(y)$. Their sizes $k_x,k_y$ have the same parity. As $G$ is connected, neither is empty. A triangle on $xa$ with $a\in X$ has its third vertex in $X$, so every vertex of $X$ has a neighbour in $X$, and likewise for $Y$. In particular $k_x,k_y\ge2$. As $G$ is connected, there are $a\in X$ and $b\in Y$ with $a\sim b$. Since $a\not\sim y$, $1+d_S(a)+k_y\ge s$, so every vertex of $X$ has at least $k_x-1$ neighbours in $S$. Let $T_0$ be the spanning tree of $G$ that consists of all edges at $x$, all edges at $y$, and $ab$.
+
+\emph{Let $k_x,k_y$ be even.} Then exactly $x,y,a,b$ have even degree in $T_0$. Take $p\in N(a)\cap X$ and $q\in N(b)\cap Y$. Replace $xp$ by $ap$ and $yq$ by $bq$. The result is an OST, a contradiction.
+
+\emph{Let $k_x,k_y$ be odd.} Then $k_x,k_y\ge3$, and only $a,b$ have even degree in $T_0$. Let $c$ be the third vertex of a triangle on $ab$. As $a\not\sim y$ and $b\not\sim x$, $c$ lies in $S$, and by symmetry we may assume that $c\in X$. If $a$ has a neighbour $p\in X$ with $p\ne c$, replace $xp$ by $ap$ and $xc$ by $bc$. Then $x$ has lost two edges, $a$ and $b$ have degree $3$, and we have an OST, a contradiction. So $N(a)\cap X=\{c\}$. The same argument with $a$ and $c$ exchanged gives $N(c)\cap X=\{a\}$. Suppose that $b'\in N(a)\cap Y$ and $b'\ne b$. If $b$ has a neighbour $q\in Y$ with $q\ne b'$, replace $yb'$ by $ab'$ and $yq$ by $bq$, which gives an OST, a contradiction. So $N(b)\cap Y=\{b'\}$, because $b$ has a neighbour in $Y$. Hence there is at most one such $b'$, and $|N(a)\cap Y|\le2$. Now $k_x-1\le d_S(a)\le1+2$, so $k_x=3$. Let $X=\{a,c,e\}$. By what was shown, $e$ is adjacent neither to $a$ nor to $c$, so $e$ has no neighbour in $X$, a contradiction.
+
+\paragraph{B2: $r\ge4$, and $R_0=\{v\in R:s_v=0\}$ is not empty.} For $v_0\in R_0$ and every $u\in S$, \eqref{eq:SR} gives $m(v_0)+m(u)\le d_R(u)\le1$.
+
+Suppose that $m(v_0)=1$ for some $v_0\in R_0$. Then $m(u)=0$ for all $u\in S$, so $G[S]$ is complete. Each of its edges lies in a spanning star of $G[S]$, which has $s-1$ edges and is an OST of $G[S]$. By Claim~\ref{cl:M}, no vertex of $R\setminus R_0$ has a neighbour in $R$. So no vertex of $R_0$ has a neighbour outside $R_0$, and $G$ is not connected, a contradiction.
+
+So $m(v_0)=0$ for all $v_0\in R_0$; that is, each $v_0\in R_0$ is adjacent to all other vertices of $R$. As $G$ is connected, there is some $b\in R\setminus R_0$. Let $aa'$ be a base of $b$ and let $v_0\in R_0$. The star with centre $v_0$ and leaves $R\setminus\{v_0\}$, together with the edges $ba,ba'$, is an odd tree with $r+2$ vertices. By the maximality of $T$, $s\ge r+2\ge6$. As $m(u)\le1$ on $S$, $\delta(G[S])\ge s-2\ge s/2$. In an exceptional graph of Theorem~\ref{thm:edge} at least $s-2$ vertices miss $s/2-1\ge2$ vertices, so $G[S]$ is not exceptional. Hence $aa'$ lies in an OST of $G[S]$. As $b\sim v_0$, this contradicts Claim~\ref{cl:M}.
+
+\paragraph{B3: $r\ge4$, and $s_v\ne0$ for all $v\in R$.} Then $s_v\ge2$ for all $v\in R$, and $s\ge\sum_vs_v\ge2r\ge8$. Let $v_1,v_2$ be vertices of $R$ with the two smallest values, $s_{v_1}\le s_{v_2}$. Then
+\[s_{v_1}\le\frac sr\le\frac s4,\qquad s_{v_2}\le\frac{s-s_{v_1}}{r-1}\le\frac{s-2}3 .\]
+Let $u\in S$. If $u\not\sim v_1$, then $m(u)\le s/4+1$ by~\eqref{eq:SR}. If $u\sim v_1$, then $u\not\sim v_2$ by~\eqref{eq:dR}, and $m(u)\le(s-2)/3+1$. As $s\ge8$, both bounds are at most $s/2-1$, so $\delta(G[S])\ge s/2$. For $s>8$ both are smaller than $s/2-1$.
+
+\emph{Suppose that $G[S]$, with some edge of it, is an exception in Theorem~\ref{thm:edge}.} Then some vertex of $S$ misses $s/2-1$ vertices of $S$, so $s=8$. Hence $r=4$, $s_v=2$ for all $v\in R$, and $d_R(u)=1$ for all $u\in S$. As $4\mid8$, $G[S]\cong K_{4,4}$. Each of the $16$ edges of $G[S]$ lies in a triangle of $G$. As $G[S]$ is bipartite, the third vertex $v$ of this triangle is in $R$, and the ends of the edge are the only two neighbours of $v$ in $S$. So each $v\in R$ serves only one edge, and at most $4$ of the $16$ edges lie in triangles, a contradiction.
+
+\emph{Otherwise} every edge of $G[S]$ lies in an OST of $G[S]$. Every $b\in R$ has a base, so by Claim~\ref{cl:M} it has no neighbour in $R$. So $R$ is independent, and for $v\ne v'$ in $R$
+\[s_v+s_{v'}\ge n-2=s+r-2>s\ge\sum_{w\in R}s_w,\]
+a contradiction.
+\end{proof}
+
+Lemmas~\ref{lem:A} and~\ref{lem:B} together prove Theorem~\ref{thm:ost}.
+
+\section{Lean and other checks}
+Nothing in this paper has been formalised:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Result & Proved in Lean\\\midrule
+Theorem~\ref{thm:ost} (both directions) & not at all\\
+Theorem~\ref{thm:edge} & not at all\\
+Lemmas~\ref{lem:A}, \ref{lem:special} and~\ref{lem:B} & not at all\\\bottomrule
+\end{tabular}
+\end{center}
+The first separate session that read the case analysis found two incomplete justifications and one vacuous case in the original draft, which are repaired here. The proof notes, the programs and the report of a separate check are in \nolinkurl{conjectures/odd-spanning-trees/} of the accompanying repository (\url{https://github.com/ajshedivy/math-problems}), the last in the subfolder \nolinkurl{check}. Two further programs, \texttt{ost2.cpp} and \texttt{btest.py}, are in \nolinkurl{papers/odd-spanning-trees/check/}. The following computations were made with programs written for the checks.
+\begin{itemize}
+\item All $1\,461\,141$ connected graphs of order $10$ that satisfy the degree-sum condition, up to isomorphism: exactly $3$ have no OST, one of the even bipartite and two of the even bridge type. Three separately written programs agree.
+\item Order $8$: exactly one graph satisfies the hypothesis, has no OST, and is of neither type, in agreement with~\cite[Remark~2.3]{CZL}. (Two programs.)
+\item Theorem~\ref{thm:edge}: all graphs with $\delta\ge n/2$ for $n=4,6,8,10$, with every edge: no discrepancy.
+\item Orders $12$, $14$ and $16$: about $15.1$ million random graphs of neither type, edge-minimal under the hypothesis, all have an OST. This is a sample, with repetitions likely, not an exhaustive check.
+\item The constructions in the proofs of Theorem~\ref{thm:edge} and Lemma~\ref{lem:special} were run as algorithms for $n=4,\dots,18$ and $n=10,\dots,20$, every tree being validated. For Lemma~\ref{lem:A} and case~B1 this was done on random graphs for $n=10,12,14,16$. Cases B2 and B3 were not run as algorithms. Their inequalities (\texttt{btest.py}: the bound $m(v_0)+m(u)\le1$ in B2 and the bounds on $m(u)$ in B3) were tested on about $10\,700$ random graphs with $r=4$ and $s=6,8,10$ that satisfy~\eqref{eq:dR} and in which every edge between $R$ and $S$ lies in a triangle, without a failure.
+\item Lemmas~\ref{lem:special} and~\ref{lem:B}, tested as statements (\texttt{ost2.cpp}): $41\,500$ random edge-minimal graphs of the form in Lemma~\ref{lem:special} with $n=10,12,14$, and $31\,000$ random graphs with every edge in a triangle, minimal under this and the hypothesis, with $n=10,12,14$. There was no exception. For $n=10$, Lemma~\ref{lem:B} is also covered by the exhaustive check.
+\end{itemize}
+
+\section{Related work}
+Theorem~\ref{thm:edge} is due to Chen, Zhang and Li~\cite{CZL}; the proof given here was written by a session that had not read theirs. Zheng and Wu~\cite{ZW} show that $\delta(G)\ge n/2+1$ implies an odd spanning tree. Loevseth~\cite{Loe} shows that under degree sum at least $n+1$ any non-empty vertex set of even size can be prescribed as the set of vertices of degree $1$ or $3$ in a spanning tree whose other vertices have degree $2$; this gives an odd spanning tree, but under a stronger condition, where no exceptions occur. A public repository~\cite{Rep63} treats Problem~6.3 of~\cite{CZL}, and neither its README nor its search record mentions Problem~6.1. We found no earlier answer to Problem~6.1.
+
+
+\emph{How we searched.} The searches covered the web, arXiv, OpenAlex, GitHub and several public collections of machine-generated mathematics. MathSciNet, zbMATH and Google Scholar were not searched. The source was four days old when this was written, so parallel work on the same question is likely, and finding nothing is weak evidence.
+
+\section{Limits and open points}
+\begin{itemize}
+\item No human mathematician has reviewed the proof. A long case analysis that is not formalised needs this more than most.
+\item All source papers were read through tools that return extracted text or short quotations, not as page images. A human reader should compare Problem~6.1, Theorem~2.4 and Remark~2.3 of~\cite{CZL} with the published PDF.
+\item For even $n\ge12$ the computations are samples; only $n=10$ was checked exhaustively.
+\item We did not look at whether the bound $n-2$ can be lowered if further exceptional graphs are allowed.
+\end{itemize}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\newcommand{\note}[1]{\ \emph{[#1]}}
+
+\bibitem{CZL} H.~Chen, G.~Zhang, J.~Li, \emph{Extremal and structural results on odd spanning trees}, arXiv:2612.42630 (26 December 2026). \note{Source of Problem 6.1, Theorems 2.2 and 2.4 and Remark 2.3. Title, authors and date confirmed from the OpenAlex record; the arXiv abstract page could not be opened, because of a limit of the reading tool.}
+
+\bibitem{Loe} Z.~Loevseth, \emph{Spanning trees with prescribed odd vertices under Ore's condition}, 27 December 2026, \url{https://hexagonmath.org/2612.09657}. \note{A neighbouring result under degree sum at least $n+1$.}
+
+\bibitem{Rep63} \emph{chen-zhang-li-odd-spanning-trees-lean4}, public repository, \url{https://github.com/2217173240/chen-zhang-li-odd-spanning-trees-lean4}. \note{On Problem 6.3 of \cite{CZL}; its README and its search record were read, not its proofs.}
+
+\bibitem{ZW} J.~Zheng, B.~Wu, \emph{Odd spanning trees of a graph}, arXiv:2503.17676 (2025). \note{Minimum degree at least $n/2+1$ gives an odd spanning tree.}
+
+\end{thebibliography}
+\end{document}

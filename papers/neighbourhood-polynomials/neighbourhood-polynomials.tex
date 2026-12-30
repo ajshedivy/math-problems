@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\hypersetup{pdftitle={The roots of neighbourhood polynomials are dense in the complex plane: an independent proof}}
+\title{The roots of neighbourhood polynomials are dense\\ in the complex plane: an independent proof}
+\begin{document}
+\maketitle
+\begin{abstract}
+Brown and Nowakowski (2008) asked whether the roots of neighbourhood polynomials of graphs are dense in $\C$. According to its abstract, this was answered in the affirmative by D.~Day's MSc thesis \emph{On the Neighbourhood Polynomial} (Dalhousie University, issued 7 April 2017, \url{https://dalspace.library.dal.ca/handle/10222/72816}), so the result is known. We could not open the thesis itself. We give a short complete proof, found independently. It takes disjoint unions of many copies of a few explicit graphs: stars for the region $|x+1|>1$, and $K_2$, $P_3$, incidence graphs of projective planes and one further bipartite family for the disc $|x+1|<1$. We cannot say how it compares with the proof in the thesis.
+\end{abstract}
+\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic).
+A separate session of the same AI checked the proof line by line and expanded it into this paper. The whole paper was then read once more by another separate session of the same AI, which also ran its own numerical tests. No human mathematician has reviewed it. Nothing here has been checked by a proof assistant.
+\end{minipage}}\end{center}
+
+\section{The question and the result}
+All graphs are finite and simple, have at least one vertex, and may be disconnected. Call a set $U\subseteq V(G)$ a \emph{face} of $G$ if some vertex of $G$ is adjacent to every vertex of $U$; the empty set is always a face. The \emph{neighbourhood polynomial} of $G$ is
+\[N_G(x)=\sum_{U\text{ a face of }G}x^{|U|}.\]
+It was introduced by Brown and Nowakowski \cite{BN}, who write $\mathrm{neigh}_G$. They prove:
+\begin{quote}
+``The closure of the roots of neighbourhood polynomials contains the complex plane except possibly for the unit disc centered at $z=-1$.'' \cite[Theorem 8]{BN}
+\end{quote}
+They write ``we conjecture that the roots are dense in the complex plane'', and ask:
+\begin{quote}
+``Is the closure of the roots of neighbourhood polynomials the entire complex plane $\C$?'' \cite[Problem 1]{BN}
+\end{quote}
+
+\begin{theorem}\label{thm:main}
+The set of all complex roots of the polynomials $N_G$, where $G$ runs over all graphs, is dense in $\C$.
+\end{theorem}
+
+\noindent\textbf{Who proved it.} The abstract of Day's thesis \cite{Day} says that it determines the closures of the roots, ``finding the negative real line for the real roots and the complex plane for the complex roots''. That is Theorem~\ref{thm:main}, nine years before this note. We add nothing to the statement. What is offered here is a self-contained proof that can be read in a few minutes, together with programs that test its formulas.
+
+\section{Two tools}
+Let $G$ be a graph with at least one edge and put
+\[e_G(x)=\frac{N_G(x)-1}{x}.\]
+The constant term of $N_G$ is $1$, so $e_G$ is a polynomial, and $e_G(0)$ is the number of non-isolated vertices of $G$; in particular $e_G(0)>0$. A non-empty face of a disjoint union $G\cup H$ has a common neighbour, so it lies in $V(G)$ or in $V(H)$. Hence $N_{G\cup H}=N_G+N_H-1$ \cite[Lemma 3]{BN}, that is,
+\begin{equation}\label{eq:add}
+e_{G\cup H}=e_G+e_H .
+\end{equation}
+
+We say that finitely many complex numbers $v_1,\dots,v_s$ \emph{positively span} $\C$ if every complex number is a combination $\sum c_iv_i$ with real $c_i\ge0$. Their \emph{margin} is
+\[\mu(v_1,\dots,v_s)=\min_{|w|=1}\ \max_{1\le i\le s}\re(\overline{w}v_i),\]
+where the minimum exists because the maximum is a continuous function of $w$.
+
+\begin{lemma}\label{lem:cone}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $v_1,\dots,v_s$ positively span $\C$ if and only if $\mu(v_1,\dots,v_s)>0$.
+\item If $|v_i'-v_i|\le\varepsilon$ for all $i$, then $\mu(v_1',\dots,v_s')\ge\mu(v_1,\dots,v_s)-\varepsilon$.
+\item If $c_1,\dots,c_s>0$ and $c_1v_1,\dots,c_sv_s$ positively span $\C$, then so do $v_1,\dots,v_s$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Suppose the $v_i$ positively span $\C$, and let $|w|=1$. Write $w=\sum c_iv_i$ with $c_i\ge0$. Then $1=\re(\overline ww)=\sum c_i\re(\overline wv_i)$, so $\re(\overline wv_i)>0$ for some $i$. Thus the maximum is positive for each $w$, and so is its minimum over the circle.
+Conversely, suppose that the set $K$ of all combinations with $c_i\ge0$ is not $\C$. $K$ is a finitely generated convex cone, hence closed. Take $z\notin K$, let $p$ be the point of $K$ nearest to $z$, and put $w=(z-p)/|z-p|$. For each $i$ and each $t>0$ the point $p+tv_i$ is in $K$, so $|z-p-tv_i|\ge|z-p|$. Squaring, dividing by $t$ and letting $t\to0$ gives $\re(\overline{(z-p)}\,v_i)\le0$. Hence $\max_i\re(\overline wv_i)\le0$ and $\mu\le0$.
+
+(b) holds since $\re(\overline wv_i')\ge\re(\overline wv_i)-\varepsilon$ when $|w|=1$, and (c) is clear from the definition.
+\end{proof}
+
+\begin{lemma}\label{lem:hurwitz}
+Let $x_0\ne0$, and let $G_1,\dots,G_s$ be graphs with at least one edge such that $e_{G_1}(x_0),\dots,e_{G_s}(x_0)$ positively span $\C$. Then every neighbourhood of $x_0$ contains a root of $N_G$ for some disjoint union $G$ of copies of $G_1,\dots,G_s$.
+\end{lemma}
+\begin{proof}
+Write $e_i=e_{G_i}$. Since the numbers $e_i(x_0)$ positively span $\C$, we can write $-\sum_ie_i(x_0)=\sum_ic_ie_i(x_0)$ with $c_i\ge0$. With $a_i=1+c_i>0$ this says
+\[\sum_{i=1}^sa_ie_i(x_0)=0 .\]
+Put $F=\sum_ia_ie_i$. It is not the zero polynomial, because $F(0)=\sum_ia_ie_i(0)>0$. For each positive integer $q$ choose positive integers $m_i=m_i(q)$ with $m_i/q\to a_i$ as $q\to\infty$, for example $m_i=\lceil qa_i\rceil$, and let $G^{(q)}$ be the disjoint union of $m_i$ copies of $G_i$, $i=1,\dots,s$. By \eqref{eq:add},
+\[\frac{N_{G^{(q)}}(x)}q=\frac1q+x\sum_{i=1}^s\frac{m_i}q\,e_i(x)\ \longrightarrow\ xF(x)\qquad(q\to\infty),\]
+uniformly on every compact subset of $\C$. The limit is a nonzero polynomial that vanishes at $x_0$. By Hurwitz's theorem, every sufficiently small disc around $x_0$ contains a root of $N_{G^{(q)}}$ for all large $q$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+The polynomials $N_G$ have real coefficients, so the closure $R$ of the set of all their roots is closed under complex conjugation. The set of $x$ with $\im x>0$ and $|x+1|\ne1$, together with its complex conjugate, is dense in $\C$. So it suffices to show that $x_0\in R$ whenever
+\[\im x_0>0,\qquad |y_0|\ne1,\qquad\text{where } y_0=1+x_0 .\]
+Fix such an $x_0$. By Lemma~\ref{lem:hurwitz} we only have to find finitely many graphs $G_i$ for which the numbers $e_{G_i}(x_0)$ positively span $\C$. Below, $y$ always stands for $1+x$; note that $\sum_{U\subseteq W}x^{|U|}=y^{|W|}$ for a finite set $W$.
+
+\subsection{\texorpdfstring{The region $|x+1|>1$: stars}{The region |x+1|>1: stars}}
+This region is covered by \cite[Theorem 8]{BN}; the following proof is included to keep the paper self-contained.
+
+For $d\ge1$ let $K_{1,d}$ be the star with $d$ leaves. Its faces are the sets of leaves and the set consisting of the centre, so $N_{K_{1,d}}(x)=y^d+x$ and
+\[e_{K_{1,d}}(x)=\frac{y^d-1}x+1 .\]
+Let $|y_0|>1$ and $t=\arg y_0$. As $\im y_0=\im x_0>0$, we have $0<t<\pi$. Put $u_d=\frac{|x_0|}{x_0}e^{\mathrm idt}$, a number of modulus $1$. Then
+\begin{equation}\label{eq:star}
+\left|\frac{|x_0|}{|y_0|^d}\,e_{K_{1,d}}(x_0)-u_d\right|=\left|\frac{|x_0|}{|y_0|^d}\Bigl(1-\frac1{x_0}\Bigr)\right|=\frac{|x_0-1|}{|y_0|^d}.
+\end{equation}
+Choose $D$ with $|x_0-1|/|y_0|^{D}\le\frac18$.
+
+\begin{claim} There are finitely many $d\ge D$ whose numbers $u_d$ have margin at least $\frac14$. \end{claim}
+\begin{proof}
+First let $t/2\pi$ be rational, equal to $a/n$ in lowest terms. Since $0<t/2\pi<\frac12$, we have $n\ge3$. For $d=D,D+1,\dots,D+n-1$ the numbers $e^{\mathrm idt}$ are all the $n$-th roots of unity, so the $u_d$ are the vertices of a regular $n$-gon inscribed in the unit circle. For $|w|=1$ some vertex makes an angle of at most $\pi/n\le\pi/3$ with $w$, so the margin is at least $\cos(\pi/3)=\frac12$.
+Now let $t/2\pi$ be irrational. Then the numbers $e^{\mathrm idt}$, $d\ge D$, are dense in the unit circle, and so are the $u_d$. Choose $d_1,d_2,d_3\ge D$ such that $u_{d_1},u_{d_2},u_{d_3}$ are within $\frac14$ of the three cube roots of unity. Those have margin $\frac12$, so by Lemma~\ref{lem:cone}(b) the margin of the $u_{d_j}$ is at least $\frac14$.
+\end{proof}
+
+By \eqref{eq:star} and Lemma~\ref{lem:cone}(b), the numbers $|x_0|\,|y_0|^{-d}e_{K_{1,d}}(x_0)$ for these $d$ have margin at least $\frac14-\frac18>0$. By Lemma~\ref{lem:cone}(a) and (c) the numbers $e_{K_{1,d}}(x_0)$ positively span $\C$, and Lemma~\ref{lem:hurwitz} gives $x_0\in R$.
+
+\subsection{\texorpdfstring{The disc $|x+1|<1$: four kinds of graphs}{The disc |x+1|<1: four kinds of graphs}}\label{sec:disc}
+Let $|y_0|<1$. Then $-2<\re x_0<0$. The four kinds of graphs are as follows.
+
+\paragraph{(1) The graph $K_2$.} The faces are the empty set and the two single vertices, so $N=1+2x$ and $e_{K_2}(x)=2$.
+
+\paragraph{(2) The path $P_3$ with three vertices.} The faces are $\emptyset$, the three single vertices, and the pair of end-vertices. So $N=1+3x+x^2$ and $e_{P_3}(x)=3+x$.
+
+\paragraph{(3) The graphs $H_p$, $p$ prime.} Let $H_p$ be the incidence graph of the projective plane over the field with $p$ elements: its vertices are the $p^2+p+1$ points and the $p^2+p+1$ lines, and a point is adjacent to the lines through it. Put $d=p+1$ and $h=2(p^2+p+1)$. Then $H_p$ has $h$ vertices, each of degree $d$. Two different points lie on exactly one common line, two different lines have exactly one common point, and a point and a line have no common neighbour as $H_p$ is bipartite. So a set of at least two vertices has at most one common neighbour, and for $j\ge2$ the number of faces of size $j$ is $h\binom dj$. There are $h$ faces of size $1$. Hence
+\[N_{H_p}(x)=1+hx+h\bigl(y^d-1-dx\bigr),\qquad \frac{e_{H_p}(x)}h=1-d+\frac{y^d-1}x .\]
+(This is also a case of \cite[Theorem 1]{BN}, a formula for all graphs without 4-cycles.) Since $|y_0|<1$, we have $|(y_0^d-1)/x_0|\le2/|x_0|$ for every $d$. Therefore
+\begin{equation}\label{eq:Hp}
+\frac{e_{H_p}(x_0)}{h\,d}\ \longrightarrow\ -1\qquad(p\to\infty).
+\end{equation}
+
+\paragraph{(4) The graphs $G_k$, $k\ge1$.} Let $[k]=\{1,\dots,k\}$. The graph $G_k$ is bipartite. One side consists of $3k$ \emph{symbols} $(i,a)$ with $i\in\{1,2,3\}$ and $a\in[k]$; the other side consists of the $k^3$ \emph{words} $w=(w_1,w_2,w_3)\in[k]^3$. The symbol $(i,a)$ is adjacent to the word $w$ if $w_i=a$. As the graph is bipartite, a non-empty face consists of symbols only or of words only.
+
+\emph{Sets of symbols.} A set of symbols has a common neighbour if and only if it contains at most one symbol $(i,a)$ for each $i$. So the sets of symbols that are faces, the empty set included, contribute $(1+kx)^3$.
+
+\emph{Non-empty sets of words.} For a set $T$ of symbols let $c(T)$ be the number of words adjacent to all symbols in $T$. For a symbol $\sigma$ let $\mathcal F_\sigma$ be the family of non-empty sets of words that are all adjacent to $\sigma$. The non-empty sets of words that are faces form the union of the families $\mathcal F_\sigma$. The members of $\bigcap_{\sigma\in T}\mathcal F_\sigma$ are the non-empty subsets of a set of $c(T)$ words, and they contribute $y^{c(T)}-1$. By inclusion--exclusion the union contributes
+\[\sum_{T\ne\emptyset}(-1)^{|T|+1}\bigl(y^{c(T)}-1\bigr).\]
+If $T$ contains two symbols with the same $i$, then $c(T)=0$ and the term is $0$. Otherwise $|T|=j\in\{1,2,3\}$ and $c(T)=k^{3-j}$, and there are $\binom3jk^j$ such sets $T$. So the sum equals
+\[3k\bigl(y^{k^2}-1\bigr)-3k^2\bigl(y^k-1\bigr)+k^3x .\]
+
+Altogether,
+\begin{equation}\label{eq:Gk}
+x\,e_{G_k}(x)=(1+kx)^3-1+3k\bigl(y^{k^2}-1\bigr)-3k^2\bigl(y^k-1\bigr)+k^3x .
+\end{equation}
+At $x=x_0$ the powers of $y_0$ have modulus at most $1$. So after division by $k^3$ the second and third groups of terms tend to $0$, while $\bigl((1+kx_0)^3-1\bigr)/k^3\to x_0^3$. Hence
+\begin{equation}\label{eq:Gklim}
+\frac{e_{G_k}(x_0)}{k^3}\ \longrightarrow\ \frac{x_0^3+x_0}{x_0}=1+x_0^2\qquad(k\to\infty).
+\end{equation}
+
+\paragraph{The four limits positively span $\C$.} Consider the numbers
+\[2,\qquad 3+x_0,\qquad -1,\qquad 1+x_0^2 .\]
+We have $\im(3+x_0)=\im x_0>0$. Since $\re x_0<0$, we also have $\im(1+x_0^2)=2\re x_0\,\im x_0<0$. Let $z\in\C$. If $\im z\ge0$, subtract the multiple of $3+x_0$ with coefficient $\im z/\im x_0\ge0$; the remainder is real, and so a non-negative multiple of $2$ or of $-1$. If $\im z<0$, do the same with $1+x_0^2$. So the four numbers positively span $\C$, and by Lemma~\ref{lem:cone}(a) they have a margin $\mu>0$.
+
+By \eqref{eq:Hp} and \eqref{eq:Gklim} we can choose a prime $p$ and an integer $k$ such that $e_{H_p}(x_0)/(hd)$ and $e_{G_k}(x_0)/k^3$ are within $\mu/2$ of $-1$ and $1+x_0^2$. By Lemma~\ref{lem:cone}(b), the four numbers
+\[e_{K_2}(x_0),\quad e_{P_3}(x_0),\quad \frac{e_{H_p}(x_0)}{hd},\quad \frac{e_{G_k}(x_0)}{k^3}\]
+have margin at least $\mu/2>0$. By Lemma~\ref{lem:cone}(a) and (c), the numbers $e_G(x_0)$ for $G=K_2,P_3,H_p,G_k$ positively span $\C$. Lemma~\ref{lem:hurwitz} gives $x_0\in R$. This completes the proof of Theorem~\ref{thm:main}. \qed
+
+\begin{remark}
+The graphs produced are disconnected. The definition and the union rule in \cite{BN} allow this. The proof says nothing about connected graphs.
+\end{remark}
+
+\section{Checks by computer}
+The proof does not depend on any computation, and nothing here is formalised in Lean. Three programs in the accompanying repository test it. The first, \nolinkurl{not-first/neighbourhood-polynomials/code/check_neigh.py}, was written with the proof. The second, \nolinkurl{papers/neighbourhood-polynomials/check/verify_neigh.py}, was written for this paper by a separate session of the same AI, without reusing code from the first. The second program
+\begin{itemize}[nosep]
+\item computes $N_G$ from the definition for $K_2$, $P_3$, $K_{1,d}$ ($d\le9$), $G_k$ ($k\le3$) and $H_p$ ($p\le7$), and finds the formulas above in every case;
+\item confirms the union rule on 200 random pairs of small graphs;
+\item for ten points $x_0$ takes an explicit disjoint union and proves in exact rational arithmetic that its neighbourhood polynomial has a root close to $x_0$.
+\end{itemize}
+The last item of this list uses that a polynomial $P$ of degree $n$ with roots $r_1,\dots,r_n$ satisfies $P'(z)/P(z)=\sum_j1/(z-r_j)$. So if $P(z)\neq0\ne P'(z)$, then some root is at distance at most $n\,|P(z)/P'(z)|$ from $z$. Table~\ref{tab:ex} lists the results. The unions are not claimed to be the smallest possible. In these examples three of the available graphs already suffice.
+
+The third program, \nolinkurl{papers/neighbourhood-polynomials/check/test_proof_choices.py}, was written by the session that read the paper last. At 20 random points inside the disc and 20 outside it takes graphs chosen as in the proof, rounds the weights $a_i$ to integers, and finds a root of $N_G$ within $10^{-3}$ of the point each time, by computing a winding number in floating-point arithmetic. This is a test, not a proof.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+$x_0$ & disjoint union & vertices & distance to a root \\ \midrule
+$-1+0.5\,\mathrm i$ & $10000\,K_2+1184\,H_2+1441\,G_2$ & 56750 & $\le2.1\cdot10^{-4}$\\
+$-1+0.1\,\mathrm i$ & $10000\,K_2+2281\,H_2+3174\,G_2$ & 96370 & $\le7.2\cdot10^{-4}$\\
+$-0.5+0.5\,\mathrm i$ & $10000\,P_3+1637\,H_2+1504\,G_3$ & 107062 & $\le7.2\cdot10^{-4}$\\
+$-1.5+0.5\,\mathrm i$ & $100000\,K_2+759\,H_5+560\,G_2$ & 254898 & $\le3.6\cdot10^{-4}$\\
+$-1+0.9\,\mathrm i$ & $10000\,K_2+620\,H_2+584\,G_2$ & 36856 & $\le3.2\cdot10^{-4}$\\
+$-0.1+0.1\,\mathrm i$ & $100000\,K_2+339\,H_5+1080\,G_6$ & 473738 & $\le1.2\cdot10^{-5}$\\
+$-1.9+0.1\,\mathrm i$ & $100000\,P_3+7880\,H_2+568\,G_2$ & 418272 & $\le1.4\cdot10^{-4}$\\ \midrule
+$1+\mathrm i$ & $100000\,K_{1,1}+3645\,K_{1,4}+243\,K_{1,9}$ & 220655 & $\le1.5\cdot10^{-4}$\\
+$-2+\mathrm i$ & $1000\,K_{1,2}+175\,K_{1,8}+25\,K_{1,11}$ & 4875 & $\le5.2\cdot10^{-4}$\\
+$-1+1.5\,\mathrm i$ & $559\,K_{1,1}+1000\,K_{1,3}+132\,K_{1,8}$ & 6306 & $\le8.8\cdot10^{-4}$\\
+\bottomrule
+\end{tabular}
+\caption{Explicit graphs with a root near a given point. The first seven points lie in the disc $|x+1|<1$, the last three outside it.}\label{tab:ex}
+\end{table}
+
+\section{Earlier work and limits}
+\paragraph{How we searched.} We searched the web for later papers on roots of neighbourhood polynomials, and went through the titles of the 37 works that OpenAlex lists as citing \cite{BN} and the three that it lists as citing \cite{Day}. We found no journal version of the density result and no other proof. By their abstracts or text, two of the three works citing \cite{Day} are about something else: Bergold, Hochst\"attler and Mayer \cite{BHM} cite the thesis for the hardness of computing the polynomial, and a preprint of Li \cite{Li} constructs trees with real-rooted neighbourhood polynomials, answering a different question of Day. The third is a conference version of \cite{BHM}. Such lists are incomplete.
+
+\paragraph{What could not be read.} We read only the abstract of \cite{Day}. The file was found but could not be retrieved. So we cannot say which graphs its proof uses, whether its definitions agree with ours in every detail, or whether the argument above already occurs there. Someone with access should compare the two. Of \cite{Li} we read only the abstract. The paper \cite{BN} was read through a text-extraction tool; the quotations and the definition should be compared with the published PDF.
+
+\paragraph{Limits.} The approximating unions are very large, and we give no bound on their size. We do not treat connected graphs, or roots on a particular curve.
+
+\begin{thebibliography}{9}\small
+\bibitem{BN} J.~I. Brown and R.~J. Nowakowski, The neighbourhood polynomial of a graph, \emph{Australas. J. Combin.} \textbf{42} (2008), 55--68, \url{https://ajc.maths.uq.edu.au/pdf/42/ajc_v42_p055.pdf}. Source of the definition, the union rule, Theorem~8 and the question.
+\bibitem{Day} D. Day, \emph{On the Neighbourhood Polynomial}, MSc thesis, Dalhousie University, 2017 (defended 29 March, issued 7 April 2017), \url{https://dalspace.library.dal.ca/handle/10222/72816}. The earlier answer; only the abstract was read.
+\bibitem{BHM} H. Bergold, W. Hochst\"attler and U. Mayer, The neighborhood polynomial of chordal graphs, \url{https://arxiv.org/abs/2008.08349}; \emph{Discrete Math. Theor. Comput. Sci.} \textbf{24}:1 (2022), \url{https://doi.org/10.46298/dmtcs.8388}. Cites \cite{Day}; read through a text-extraction tool.
+\bibitem{Li} A.~C. Li, Real-rooted neighbourhood polynomials of unbounded degree, Zenodo preprint, 6 September 2026, \url{https://doi.org/10.5281/zenodo.22531642}. Cites \cite{Day}; known to us from its abstract as recorded by OpenAlex.
+\end{thebibliography}
+\end{document}

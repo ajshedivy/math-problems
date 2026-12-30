@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. Nothing in it is proved in Lean.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\Z}{\mathbb{Z}}\DeclareMathOperator{\lcm}{lcm}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{pdftitle={Neighbourly permutation polytopes of cyclic groups}}
+\title{Neighbourly permutation polytopes of cyclic groups}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $g$ be a permutation with $t$ disjoint cycles, and let $l\ge1$. Suppose that the least common multiple of the lengths of any $\lceil t/(l+1)\rceil$ of these cycles is the order of $g$. We prove that every set of at most $l+1$ vertices of the permutation polytope of $\langle g\rangle$ is the vertex set of a face, as conjectured by Baumeister, Haase, Nill and Paffenholz (2011). The proof is one application of the pigeonhole principle.
+\end{abstract}
+\aistatement
+
+\section{Introduction}
+A polytope is $k$-neighbourly if every set of at most $k$ of its vertices is the vertex set of a face. Baumeister, Haase, Nill and Paffenholz~\cite{BHNP} gave a condition on the cycle lengths of a permutation $g$ under which they expected the permutation polytope of $\langle g\rangle$ to be $(l+1)$-neighbourly, and derived the case $l=1$ from their results. This note proves the general case. It is very short, because the proof is: the faces cut out by the vanishing of matrix entries already suffice.
+
+\section{The published statement}
+For a permutation group $\Pi$ on a finite set the \emph{permutation polytope} $P(\Pi)$ is the convex hull of the permutation matrices of its elements. Baumeister, Haase, Nill and Paffenholz~\cite{BHNP} study $P(\Pi)$ for a cyclic group $\Pi=\langle g\rangle$, where $g$ is a product of $t$ disjoint cycles of lengths $\ell_1,\dots,\ell_t$. Then $d=|\Pi|=\lcm(\ell_1,\dots,\ell_t)$. For $I\subseteq[t]=\{1,\dots,t\}$ put $d_I=\lcm(\ell_i:i\in I)$. Their Conjecture~2.9 reads:
+\begin{quote}
+``Let $l\ge1$. If $d_I=d$ for all $I\subseteq[t]$ with $|I|\ge\lceil\frac t{l+1}\rceil$, then $P(G)$ is $(l+1)$-neighborly, i.e., every subset of at most $l+1$ vertices of $P(G)$ forms the vertex set of a face.''
+\end{quote}
+The authors note that the case $l=1$ follows from their Corollary~2.8 and that the conjecture was checked experimentally in many cases.
+
+\begin{theorem}\label{thm:cyclic}
+The conjecture is true: let $l\ge1$, and suppose that $d_I=d$ for all $I\subseteq[t]$ with $|I|=\lceil t/(l+1)\rceil$. Then every set of at most $l+1$ vertices of $P(\langle g\rangle)$ is the vertex set of a face.
+\end{theorem}
+\begin{proof}
+Permutation matrices are $0/1$-matrices, so every element of $\Pi=\langle g\rangle$ gives a vertex of $P(\Pi)$, and these are all the vertices. Let $S\subseteq\Pi$ be a set of at most $l+1$ elements; we may assume that $S\ne\emptyset$, as the empty set is the vertex set of the empty face. The linear function that sums the matrix entries at all positions $(p,q)$ with $q\notin\{\sigma(p):\sigma\in S\}$ is nonnegative on $P(\Pi)$ and is zero at the elements of $S$. So the vertices at which it is zero,
+\[F_S=\{h\in\Pi:\ h(p)\in\{\sigma(p):\sigma\in S\}\text{ for every point }p\},\]
+are the vertex set of a face, and $S\subseteq F_S$. We show that $F_S=S$.
+
+Let $h=g^a\in F_S$. For each $i\in[t]$ choose a point $p_i$ in the $i$-th cycle of $g$. There is $\sigma_i\in S$ with $h(p_i)=\sigma_i(p_i)$. If $\sigma_i=g^{b}$, this means that $a\equiv b\pmod{\ell_i}$. By the pigeonhole principle there are one $\sigma=g^b\in S$ and a set $I\subseteq[t]$ with $|I|\ge\lceil t/|S|\rceil\ge\lceil t/(l+1)\rceil$ and $\sigma_i=\sigma$ for all $i\in I$. So $a\equiv b\pmod{\ell_i}$ for all $i\in I$, hence $d_I\mid a-b$. The set $I$ contains a subset $I'$ with exactly $\lceil t/(l+1)\rceil$ elements, and $d=d_{I'}\mid d_I\mid d$, so $d_I=d$. Therefore $h=g^a=g^b=\sigma\in S$.
+\end{proof}
+
+\section{Lean and other checks}
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Result & Lean & Theorem\\\midrule
+Theorem~\ref{thm:cyclic} & not at all & none\\\bottomrule
+\end{tabular}
+\caption{What is proved in Lean.}
+\end{table}
+
+This result is not in Lean. The proof was read once more by a separate session of the same AI. A program tested the conclusion $F_S=S$ exhaustively on $446$ small instances: $3\le t\le6$ cycles of lengths in $\{2,3,5,6,10,15,30\}$, $d\le30$, $l\le3$, and all sets $S$ of $l+1$ elements that contain the identity, which suffices by translation. The program is \nolinkurl{conjectures/cyclic-group-polytopes/code/check.py} in the repository \url{https://github.com/ajshedivy/math-problems}.
+
+\section{Related work}
+We found no earlier proof. The search for earlier work covered the web, arXiv, OpenAlex, GitHub and several public collections of machine-generated mathematics. MathSciNet, zbMATH and Google Scholar were not searched, so finding nothing is weak evidence. A 2025 paper of Chen, Yang and Zhu~\cite{CYZ} on the same polytopes describes the smallest face that contains two given vertices, and compares the smallest face containing a set of vertices with a face defined by a sum of vertices. We read it through a tool that answers questions about the text, not in full. According to these answers it cites~\cite{BHNP} but does not use the word ``neighborly'' and does not mention Conjecture~2.9. Its Theorem~3.2, on two vertices, is close in spirit to the description of $F_S$ above. Given how short the proof is, others may well have noticed it.
+
+\section{Limits}
+\begin{itemize}
+\item No human mathematician has reviewed the proof.
+\item The source~\cite{BHNP} was read through tools that return extracted text or short quotations, not page images. A human reader should compare Conjecture~2.9 and the definition of $d_I$ with the published PDF.
+\item We do not consider the converse, that is, whether the condition on the $d_I$ is necessary.
+\item Priority is not established.
+\end{itemize}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\newcommand{\note}[1]{\ \emph{[#1]}}
+
+\bibitem{BHNP} B.~Baumeister, C.~Haase, B.~Nill, A.~Paffenholz, \emph{Permutation polytopes of cyclic groups}, 24th International Conference on Formal Power Series and Algebraic Combinatorics (FPSAC 2012), DMTCS Proceedings vol.~AR (2012), \url{https://doi.org/10.46298/dmtcs.3051}, arXiv:1109.0191. \note{Source of Conjecture 2.9. Page numbers are left out because two indexes disagree.}
+
+\bibitem{CYZ} Z.~Chen, Z.~Yang, K.~Zhu, \emph{On the permutation polytopes of some cyclic groups}, Special Matrices 13 (2025), 20250034, \url{https://doi.org/10.1515/spma-2025-0034}. \note{Faces of the same polytopes; not read in full.}
+
+\end{thebibliography}
+\end{document}

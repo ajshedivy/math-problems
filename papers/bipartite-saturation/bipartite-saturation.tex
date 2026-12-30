@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\title{The Moshkovitz--Shapira conjecture\\ on $K_{s,t}$-saturated bipartite graphs:\\[4pt] \large another presentation of a known proof, and a second Lean formalisation}
+\begin{document}
+\maketitle
+\begin{abstract}
+Moshkovitz and Shapira conjectured that, for $1\le s\le t$ and large $n$, the least number of edges in a $K_{s,t}$-saturated $n\times n$ bipartite graph is $(s+t-2)n-\lfloor (s+t-2)^2/4\rfloor$.
+This is a known theorem: it was proved, with a Lean formalisation, by Yuming Mao in \emph{Unordered biclique saturation in rectangular hosts} (\url{https://github.com/leelan5334-svg/bipartite-saturation}, commits of 28 December 2026; \url{https://doi.org/10.5281/zenodo.25738979}, 29 December 2026). Mao proves more than we do: an exact formula for all side lengths, equal or not, with no condition on their size.
+We write out a proof in terms of a surjection onto a tensor product. It is dual to Mao's argument, rests on two inequalities that are contained in Mao's rank bounds, and gives nothing stronger. We also describe a second Lean proof. Apart from the presentation and that second formal check, this paper adds nothing to Mao's result.
+\end{abstract}
+\aistatement
+
+\section{The conjecture and what was known}\label{sec:intro}
+Throughout, $1\le s\le t$, and $G$ is a bipartite graph with sides $U$ and $U'$. A copy of $K_{s,t}$ in $G$ may have its $s$ vertices in $U$ and its $t$ vertices in $U'$, or the other way round.
+
+\begin{definition}
+$G$ is \emph{strongly saturated} if for all non-adjacent $u\in U$, $v\in U'$ the graph $G+uv$ has a copy of $K_{s,t}$ that uses the edge $uv$.
+$G$ is \emph{saturated} if it contains no copy of $K_{s,t}$, but $G+uv$ contains one for all non-adjacent $u\in U$, $v\in U'$.
+\end{definition}
+
+A saturated graph is strongly saturated, because a copy that appears when $uv$ is added must use $uv$. So a lower bound for strongly saturated graphs and a construction that is saturated settle both versions at once.
+
+\paragraph{Published statements.} Moshkovitz and Shapira \cite[Section 4]{MS} write $S_n(p,q)$ for the least number of edges of an $n\times n$ bipartite graph in which ``any addition of a new edge between its two classes creates a copy of $K_{p,q}$'', and $\overrightarrow{S_n}(p,q)$ for the variant in which the $p$ vertices must lie in the first class. The latter number is $n^2-(n-p+1)(n-q+1)$ by theorems of Bollob\'as \cite{B} and Wessel \cite{W}.
+\begin{conjecture}[{\cite[Conjecture 1]{MS}}]\label{conj}
+``For every $p,q$ there is an integer $n_0$ such that for every $n\ge n_0$ we have''
+$S_n(p,q)=\overrightarrow{S_n}(p,q)-\fl{(q-p)^2/4}$.
+\end{conjecture}
+With $p=s$ and $q=t$ the right-hand side is
+\[ (s+t-2)n-(s-1)(t-1)-\fl{\tfrac{(t-s)^2}{4}}=(s+t-2)n-\fl{\tfrac{(s+t-2)^2}{4}}, \]
+since $(s+t-2)^2-(t-s)^2=4(s-1)(t-1)$. In this form the conjecture is restated by Gan, Kor\'andi and Sudakov \cite[Conjecture 1.1]{GKS} and by Chakraborti, Chen and Hasabnis \cite[Conjecture 1.1]{CCH}. The three papers differ on one point: \cite{MS} says that ``one may or may not require that $G$ be $H$-free'', while the introduction of \cite{GKS} and the paper \cite{CCH} require it. Theorem~\ref{thm:main} covers both readings.
+
+\paragraph{Earlier results.} Gan, Kor\'andi and Sudakov \cite{GKS} proved the lower bound $(s+t-2)n-(s+t-2)^2$ for $n\ge t$ and the conjecture for $K_{2,3}$. Chakraborti, Chen and Hasabnis \cite{CCH} proved it for $s=t-1$ and for $K_{2,4}$, with the graph required to be $K_{s,t}$-free, and improved the general lower bound. The full conjecture was proved by Mao \cite{Mao}; Section~\ref{sec:mao} compares the two proofs.
+
+\begin{theorem}[Mao \cite{Mao}]\label{thm:main}
+Let $|U|=a\le b=|U'|$, $D=b-a$, $m=s+t-2$, and $a\ge s-1$. Every strongly saturated $G$ has
+\begin{align}
+ e(G)&\ge ma-\fl{\tfrac{(m-D)^2}{4}} &&\text{if } D\le t-s,\label{small}\\
+ e(G)&\ge (t-1)(a-s+1)+(s-1)b &&\text{if } D\ge t-s.\label{large}
+\end{align}
+There are saturated graphs with equality in \eqref{small} whenever $a\ge t-1+\fl{(t-s-D)/2}$, and in \eqref{large} for every $a\ge s-1$.
+\end{theorem}
+
+\begin{corollary}\label{cor}
+If $n\ge t-1+\fl{(t-s)/2}$, the least number of edges of an $n\times n$ bipartite graph that is saturated, and also of one that is strongly saturated, is $(s+t-2)n-\fl{(s+t-2)^2/4}$. In particular Conjecture~\ref{conj} is true.
+\end{corollary}
+\begin{proof}
+Take $D=0$ in Theorem~\ref{thm:main}. The condition $a\ge s-1$ holds since $t\ge s$.
+\end{proof}
+
+The case of unequal sides was raised in the concluding remarks of \cite{GKS}. Theorem~\ref{thm:main} for unequal sides is Mao's as well.
+
+\section{The lower bound}\label{sec:lower}
+Let $G$ be strongly saturated with $|U|=a$ and $|U'|=b$, both at least $s-1$. (The assumption $a\le b$ is used only in Section~\ref{sec:opt}.) Write $N(v)$ for the neighbourhood of a vertex, and $N(Q)=\bigcap_{v\in Q}N(v)$ for the common neighbourhood of a set $Q$ of vertices on one side. A set $Q$ of $s$ vertices on one side is \emph{tight} if $|N(Q)|\ge t-1$.
+
+\subsection{A quotient space for each side}\label{sec:quot}
+Let $\R^U$ have the standard basis $(e_u)_{u\in U}$. For $A\subseteq U$ let $\R^A\subseteq\R^U$ be the space of vectors supported in $A$.
+
+Choose distinct real numbers $x_u$ $(u\in U)$ and put $g_u=(1,x_u,\dots,x_u^{s-2})\in\R^{s-1}$. By the Vandermonde determinant any $s-1$ of the vectors $g_u$ are linearly independent. (If $s=1$, this is the zero space, and the statements below hold trivially.) Let $Q\subseteq U$ be tight. The $s$ vectors $g_u$ $(u\in Q)$ lie in a space of dimension $s-1$, so there is a relation
+\[ \sum_{u\in Q}z_Q(u)\,g_u=0,\qquad z_Q\ne0 . \]
+All coefficients $z_Q(u)$ with $u\in Q$ are non-zero, since otherwise fewer than $s$ of the vectors would be dependent. We regard $z_Q$ as a vector in $\R^U$ with support exactly $Q$. Define
+\[ Z=\spn\{z_Q: Q\subseteq U\text{ tight}\},\qquad V=\R^U/Z,\qquad r=\dim V,\qquad a_u=e_u+Z\in V. \]
+
+\begin{lemma}\label{lem:quot}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item If $Q\subseteq U$ is tight and $u\in Q$, then $a_u\in\spn\{a_w:w\in Q\setminus\{u\}\}$.
+\item Any $s-1$ of the vectors $a_u$ are linearly independent. In particular $r\ge s-1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) In $V$ we have $\sum_{w\in Q}z_Q(w)a_w=0$, and the coefficient of $a_u$ is not zero.
+(ii) The linear map $\R^U\to\R^{s-1}$ with $e_u\mapsto g_u$ vanishes on every $z_Q$, hence on $Z$. So it induces a linear map $V\to\R^{s-1}$ with $a_u\mapsto g_u$. Vectors with linearly independent images are linearly independent. Since $a\ge s-1$, there are $s-1$ vertices to apply this to, and $r\ge s-1$.
+\end{proof}
+
+Define $Z'\subseteq\R^{U'}$, $V'=\R^{U'}/Z'$, $r'=\dim V'$ and $b_v=e_v+Z'$ $(v\in U')$ in the same way, from the tight sets $Q'\subseteq U'$ with relations $z'_{Q'}$. Lemma~\ref{lem:quot} holds for $U'$ too, as $b\ge s-1$. By definition $\dim Z=a-r$ and $\dim Z'=b-r'$.
+
+\subsection{Counting edges by dimensions}
+For $v\in U'$ let $A(v)=\spn\{a_u:u\in N(v)\}\subseteq V$.
+\begin{lemma}\label{lem:step2}
+$e(G)\ge(t-1)(a-r)+\sum_{v\in U'}\dim A(v)$.
+\end{lemma}
+\begin{proof}
+$A(v)$ is the image of $\R^{N(v)}$ under $\R^U\to V$, so $\dim A(v)=|N(v)|-\dim\bigl(Z\cap\R^{N(v)}\bigr)$. Choose tight sets $Q_1,\dots,Q_{a-r}\subseteq U$ such that $z_{Q_1},\dots,z_{Q_{a-r}}$ is a basis of $Z$. Those $z_{Q_i}$ with $Q_i\subseteq N(v)$ are linearly independent elements of $Z\cap\R^{N(v)}$. Therefore
+\begin{align*}
+e(G)-\sum_{v\in U'}\dim A(v)&=\sum_{v\in U'}\bigl(|N(v)|-\dim A(v)\bigr)\ge\sum_{v\in U'}\#\{i:Q_i\subseteq N(v)\}\\
+&=\sum_{i=1}^{a-r}|N(Q_i)|\ge(t-1)(a-r),
+\end{align*}
+where we used that $Q_i\subseteq N(v)$ if and only if $v\in N(Q_i)$.
+\end{proof}
+
+\subsection{The map onto the tensor product}
+\begin{lemma}\label{lem:step3}
+$\sum_{v\in U'}\dim A(v)\ge rr'+(s-1)(b-r')$.
+\end{lemma}
+\begin{proof}
+Consider the linear map
+\[ \Phi:\bigoplus_{v\in U'}A(v)\to V\otimes V',\qquad \Phi\bigl((x_v)_{v\in U'}\bigr)=\sum_{v\in U'}x_v\otimes b_v . \]
+
+\emph{$\Phi$ is onto.} Its image $M$ is spanned by the elements $a_u\otimes b_v$ with $uv\in E(G)$. The $a_u$ span $V$ and the $b_v$ span $V'$, so it is enough to show $a_u\otimes b_v\in M$ for non-adjacent $u\in U$, $v\in U'$. The graph $G+uv$ has a copy of $K_{s,t}$ that uses $uv$.
+
+Suppose first that the side $Q$ of this copy with $s$ vertices lies in $U$. Then $u\in Q$. In $G$ itself, the $t-1$ vertices other than $v$ on the other side of the copy are adjacent to all of $Q$, so $Q$ is tight. Also $Q\setminus\{u\}\subseteq N(v)$. By Lemma~\ref{lem:quot}(i), $a_u\otimes b_v$ is a linear combination of the elements $a_w\otimes b_v$ with $w\in Q\setminus\{u\}$. These lie in $M$, because $wv\in E(G)$.
+
+If the side $Q'$ with $s$ vertices lies in $U'$, then in the same way $v\in Q'$, $Q'$ is tight and $Q'\setminus\{v\}\subseteq N(u)$. Now $a_u\otimes b_v$ is a linear combination of the elements $a_u\otimes b_w$ with $w\in Q'\setminus\{v\}$, which lie in $M$.
+
+\emph{The kernel of $\Phi$ has dimension at least $(s-1)(b-r')$.} Choose tight sets $Q'_1,\dots,Q'_{b-r'}\subseteq U'$ such that the vectors $z'_i:=z'_{Q'_i}$ form a basis of $Z'$. Let $X_i=\spn\{a_u:u\in N(Q'_i)\}$. Since $|N(Q'_i)|\ge t-1\ge s-1$, Lemma~\ref{lem:quot}(ii) gives $\dim X_i\ge s-1$. For $x\in X_i$ consider the family $\bigl(z'_i(v)\,x\bigr)_{v\in U'}$. It belongs to $\bigoplus_v A(v)$: if $v\in Q'_i$, then $N(Q'_i)\subseteq N(v)$ and so $x\in A(v)$; if $v\notin Q'_i$, the entry is $0$. It lies in the kernel, since
+\[ \sum_{v\in U'}z'_i(v)\,x\otimes b_v=x\otimes\sum_{v\in U'}z'_i(v)\,b_v=0 . \]
+Identify $\bigoplus_{v}V$ with $V\otimes\R^{U'}$. The family above is then $x\otimes z'_i$. As the $z'_i$ are linearly independent, the sum of the subspaces $X_i\otimes z'_i$ $(1\le i\le b-r')$ is direct, so its dimension is $\sum_i\dim X_i\ge(s-1)(b-r')$.
+
+Rank--nullity for $\Phi$ gives the lemma.
+\end{proof}
+
+Lemmas~\ref{lem:step2} and~\ref{lem:step3} together give the first of the next two inequalities. The definitions of $V,r$ and $V',r'$ do not prefer one side, so exchanging $U$ and $U'$ gives the second, with the same $r$ and $r'$.
+
+\begin{proposition}\label{prop:two}
+There are integers $r,r'\ge s-1$ with
+\begin{align}
+e(G)&\ge F_1:=(t-1)(a-r)+(s-1)(b-r')+rr',\label{F1}\\
+e(G)&\ge F_2:=(s-1)(a-r)+(t-1)(b-r')+rr'.\label{F2}
+\end{align}
+\end{proposition}
+
+\subsection{Optimisation}\label{sec:opt}
+Now let $b=a+D$ with $D\ge0$. Put $k=s-1$, $l=t-1$, so $m=k+l$ and $k\le l$, and let
+\[ f(x)=ma+x^2+(D-m)x . \]
+\begin{lemma}
+$e(G)\ge f(x)$ for some integer $x\ge k$.
+\end{lemma}
+\begin{proof}
+A direct computation gives
+\begin{equation}\label{ids}
+F_1-f(r)=(r-k)(r'-r-D),\qquad F_2-f(r'-D)=(r'-k)(r-r'+D).
+\end{equation}
+\emph{Case 1: $r'\ge r+D$.} Then $F_1\ge f(r)$, and we take $x=r$.
+
+\emph{Case 2: $r'\le r+D$ and $r'-D\ge k$.} Then $F_2\ge f(r'-D)$, and we take $x=r'-D$.
+
+\emph{Case 3: $r'\le r+D$ and $r'-D<k$.} For fixed $r'$, $F_2$ is a linear function of $r$ with slope $r'-k\ge0$, so its value at $r$ is at least its value at $k$:
+\[ F_2\ge k(a-k)+l(b-r')+kr'=ka+lb-k^2-(l-k)r'\ge ka+lb-k^2-(l-k)(k+D)=f(k). \]
+The second inequality holds since $l\ge k$ and $r'<k+D$. The last equality follows from \eqref{ids} with $r=k$, $r'=k+D$. We take $x=k$.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{small} and \eqref{large}]
+The parabola $f$ has its vertex at $(m-D)/2$, and $(m-D)/2\ge k$ if and only if $D\le l-k=t-s$.
+If $D\le t-s$, then over all integers $x$ the minimum of $f$ is $ma-\fl{(m-D)^2/4}$, which gives \eqref{small}.
+If $D\ge t-s$, then $f$ is non-decreasing for $x\ge k$, so $e(G)\ge f(k)=ma+k^2+(D-k-l)k=l(a-k)+k(a+D)$, which is \eqref{large}.
+\end{proof}
+
+\section{Constructions}\label{sec:upper}
+For equal sides this construction is due to Moshkovitz and Shapira \cite{MS}; we use the form in \cite[Section 3]{GKS}. The unequal case is an adaptation, also contained in \cite{Mao}.
+
+\paragraph{The case $D\le t-s$.} Let $v=\fl{(m-D)/2}$. Then
+\begin{equation}\label{vrange}
+s-1\le v,\qquad v+D\le\tfrac{m+D}{2}\le t-1 .
+\end{equation}
+Here $v=s-1+\fl{(t-s-D)/2}$, so the assumption $a\ge t-1+\fl{(t-s-D)/2}$ says exactly that $a-v\ge t-s$.
+Split $U=C\cup W$ and $U'=C'\cup W'$ with $|C|=v$, $|C'|=v+D$ and $|W|=|W'|=a-v$. Join $C$ completely to $C'$. Put a $(t-s)$-regular bipartite graph between $W$ and $W'$, which is possible as $a-v\ge t-s$. Fix $S\subseteq C$ and $S'\subseteq C'$ with $|S|=|S'|=s-1$, join $S$ to all of $W'$, and $S'$ to all of $W$. There are no other edges. The number of edges is
+\[ v(v+D)+(a-v)(t-s)+2(s-1)(a-v)=v(v+D)+(a-v)m=f(v)=ma-\fl{\tfrac{(m-D)^2}{4}} . \]
+
+\emph{There is no $K_{s,t}$.} In a copy, all vertices of the side with $s$ vertices have degree at least $t$. Vertices in $W$ and $W'$ have degree $(t-s)+(s-1)=t-1$. So this side is contained in $C$ or in $C'$. If it is in $C$, the other side has $t>|C'|$ vertices by \eqref{vrange}, hence contains a vertex of $W'$, which has only the $s-1$ neighbours $S$ in $C$; a contradiction. If it is in $C'$, use $t>|C|$, $W$ and $S'$ in the same way.
+
+\emph{Every missing edge creates a copy.} Since $C$ and $C'$ are completely joined, a missing edge has an end in $W$ or in $W'$. Let it be $wy$ with $w\in W$, $y\in U'\setminus N(w)$. All vertices of $S$ are adjacent to all of $U'$, and $w$ is adjacent to all of $N(w)$. After adding $wy$, the $s$ vertices $S\cup\{w\}$ are completely joined to the $t$ vertices $N(w)\cup\{y\}$. The case of an end in $W'$ is symmetric.
+
+\paragraph{The case $D\ge t-s$.} Let $a\ge s-1$. Then $b=a+D\ge t-1$. Split $U=S\cup W$, $U'=S'\cup W'$ with $|S|=|S'|=s-1$. Join $S$ to all of $U'$ and $S'$ to all of $U$. Since $|W'|\ge|W|$ and $|W'|=b-s+1\ge t-s$, we can give each vertex of $W$ exactly $t-s$ neighbours in $W'$ such that each vertex of $W'$ gets at most $t-s$ neighbours in $W$: number both sets and use $t-s$ cyclic shifts modulo $|W'|$. The number of edges is
+\[ (s-1)b+(s-1)(a-s+1)+(t-s)(a-s+1)=(t-1)(a-s+1)+(s-1)b . \]
+Vertices outside $S\cup S'$ have degree at most $t-1$, and $|S|,|S'|<s$, so no side of $s$ vertices can have all degrees at least $t$; there is no $K_{s,t}$. A missing edge is $ww'$ with $w\in W$, $w'\in W'$. Since $|N(w)|=t-1$, adding it completes a $K_{s,t}$ on $S\cup\{w\}$ and $N(w)\cup\{w'\}$.
+
+This proves Theorem~\ref{thm:main}.\qed
+
+\section{Comparison with Mao's proof}\label{sec:mao}
+We read the \TeX\ source of \cite{Mao} in the repository (commit \texttt{2284c88}), and its main Lean statement. We did not run or compile its code.
+
+\paragraph{What it proves.} Let $x_+=\max(x,0)$. For $1\le s\le t$ and all $0\le a\le b$, Mao shows that the least number of edges is, in both versions of saturation,
+\begin{gather}
+ab-(a-s+1)_+(b-t+1)_+-\kappa(\Delta-\kappa),\label{mao}\\ \Delta=\bigl((t-s)-(b-a)\bigr)_+,\ \ \kappa=\min\{(a-t+1)_+,\fl{\Delta/2}\}.\notag
+\end{gather}
+There is no lower bound on $a$. In the ranges of Theorem~\ref{thm:main}, \eqref{mao} agrees with our formulas. For smaller $a$ our lower bound \eqref{small} is sharp in some cases and not in others, and we prove no exact value there. So Mao's theorem contains ours, and more. The paper also has a short combinatorial proof for $s=2$ and equal sides, which we do not have.
+
+\paragraph{How it relates to the proof above.} For $t-1\le a\le b$, Mao bounds the number of \emph{missing} edges, as the dimension of the space $\mathcal V$ of matrices $F\in\Q^{U\times U'}$ that vanish on $E(G)$. For a tight set $Q$ and $u\in Q$, his functional $\ell$ sends a column to its entry at $u$ minus the value at $x_u$ of the polynomial of degree less than $s-1$ that interpolates the entries on $Q\setminus\{u\}$. This functional is supported on $Q$ and vanishes on all evaluation vectors of polynomials of degree less than $s-1$. The relations among the $g_u$, $u\in Q$, form a one-dimensional space, so with the same points $x_u$ the functional $\ell$ is a multiple of $z_Q$. It follows that the two proofs correspond as follows.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Mao's numbers of independent functionals on the two sides are $\dim Z=a-r$ and $\dim Z'=b-r'$.
+\item A matrix in $\mathcal V$ killed by all functionals on both sides is the same as a linear form on $V\otimes V'$ that vanishes on $a_u\otimes b_v$ for all edges $uv$. Hence Mao's ``recovery'' step, that only $F=0$ has this property, is equivalent to the surjectivity of $\Phi$.
+\item With $u=a-r$ and $v=b-r'$, inequality \eqref{F1} is the same as
+\[ ab-e(G)\le u(b-t+1)+v(a-s+1-u), \]
+which is one of the two alternatives in Mao's first rank bound; \eqref{F2} corresponds to his second. The other alternatives in his bounds are not used here.
+\end{itemize}
+So the arguments are dual to each other and share their main idea. Ours should be read as a rewording: it counts edges instead of missing edges.
+
+\paragraph{What this paper adds.} A different presentation, and a second Lean proof with separately written definitions. It adds no mathematical result.
+
+\section{What is proved in Lean}\label{sec:lean}
+The file is \texttt{lean/NotFirst/MS.lean} in the repository \url{https://github.com/ajshedivy/math-problems}. All names below are in the namespace \lean{MS}. A graph is a set of pairs in $\texttt{Fin p}\times\texttt{Fin q}$. \lean{NewCopySaturated} is strong saturation and \lean{Saturated} is saturation, each with both orientations of $K_{s,t}$.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.30\textwidth}p{0.15\textwidth}@{}}
+\toprule
+Result here & Lean theorem & Proved in Lean\\\midrule
+Proposition~\ref{prop:two} & \lean{two_bounds} & in full\\
+Lower bound \eqref{small} for $D=0$ & \lean{moshkovitz_shapira} & in full\\
+Corollary~\ref{cor}, saturated graphs & \lean{sat_eq} & in full\\
+Corollary~\ref{cor}, strongly saturated graphs & \lean{sat_eq'} & in full\\
+Lower bound \eqref{small}, all $D\le t-s$ & \lean{unequal_small} & in full\\
+Lower bound \eqref{large} & \lean{unequal_large} & in full\\
+Constructions of Section~\ref{sec:upper} for $D>0$ & --- & not at all\\
+Comparison in Section~\ref{sec:mao} & --- & not at all\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean condition in \lean{sat_eq} and \lean{sat_eq'} is $n\ge\fl{(s+t-2)/2}+(t-s)$, which is the condition of Corollary~\ref{cor} in another form. The Lean proof works over $\Q$ and follows Section~\ref{sec:lower}: lemma \lean{side} is Section~\ref{sec:quot}, \lean{step2} and \lean{step3} are Lemmas~\ref{lem:step2} and~\ref{lem:step3}, and \lean{unequal_core} is the optimisation.
+
+The file compiles with Lean 4.38.0 (commit \texttt{f0762da}, tagged v4.38.0-rc2) and Mathlib commit \texttt{0d82bbd2}. It contains no \lean{sorry}. Lean reports that the five main theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+Mao's Lean development \cite{Mao} (Lean 4.36.0) covers the whole of \eqref{mao}, constructions included. Its logs list the same three axioms.
+
+\section{Computer checks}
+None of the proofs needs a computer. The programs are in the folder\\ \texttt{not-first/bipartite-saturation/}.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \texttt{code/exhaust\_ms.cpp} goes through all $n\times n$ graphs up to the order of the rows, for $2\le n\le5$ and all $s\le t\le n$ ($34$ cases). In $33$ cases both minima equal the formula of Corollary~\ref{cor}. The remaining case, $n=5$, $(s,t)=(1,5)$, is below the range; the minimum is $17$ and the formula gives $16$.
+\item \texttt{code/exhaust\_pq.cpp} does the same for unequal sides with $a<b\le7$, $ab\le28$. In $220$ cases both minima equal the formula of Theorem~\ref{thm:main}. In the other $12$ cases $a$ is too small for our construction and the minimum is larger.
+\item \texttt{code/check\_ms.py} tests the steps of the lower bound for equal sides on random strongly saturated graphs with $n\le9$, in exact arithmetic modulo $1000003$, including that $\Phi$ is onto. With its default settings it treats $880$ graphs, $324$ of them containing $K_{s,t}$. No step failed.
+\item \texttt{check/exhaustive.cpp} is an exhaustive program written in a separate session of the same AI, for $12$ pairs of side lengths up to $5\times5$ and $4\times6$. The lower bound of Theorem~\ref{thm:main} was never violated where it applies ($a\ge s-1$), and Mao's formula \eqref{mao} gave the true minimum in all $162$ cases.
+\end{itemize}
+
+\section{How we searched, and limits}
+Two web searches made when this proof was written did not find Mao's work. A later check, by a separate session of the same AI, found it through a title and abstract search in OpenAlex, which indexes Zenodo, followed by a search of GitHub. That check also looked at the lists of papers citing \cite{MS,GKS,CCH}, mostly by title, and at several public collections of solved problems. It found no other proof; there may be others. A work by Ravindran on Zenodo (record 24437786), \emph{Biclique Semisaturation and Bipartite Complement Bounds}, treats a different problem, in which only $s+t$ is fixed; we know it only from its abstract and from Mao's description. From the public record one can compare only the published dates, and there Mao's work comes first.
+
+\textbf{What a reader should compare with the published papers.} We read \cite{MS,GKS,CCH} through a tool that returns short quotations, and did not look at the PDFs. The wording of Conjecture~\ref{conj}, its number, and the role of $K_{s,t}$-freeness should be compared with the originals. We could not open the Zenodo record of \cite{Mao}; author, title and date come from its OpenAlex entry, and the paper's source in the repository names no author.
+
+\textbf{Checking.} A separate session of the same AI read an earlier write-up of the lower bound and of the construction for equal sides line by line and found no error. Section~\ref{sec:mao} and the full text of the unequal case in Sections~\ref{sec:opt} and~\ref{sec:upper} were written out for this paper and then read once more by a separate session of the same AI. That session also tested, with its own program, the constructions of Section~\ref{sec:upper} for $t\le6$ and a range of side lengths, the agreement of \eqref{mao} with Theorem~\ref{thm:main}, and the correspondence of Section~\ref{sec:mao} on $250$ random strongly saturated graphs with sides at most $5$ and $6$; nothing failed.
+
+\textbf{Open.} The formula \eqref{mao} answers the question for all side lengths. We did not study which graphs attain the minimum; for $s=t-1$ and large $n$ they are described in \cite{CCH}.
+
+\begin{thebibliography}{9}\small
+\bibitem{B} B. Bollob\'as, \emph{On a conjecture of Erd\H{o}s, Hajnal and Moon}, Amer. Math. Monthly 74 (1967), 178--179. [Cited for the ordered problem. Not read; data from the reference list of \cite{CCH}.]
+\bibitem{CCH} D. Chakraborti, D. Q. Chen, M. Hasabnis, \emph{Minimizing the number of edges in $K_{s,t}$-saturated bipartite graphs}, SIAM J. Discrete Math. 35 (2021), no.~2, 1165--1181; \href{https://doi.org/10.1137/20M1368835}{doi:10.1137/20M1368835}, \href{https://arxiv.org/abs/2009.07651}{arXiv:2009.07651}. [Conjecture 1.1; the cases $s=t-1$ and $K_{2,4}$.]
+\bibitem{GKS} W. Gan, D. Kor\'andi, B. Sudakov, \emph{$K_{s,t}$-saturated bipartite graphs}, European J. Combin. 45 (2015), 12--20; \href{https://arxiv.org/abs/1402.2471}{arXiv:1402.2471}. [Conjecture 1.1, the earlier lower bound, the construction, the question on unequal sides.]
+\bibitem{Mao} Y. Mao, \emph{Unordered biclique saturation in rectangular hosts}, Zenodo, 29 December 2026, \url{https://doi.org/10.5281/zenodo.25738979}; source and Lean files at \url{https://github.com/leelan5334-svg/bipartite-saturation}, commits \texttt{da3f9af} and \texttt{2284c88} of 28 December 2026 (15:06 and 16:11 UTC). [The earliest public proof of the conjecture that we know of, and the exact formula for all side lengths.]
+\bibitem{MS} G. Moshkovitz, A. Shapira, \emph{Exact bounds for some hypergraph saturation problems}, J. Combin. Theory Ser. B 111 (2015), 242--248; \href{https://arxiv.org/abs/1209.3598}{arXiv:1209.3598}. [Source of the conjecture. Journal data from the reference list of \cite{CCH}.]
+\bibitem{W} W. Wessel, \emph{\"Uber eine Klasse paarer Graphen. I. Beweis einer Vermutung von Erd\H{o}s, Hajnal und Moon}, Wiss. Z. Techn. Hochsch. Ilmenau 12 (1966), 253--256. [Cited for the ordered problem. Not read; data from the reference lists of \cite{CCH} and of \href{https://arxiv.org/abs/1506.02445}{arXiv:1506.02445}.]
+\end{thebibliography}
+\end{document}

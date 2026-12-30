@@ -1,0 +1,366 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\C}{\mathbb{C}}\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\conv}{conv}\DeclareMathOperator{\re}{Re}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{pdftitle={Ehrhart roots of edge polytopes outside the strip -D <= Re <= D-1}}
+\title{Ehrhart roots of edge polytopes outside the strip\\ $-D\le\operatorname{Re}\alpha\le D-1$}
+\begin{document}
+\maketitle
+\begin{abstract}
+It was once conjectured that all roots $\alpha$ of the Ehrhart polynomial of a lattice polytope of dimension $D$ satisfy $-D\le\re\alpha\le D-1$. This is known to be false in general. We show that it also fails for edge polytopes of connected simple graphs, with real parts of order $D^2$, the largest order possible for any lattice polytope. For a connected multigraph $G$ let $G_{2k}$ be obtained by replacing every edge by a path with $2k$ edges. We express the $h^*$-polynomial of the edge polytope of $G_{2k}$ by the Tutte polynomial of $G$. If every block of $G$ is a bridge or a cycle, the bound holds for all $k$; otherwise it fails for all large $k$. The same failure occurs for bipartite subdivisions with path lengths $2k+O(1)$, and for a family of non-bipartite graphs, one of which gives a violation in dimension $100$. The source paper poses no conjecture about the bound for edge polytopes, so none is disproved here. Only one numerical consequence is checked in Lean: a root of one explicit polynomial.
+\end{abstract}
+\aistatement
+
+\section{Introduction}\label{sec:intro}
+For a lattice polytope $P\subset\R^N$ of dimension $D$ let $E_P(t)$ be its Ehrhart polynomial, so $E_P(t)=|tP\cap\Z^N|$ for integers $t\ge0$. Write
+\[\sum_{t\ge0}E_P(t)q^t=\frac{h^*(q)}{(1-q)^{D+1}} .\]
+Beck, De Loera, Develin, Pfeifle and Stanley~\cite{BDDPS} conjectured, in the wording of~\cite[Conjecture~0.1]{MHNOH}:
+\begin{quote}
+``All roots $\alpha$ of Ehrhart polynomials of lattice $D$-polytopes satisfy $-D\le\re(\alpha)\le D-1$.''
+\end{quote}
+We call this the \emph{strip bound}. It is false in general, by Higashitani~\cite{Hig} and by Ohsugi and Shibata~\cite{OS}.
+
+For a graph $G$ with vertex set $V$ and an edge $e=ab$ let $\rho(e)=\mathbf e_a+\mathbf e_b\in\Z^V$. The \emph{edge polytope} of $G$ is $P_G=\conv\{\rho(e):e\in E(G)\}$. If $G$ is connected and bipartite, then $\dim P_G=|V|-2$. Matsui, Higashitani, Nagazawa, Ohsugi and Hibi~\cite{MHNOH} tested the strip bound on edge polytopes and report that ``for all connected simple graphs of order 2--9, Conjecture 0.1 holds''. They also ask (Question~1.1):
+\begin{quote}
+``For any $d$ and any connected simple graph $G$ of order $d$, is $i(\mathcal P_G,m)$ always a stable polynomial?''
+\end{quote}
+Here $i(\mathcal P_G,m)$ is the Ehrhart polynomial, and stable means that all roots have negative real part.
+
+\emph{What is and is not claimed.} The source poses no conjecture that the strip bound holds for all edge polytopes, so we do not disprove a conjecture about edge polytopes. Negative answers to Question~1.1 were public before this work~\cite{Eri,SC}. Eriksson~\cite{Eri} gives families with unbounded real parts. That paper names the strip bound as background, but its introduction, theorems and tables do not compare the real parts with $D$; the largest real part in its tables is about $1.03$, for dimensions up to $79$. What we show is that the strip bound, known to fail for general lattice polytopes, also fails for edge polytopes of connected simple graphs, with real parts of order $D^2$. This happens for all fine even subdivisions of any graph that is not a cactus (Theorem~\ref{thm:A}), more generally for all fine bipartite subdivisions with nearly equal path lengths (Theorem~\ref{thm:mixed}), and for a family of graphs that are not bipartite (Theorem~\ref{thm:hub}). The smallest violation we know is in dimension $100$ (Section~\ref{sec:edgechecks}).
+
+\emph{Status of the proofs.} Sections~\ref{sec:pa} to~\ref{sec:pc} were read line by line by separate sessions of the same AI, which found them correct. Sections~\ref{sec:mixed} and~\ref{sec:hub} were written out later. The shorter notes they are based on were read by a separate session, which found no gap. The proofs as they stand here were read once more by a separate session of the same AI. It also compared the formulas of these two sections with direct counts of lattice points in small cases, and recomputed Table~\ref{tab:edge} from the formulas, with its own programs.
+
+\section{Results}\label{sec:res}
+Up to Section~\ref{sec:mixed}, $G$ is a connected multigraph without loops, with $n$ vertices and $m\ge1$ edges; parallel edges are allowed. Let $r=n-1$ and $g=m-n+1$. For $k\ge1$ let $G_{2k}$ be the graph obtained by replacing every edge of $G$ by a path with $2k$ edges. It is connected, simple and bipartite and has $n+m(2k-1)$ vertices, so for its edge polytope
+\begin{equation}\label{eq:D}
+D=n+m(2k-1)-2,\qquad D+1=2km-g .
+\end{equation}
+Let $f_i$ be the number of forests of $G$ with $i$ edges (sets of $i$ edges without a cycle), and put
+\[h_G(X)=\sum_{i=0}^rf_iX^i(1-X)^{r-i}.\]
+With the Tutte polynomial $T_G(x,y)=\sum_{A\subseteq E}(x-1)^{r-r(A)}(y-1)^{|A|-r(A)}$ we have $T_G(x,1)=\sum_if_i(x-1)^{r-i}$, hence
+\begin{equation}\label{eq:tutte}
+h_G(X)=X^r\,T_G(1/X,1).
+\end{equation}
+A \emph{block} of $G$ is a bridge or a maximal 2-connected subgraph; two parallel edges form a cycle of length $2$. We call $G$ a \emph{cactus} if every block is a bridge or a cycle.
+
+\begin{theorem}\label{thm:A}
+Let $E_k$ be the Ehrhart polynomial of the edge polytope of $G_{2k}$, and $D$ its degree.
+\begin{enumerate}[label=(\alph*)]
+\item Its $h^*$-polynomial is $h^*(q)=(1+q+\dots+q^{k-1})^g\,h_G(q^k)$.
+\item If $G$ is a cactus, then for every $k$, with $s=\deg h^*$, the roots of $E_k$ are $-1,\dots,-(D-s)$ and $s$ further roots with real part $-(D+1-s)/2$. In particular the strip bound holds.
+\item If $G$ is not a cactus, there is a constant $c>0$ depending on $G$ such that for all large $k$ the polynomial $E_k$ has a root with real part greater than $ck^2$. In particular the strip bound fails for all large $k$.
+\end{enumerate}
+More precisely, if $h_G(X_0)=0$ and $L\ne0$ is any complex number with $e^{-L}=X_0$, then $E_k$ has roots $z_k$ with $z_k/k^2\to2m/L$ as $k\to\infty$.
+\end{theorem}
+Part~(b) is not new in substance: Matsui~\cite{Mat} has the product formula over blocks, the $h^*$-polynomials of cycles, and the argument about roots (after Rodriguez-Villegas~\cite{RV}). We include it to complete the dichotomy.
+
+The simplest graphs that are not cacti have two vertices and $m\ge3$ parallel edges. Then $G_{2k}$ is the graph $S(m,k)$ formed by two vertices joined by $m$ internally disjoint paths with $2k$ edges each; for $k=1$ it is $K_{2,m}$, and for $m=3$ it is a theta graph.
+
+\begin{theorem}\label{thm:theta}
+Let $m\ge3$ and $k\ge1$. The edge polytope of $S(m,k)$ has dimension $D=m(2k-1)$, and
+\[h^*(q)=(1+q+\dots+q^{k-1})^{m-1}\bigl(1+(m-1)q^k\bigr).\]
+For fixed $m$ and $k\to\infty$ its Ehrhart polynomial has roots $z_k$ with
+\[\re z_k\sim\kappa_mD^2,\qquad\kappa_m=\frac{\log(m-1)}{2m\,(\log^2(m-1)+\pi^2)}>0 .\]
+\end{theorem}
+Numerically $\kappa_3\approx0.0112$ and $\kappa_4\approx0.0124$. The order $D^2$ is the largest possible for any lattice polytope: by Braun~\cite[Theorem~1]{Bra} all roots of an Ehrhart polynomial of degree $D$ lie in the disc with centre $-\frac12$ and radius $D(D-\frac12)$.
+
+\section{Proof of Theorem \texorpdfstring{\ref{thm:A}}{A}(a)}\label{sec:pa}
+We need a count of lattice points in a graphical zonotope. It is a known result (it goes back to Stanley); we give a short proof. Orient every edge of $G$, and for an edge $e$ from $a$ to $b$ let $\mathbf a_e=\mathbf e_a-\mathbf e_b\in\Z^{V(G)}$; for a loop put $\mathbf a_e=0$.
+
+\begin{lemma}\label{lem:zono}
+Let $H$ be a multigraph, loops allowed, and let $U_e\ge0$ be integers. The number of different vectors $\sum_ew_e\mathbf a_e$ with integers $0\le w_e\le U_e$ is $\sum_F\prod_{e\in F}U_e$, where $F$ runs over the forests of $H$.
+\end{lemma}
+\begin{proof}
+Let $W(H)$ be this set of vectors. The matrix with columns $\mathbf a_e$ is totally unimodular. So an integer vector that is a combination $\sum w_e\mathbf a_e$ with real $0\le w_e\le U_e$ is also one with integers $w_e$ in these ranges. We use induction on the number of edges that are not loops. If there are none, both numbers are $1$. Let $e$ be an edge that is not a loop. The map $\Z^{V(H)}\to\Z^{V(H/e)}$ that adds the two coordinates at the ends of $e$ has kernel $\Z\mathbf a_e$ and maps $W(H)$ and $W(H-e)$ onto $W(H/e)$. Over each point of $W(H/e)$ the points of $W(H-e)$ on the line in question are consecutive: if $p$ and $p+j\mathbf a_e$ belong to $W(H-e)$, then for $0<i<j$ the vector $p+i\mathbf a_e$ is a real combination with coefficients in the given ranges, and hence belongs to $W(H-e)$. As $W(H)=W(H-e)+\{0,1,\dots,U_e\}\mathbf a_e$, there are exactly $U_e$ more points of $W(H)$ than of $W(H-e)$ over each point of $W(H/e)$. So $|W(H)|=|W(H-e)|+U_e|W(H/e)|$. The sum over forests satisfies the same recursion, since the forests of $H$ containing $e$ correspond to the forests of $H/e$.
+\end{proof}
+
+Let $\Gamma=G_{2k}$. It is bipartite, so its incidence matrix is totally unimodular. Hence for integers $t\ge0$ a vector $x\in\Z^{V(\Gamma)}$ lies in $tP_\Gamma$ if and only if $x=\sum_\varepsilon y_\varepsilon\rho(\varepsilon)$ with integers $y_\varepsilon\ge0$, $\sum_\varepsilon y_\varepsilon=t$, where $\varepsilon$ runs over $E(\Gamma)$. (The sum of the $y_\varepsilon$ is determined by $x$, as it is half the sum of the coordinates of $x$.)
+
+Consider an edge $e$ of $G$, oriented from $a$ to $b$, and number the edges of its path $1,\dots,2k$ from $a$ to $b$. Let $y^e=(y_1,\dots,y_{2k})$ be the coefficients on this path. The coordinates of $x$ at the $2k-1$ inner vertices are the sums $y_i+y_{i+1}$. They determine $y^e$ up to adding an integer multiple of $(1,-1,\dots,1,-1)$, which does not change the sum $|y^e|=y_1+\dots+y_{2k}$. Among the vectors with the given sums there is exactly one, $\bar y$, whose minimum over the odd places is $0$. Let $U_e$ be the minimum of $\bar y$ over the even places. The vectors $\bar y+w_e(1,-1,\dots,1,-1)$ that are nonnegative are those with $0\le w_e\le U_e$; in particular there are any only if $U_e\ge0$. So $\bar y$ is a \emph{normalised} vector: nonnegative, with a zero at an odd place.
+
+Now consider the coordinates of $x$ at the vertices of $G$. The coordinate at $a$ receives $\bar y_1+w_e$ and the one at $b$ receives $\bar y_{2k}-w_e$ from the path of $e$. So the vector of these coordinates is a vector that depends only on the $\bar y^e$, plus $\sum_ew_e\mathbf a_e$. Hence the lattice points $x$ of the cone over $P_\Gamma$ correspond bijectively to pairs that consist of a family $(\bar y^e)_{e\in E(G)}$ of normalised vectors and a vector in $\{\sum w_e\mathbf a_e:0\le w_e\le U_e\}$, and $t=\sum_e|\bar y^e|$. By Lemma~\ref{lem:zono},
+\begin{equation}\label{eq:series1}
+\sum_{t\ge0}E_k(t)q^t=\sum_{(\bar y^e)}q^{\sum|\bar y^e|}\sum_F\prod_{e\in F}U_e=\sum_FA^{m-|F|}C^{|F|},
+\end{equation}
+where, with sums over all normalised vectors $\bar y$ on one path,
+\[A=\sum_{\bar y}q^{|\bar y|}=\frac{1-q^k}{(1-q)^k}\cdot\frac1{(1-q)^k},\qquad C=\sum_{\bar y}U(\bar y)\,q^{|\bar y|} .\]
+Here we used that nonnegative vectors of length $k$ have generating function $(1-q)^{-k}$, and those with a zero entry have $(1-q^k)/(1-q)^k$, since subtracting the minimum is a bijection onto pairs of such a vector and a number. In the same way, writing the even places of $\bar y$ as $U$ plus a vector with a zero entry,
+\[C=\frac{1-q^k}{(1-q)^k}\cdot\sum_{U\ge0}Uq^{kU}\cdot\frac{1-q^k}{(1-q)^k}=\frac{q^k}{(1-q)^{2k}} .\]
+Put $Q=q^k$. Then $A=(1-Q)(1-q)^{-2k}$ and $C=Q(1-q)^{-2k}$, and~\eqref{eq:series1} becomes
+\begin{equation}\label{eq:series2}
+\sum_{t\ge0}E_k(t)q^t=\frac{\sum_{i}f_i(1-Q)^{m-i}Q^i}{(1-q)^{2km}}=\frac{(1-Q)^g\,h_G(Q)}{(1-q)^{2km}},
+\end{equation}
+as $m-r=g$. Multiplying by $(1-q)^{D+1}=(1-q)^{2km-g}$ proves~(a).
+
+\section{Proof of Theorem \texorpdfstring{\ref{thm:A}}{A}(b)}\label{sec:pb}
+The Tutte polynomial is multiplicative over blocks, and so is $h_G$ by~\eqref{eq:tutte}. A bridge has Tutte polynomial $x$, and a cycle of length $\ell$ has $x^{\ell-1}+\dots+x+y$. So bridges contribute $1$ to $h_G$ and a cycle of length $\ell$ contributes $1+X+\dots+X^{\ell-1}$. By~(a), if $G$ is a cactus, all roots of $h^*$ have modulus $1$. So (b) follows from the next lemma, as $1\le D+1-s\le D+1$ and hence $0<(D+1-s)/2\le D$.
+
+\begin{lemma}[{see \cite{RV} and \cite[Lemma~4.5]{Mat}}]
+Let $h^*(q)=\prod_{i=1}^s(1-\zeta_iq)$ with $|\zeta_i|=1$ and $0\le s\le D$, where $D\geq 1$, and let $E$ be the polynomial with $\sum_{t\ge0}E(t)q^t=h^*(q)/(1-q)^{D+1}$. Then $E(t)=(t+1)(t+2)\cdots(t+D-s)\,v(t)$, where all roots of $v$ have real part $-(D+1-s)/2$, and $v$ has degree $s$ if $h^*(1)\ne0$.
+\end{lemma}
+\begin{proof}
+For $h^*=1$ we have $E(t)=(t+1)\cdots(t+D)/D!$. Multiplying the series by $1-\zeta q$ replaces $E(t)$ by $E(t)-\zeta E(t-1)$, provided that $E(-1)=0$, which is needed for the coefficient at $t=0$. This holds as long as the factor $t+1$ is present, that is, before each of the $s\le D$ multiplications. So it suffices to show: if $M\ge1$, $f(t)=(t+1)\cdots(t+M)v(t)$, and $v\ne0$ has all its roots on the line $\re t=-(M+1)/2$, then $f(t)-\zeta f(t-1)=(t+1)\cdots(t+M-1)\tilde v(t)$, where $\tilde v\ne0$ has all its roots on the line $\re t=-M/2$. Clearly
+\[\tilde v(t)=(t+M)v(t)-\zeta\,t\,v(t-1).\]
+Let $\re t>-M/2$. Then $|t+M|>|t|$. For each root $\alpha$ of $v$ we have $|t-\alpha|>|t-1-\alpha|$, because $\re(t-\alpha)>\frac12$. So $|v(t)|\ge|v(t-1)|$ and $|v(t)|>0$, and $\tilde v(t)\ne0$. If $\re t<-M/2$, all inequalities are reversed, $|t\,v(t-1)|>|(t+M)v(t)|$, and again $\tilde v(t)\ne0$. The degree of $E$ is $D$ if $h^*(1)\ne0$, which gives the last statement.
+\end{proof}
+Here $h^*(1)=k^gh_G(1)=k^gf_r\neq0$.
+
+\section{A scaling limit}\label{sec:sc}
+\begin{lemma}\label{lem:scaling}
+Let $m\ge1$, let $N(X)=\sum_{j=0}^mc_jX^j$ be a nonconstant polynomial, and for $k\ge1$ let $M=2km-1$ and
+\[E_k(t)=\sum_{j=0}^mc_j\binom{t-jk+M}{M}.\]
+If $L\ne0$ is a complex number with $N(e^{-L})=0$, then there are roots $z_k$ of $E_k$, for all large $k$, with $z_k/k^2\to2m/L$.
+\end{lemma}
+\begin{proof}
+Let $K$ be a compact subset of $\C\setminus\{0\}$, let $\tau\in K$ and $t=k^2\tau$. Then
+\[\frac{M!}{t^M}\binom{t-jk+M}{M}=\prod_{l=1}^M\Bigl(1+\frac{l-jk}{t}\Bigr).\]
+Here $|l-jk|=O(k)$ and $|t|\ge c_Kk^2$ with $c_K>0$, so each quotient $(l-jk)/t$ is $O(1/k)$. There are $M=O(k)$ factors. So the logarithm of the product is
+\[\frac1t\sum_{l=1}^M(l-jk)+O\Bigl(k\cdot\frac1{k^2}\Bigr)=\frac{M(M+1)/2-jkM}{k^2\tau}+O\Bigl(\frac1k\Bigr)=\frac{2m^2-2mj}{\tau}+O\Bigl(\frac1k\Bigr),\]
+uniformly on $K$. Therefore, uniformly on compact subsets of $\C\setminus\{0\}$,
+\[\Phi_k(\tau):=\frac{M!}{(k^2\tau)^M}\,e^{-2m^2/\tau}\,E_k(k^2\tau)\;\longrightarrow\;\sum_{j=0}^mc_je^{-2mj/\tau}=N(e^{-2m/\tau}).\]
+The limit is analytic on $\C\setminus\{0\}$ and not identically zero, and it vanishes at $\tau^*=2m/L$. By Hurwitz' theorem $\Phi_k$ has, for all large $k$, a zero $\tau_k$ with $\tau_k\to\tau^*$. Then $z_k=k^2\tau_k$ is a root of $E_k$.
+\end{proof}
+
+By~\eqref{eq:series2} the Ehrhart polynomial $E_k$ of $G_{2k}$ is the polynomial in Lemma~\ref{lem:scaling} for $N(X)=(1-X)^gh_G(X)$, which has degree at most $g+r=m$. Indeed, for integers $t\ge0$ the coefficient of $q^t$ in $q^{jk}(1-q)^{-2km}$ is $\binom{t-jk+M}{M}$; this also holds when $t<jk$, because then $-M\le t-jk<0$ (as $jk\le mk\le M$) and the binomial coefficient, as a polynomial, vanishes. This polynomial $N$ is not constant: $N(0)=f_0=1$, and $N(1)=0$ if $g\ge1$; if $g=0$, then $G$ is a tree and $N=h_G=1$, a case in which there is no root $X_0$ of $h_G$ to consider. The last statement of Theorem~\ref{thm:A} follows.
+
+\section{Proof of Theorem \texorpdfstring{\ref{thm:A}}{A}(c)}\label{sec:pc}
+We use the standard facts that $T_G$ has nonnegative coefficients, that it is multiplicative over blocks, that $T_G(0,1)=0$ if $G$ has a bridge, and that $T_G=T_{G-e}+T_{G/e}$ if $e$ is neither a loop nor a bridge.
+
+\begin{lemma}\label{lem:T01}
+\textup{(1)} If $B$ is a connected multigraph without bridges, loops allowed, then $T_B(0,1)\ge1$. \textup{(2)} If $B$ is a $2$-connected multigraph without loops that is not a cycle, then $T_B(0,1)\ge2$.
+\end{lemma}
+\begin{proof}
+(1) If all edges of $B$ are loops, then $T_B(0,1)=1$. Otherwise let $e$ be an edge that is not a loop. It is not a bridge, so $T_B(0,1)=T_{B-e}(0,1)+T_{B/e}(0,1)\ge T_{B/e}(0,1)$. Contracting an edge creates no bridge, and we can use induction on the number of edges.
+
+(2) Take an ear decomposition of $B$ that starts from a cycle, and let $P$ be the last ear, a path whose two ends are different and whose inner vertices have degree $2$ in $B$. The graph $B'$ obtained by deleting the edges and the inner vertices of $P$ is a cycle or $2$-connected, so it has no bridge. If $P$ has at least two edges, let $e$ be one of them. In $B-e$ the other edges of $P$ are bridges, so $T_{B-e}(0,1)=0$ and $T_B(0,1)=T_{B/e}(0,1)$. The graph $B/e$ is $B'$ with an ear that is shorter by one edge. So we may assume that $P$ is a single edge $e$. Then $B-e=B'$ and $B/e$ have no bridges, and by~(1) $T_B(0,1)=T_{B'}(0,1)+T_{B/e}(0,1)\ge2$.
+\end{proof}
+
+Suppose that $G$ is not a cactus. By~\eqref{eq:tutte}, $h_G$ is the product of the polynomials $h_B(X)=X^{r_B}T_B(1/X,1)$ over the blocks $B$ of $G$ that are not bridges, where $r_B=|V(B)|-1$. The coefficient of $X^{r_B}$ in $h_B$ is $T_B(0,1)\ge1$. So the leading coefficient of $h_G$ is $\prod_BT_B(0,1)$, and by Lemma~\ref{lem:T01}(2) it is at least $2$. As $h_G(0)=f_0=1$, the product of the moduli of the roots of $h_G$ is at most $\frac12$. So $h_G$ has a root $X_0$ with $0<|X_0|<1$. Let $L$ be a complex number with $e^{-L}=X_0$. Then $\re L=\log(1/|X_0|)>0$, and
+\[\re\frac{2m}L=\frac{2m\re L}{|L|^2}>0 .\]
+By the last statement of the theorem $E_k$ has roots $z_k$ with $\re z_k\sim k^2\cdot2m\re L/|L|^2$. This proves the first claim of~(c), and as $D-1=O(k)$ by~\eqref{eq:D}, also the second. The proof of Theorem~\ref{thm:A} is complete.
+
+\begin{proof}[Proof of Theorem~\ref{thm:theta}]
+Let $G$ have two vertices and $m$ parallel edges. Then $r=1$, $g=m-1$, $f_0=1$, $f_1=m$, and $h_G(X)=(1-X)+mX=1+(m-1)X$. The formulas for $D$ and $h^*$ are~\eqref{eq:D} and Theorem~\ref{thm:A}(a). The root of $h_G$ is $X_0=-1/(m-1)$, and we can take $L=\log(m-1)+\pi i$. So there are roots $z_k$ with
+\[\re z_k\sim k^2\,\frac{2m\log(m-1)}{\log^2(m-1)+\pi^2},\]
+and $k^2\sim D^2/(4m^2)$.
+\end{proof}
+
+``For all large $k$'' is not made explicit in these proofs. Explicit examples come from the computations in Section~\ref{sec:edgechecks}.
+
+\section{Other path lengths}\label{sec:mixed}
+Here we show that the conclusion of Theorem~\ref{thm:A}(c) does not depend on all paths having the same even length. We need Lemma~\ref{lem:scaling} in a slightly more general form.
+
+\begin{lemma}\label{lem:scaling2}
+Let $m\ge1$ and let $J$ be a finite set. For each $k$ in an infinite set of positive integers let
+\[E_k(t)=\sum_{j\in J}c_j\binom{t-s_j(k)+M_j(k)}{M_j(k)},\]
+where the $c_j\in\C$ do not depend on $k$, $s_j(k)=i_jk+O(1)$ with integers $i_j\ge0$, and $M_j(k)=M(k)-r_j$ with $M(k)=2mk+O(1)$ and integers $r_j\ge0$ that do not depend on $k$. Let $N(X)=\sum_{r_j=0}c_jX^{i_j}$, and suppose that $N\ne0$. If $L\ne0$ is a complex number with $N(e^{-L})=0$, then for all large $k$ in the given set $E_k$ has a root $z_k$, with $z_k/k^2\to2m/L$.
+\end{lemma}
+\begin{proof}
+Let $\tau$ be in a compact subset of $\C\setminus\{0\}$ and $t=k^2\tau$. As in the proof of Lemma~\ref{lem:scaling},
+\[\frac{M_j!}{t^{M_j}}\binom{t-s_j+M_j}{M_j}=\prod_{l=1}^{M_j}\Bigl(1+\frac{l-s_j}t\Bigr)=\exp\Bigl(\frac{M_j(M_j+1)/2-s_jM_j}{k^2\tau}+O\bigl(\tfrac1k\bigr)\Bigr)\longrightarrow e^{(2m^2-2mi_j)/\tau}\]
+uniformly. If the left-hand side is multiplied by
+\[\frac{M!}{t^M}\cdot\frac{t^{M_j}}{M_j!}=\frac{M(M-1)\cdots(M_j+1)}{t^{r_j}}=O(k^{-r_j}),\]
+the limit is unchanged if $r_j=0$ and becomes $0$ if $r_j\ge1$. So $M!\,t^{-M}e^{-2m^2/\tau}E_k(k^2\tau)\to N(e^{-2m/\tau})$ uniformly on compact subsets of $\C\setminus\{0\}$. The limit is analytic and not identically zero, and it vanishes at $\tau=2m/L$. Hurwitz' theorem gives the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:mixed}
+Let $G$ be a connected multigraph without loops, with $m\ge1$ edges, and let $c\ge0$. For every large $k$ let $G'_k$ be a bipartite graph obtained from $G$ by replacing each edge $e$ by a path with $\ell_e=\ell_e(k)$ edges, where $|\ell_e-2k|\le c$. If $h_G(X_0)=0$ and $L\ne0$ is a complex number with $e^{-L}=X_0$, then the Ehrhart polynomials of the edge polytopes of the $G'_k$ have roots $z_k$ with $z_k/k^2\to2m/L$. If $G$ is not a cactus, the strip bound fails for the edge polytope of $G_k'$ for all large $k$.
+\end{theorem}
+\begin{proof}
+Let $k$ be so large that all $\ell_e\ge2$. Then $G'=G'_k$ is simple, and its edge polytope has dimension $n+\sum_e(\ell_e-1)-2=O(k)$. So the last statement follows from the previous one as in the proof of Theorem~\ref{thm:A}(c).
+
+\emph{Coordinates.} Number the edges on the path of $e$ from one end $p$ to the other end $p'$, and let $o_e$ and $v_e$ be the numbers of odd and of even places, so $o_e+v_e=\ell_e$ and $o_e-v_e\in\{0,1\}$. As in the proof of Theorem~\ref{thm:A}(a), the coordinates of a lattice point $x$ of the cone at the inner vertices determine a normalised vector $\bar y^e$ on the path (nonnegative, with a zero at an odd place). With $U_e$ the minimum of $\bar y^e$ over the even places, the nonnegative vectors with these inner coordinates are $\bar y^e+w_e(1,-1,1,\dots)$ with $0\le w_e\le U_e$. The coordinates of $x$ at the vertices of $G$ are a vector depending only on the $\bar y^e$, plus $\sum_ew_e\mathbf b_e$, where $\mathbf b_e=\mathbf e_p-\mathbf e_{p'}$ if $\ell_e$ is even and $\mathbf b_e=\mathbf e_p+\mathbf e_{p'}$ if $\ell_e$ is odd. Moreover
+\begin{equation}\label{eq:total}
+t=\sum_e|\bar y^e|+\sum_{\ell_e\text{ odd}}w_e .
+\end{equation}
+Colour the vertices of $G'$ properly with two colours and change the sign of the coordinates of one colour. The two ends of the path of $e$ have equal colours exactly if $\ell_e$ is even. So after the change every $\mathbf b_e$ is $\pm(\mathbf e_p-\mathbf e_{p'})$, that is, $\mathbf b_e=\mathbf a_e$ for a suitable orientation $O$ of $G$. The matrix with these columns is totally unimodular.
+
+\emph{A canonical choice of $w$.} Fix real numbers $\eta_e$, one for each edge of $G$ and independent of $k$, that are linearly independent over $\mathbb Q$. A \emph{directed cycle} $Z$ of $G$ is a cycle with a direction in which it is traversed; it uses an edge forward or backward with respect to $O$, and its cost is the sum of the $\eta_e$ over its forward edges minus the sum over its backward edges. This is never $0$. Let $z$ be one of the vectors $\sum w_e\mathbf a_e$ with integers $0\le w_e\le U_e$. Consider the linear programme of minimising $\sum\eta_ew_e$ over the real $w$ with $0\le w_e\le U_e$ and $\sum w_e\mathbf a_e=z$. Call a directed cycle \emph{free} for $w$ if $w_e<U_e$ on its forward and $w_e>0$ on its backward edges. If a free cycle has negative cost, moving along it improves $w$, so $w$ is not optimal. Conversely, let $w,w'$ be two different feasible points. Then $w'-w$ is a circulation, and it is a positive combination of directed cycles that use an edge forward only if $w'_e>w_e$ and backward only if $w'_e<w_e$. All of them are free for $w$. So if no free cycle for $w$ has negative cost, all of them have positive cost and $\sum\eta_ew'_e>\sum\eta_ew_e$. Hence there is exactly one optimal $w$, it is characterised by the condition
+\begin{equation}\label{eq:canon}
+\begin{gathered}\text{every directed cycle of negative cost has a forward edge with $w_e=U_e$}\\ \text{or a backward edge with $w_e=0$,}\end{gathered}
+\end{equation}
+and it is integral, because by total unimodularity the vertices of the feasible polytope are integral. So the lattice points of the cone over $P_{G'}$ correspond bijectively to the pairs of a family $(\bar y^e)$ of normalised vectors and an integral $w$, $0\le w_e\le U_e$, with~\eqref{eq:canon}.
+
+\emph{The series.} Whether~\eqref{eq:canon} holds depends only on which of the following four cases occurs for each edge:
+\[\text{(i) }U_e=0,\qquad\text{(ii) }w_e=0<U_e,\qquad\text{(iii) }w_e=U_e>0,\qquad\text{(iv) }0<w_e<U_e .\]
+Let $\mathcal S$ be the set of the assignments $\sigma$ of cases to the edges of $G$ for which~\eqref{eq:canon} holds. It depends only on $G$, the $\eta_e$ and $O$. For one edge, write $o=o_e$, $v=v_e$, and sum $q^{|\bar y|}$, or $q^{|\bar y|+w}$ if $\ell_e$ is odd, over all $(\bar y,w)$ in a given case. We claim that the result is $(1-q)^{-\ell_e}$ times
+\begin{equation}\label{eq:four}
+\text{(i) }(1-q^o)(1-q^v),\quad\text{(ii) }q^v(1-q^o),\quad\text{(iii) }q^o(1-q^v),\quad\text{(iv) }q^{o+v}.
+\end{equation}
+Indeed, a normalised vector with minimum $U$ over the even places is a nonnegative vector with a zero among the odd places, together with $U$ added to a nonnegative vector with a zero among the even places. So the sum is
+\[\frac{(1-q^o)(1-q^v)}{(1-q)^{\ell_e}}\,\Sigma,\qquad\Sigma=\sum_{(U,w)}q^{vU}\ \text{ or }\ \Sigma=\sum_{(U,w)}q^{vU+w}\]
+for even and for odd $\ell_e$, over the pairs $(U,w)$ in the given case. In case~(i) $\Sigma=1$, and in case~(ii) $\Sigma=q^v/(1-q^v)$. In case~(iii) $\Sigma=\sum_{U\ge1}q^{oU}=q^o/(1-q^o)$, since $o=v$ for even $\ell_e$ and $o=v+1$ for odd $\ell_e$. In case~(iv), for even $\ell_e$, $\Sigma=\sum_{U\ge2}(U-1)q^{vU}=q^{2v}/(1-q^v)^2$ with $v=o$, and for odd $\ell_e$
+\[\Sigma=\sum_{w\ge1}q^w\sum_{U\ge w+1}q^{vU}=\sum_{w\ge1}\frac{q^{w+v(w+1)}}{1-q^v}=\frac{q^v}{1-q^v}\cdot\frac{q^o}{1-q^o}.\]
+This proves~\eqref{eq:four}. By~\eqref{eq:total} the Ehrhart series of $P_{G'}$ is
+\[\sum_{t\ge0}E(t)q^t=\frac{N_{G'}(q)}{(1-q)^{\sum_e\ell_e}},\qquad N_{G'}(q)=\sum_{\sigma\in\mathcal S}\ \prod_e\bigl(\text{the term of \eqref{eq:four} for $e$ and $\sigma(e)$}\bigr).\]
+
+\emph{The limit.} There are finitely many orientations $O$, so it suffices to consider the $k$ that lead to one fixed $O$, and then $\mathcal S$ is fixed. As $o_e,v_e=k+O(1)$, the polynomial $N_{G'}$ is a sum of terms $\pm q^{jk+O(1)}$ whose number, signs and integers $0\le j\le2m$ do not depend on $k$. The coefficient of $q^t$ in $q^s(1-q)^{-(M+1)}$ is $\binom{t-s+M}M$ for $t\ge s$. Hence $E$ agrees for all large $t$, and so identically, with a polynomial as in Lemma~\ref{lem:scaling2}, where $M=\sum_e\ell_e-1=2mk+O(1)$ and all $r_j=0$. The polynomial $N(X)$ of that lemma is
+\[N(X)=\sum_{\sigma\in\mathcal S}\ \prod_e\bigl((1-X)^2,\ X(1-X),\ X(1-X),\ X^2\text{ in the cases (i), (ii), (iii), (iv) for }\sigma(e)\bigr).\]
+To find it, apply the same argument to $G_{2k}$, for any $k$, with all vertices of $G$ in the same colour class and with the paths numbered in the direction given by $O$. This leads to the same orientation, hence to the same $\mathcal S$. As now $o_e=v_e=k$, the numerator is $N(q^k)$. By~\eqref{eq:series2} it is also $(1-q^k)^gh_G(q^k)$. So $N(X)=(1-X)^gh_G(X)$, which is not $0$, and Lemma~\ref{lem:scaling2} finishes the proof.
+\end{proof}
+
+For equal odd lengths and $G$ with two vertices there is again a closed formula. For $m\ge1$ and $k\ge2$ let $\Theta(m,k)$ be the graph formed by two vertices joined by $m$ internally disjoint paths with $2k-1$ edges each. It is simple, connected and bipartite, and its edge polytope has dimension $D=2m(k-1)$.
+
+\begin{proposition}\label{prop:odd}
+The Ehrhart polynomial $E$ of the edge polytope of $\Theta(m,k)$ satisfies
+\[\sum_{t\ge0}E(t)q^t=\frac{1-\sum_{j=2}^m(-1)^j\binom mj\,q^{(k-1)j+1}\,(1+q+\dots+q^{j-2})}{(1-q)^{(2k-1)m}} .\]
+For fixed $m\ge3$ and $k\to\infty$ it has roots $z_k$ with $\re z_k\sim\kappa_mD^2$, with $\kappa_m$ as in Theorem~\ref{thm:theta}.
+\end{proposition}
+\begin{proof}
+Use the notation of the last proof, with every path numbered from the same end $p$ to the other end $p'$. There are $k$ odd and $k-1$ even places. The coordinates of $x$ at $p$ and at $p'$ both receive $w_e$ from each path. So $x$ is determined by the $\bar y^e$ and $W=\sum_ew_e$, which takes all values from $0$ to $\sum_eU_e$, and $t=\sum_e|\bar y^e|+W$. Summing over $W$ we get
+\[\sum_{t\ge0}E(t)q^t=\sum_{(\bar y^e)}q^{\sum|\bar y^e|}\,\frac{1-q^{1+\sum U_e}}{1-q}=\frac{A^m-qB^m}{1-q},\qquad A=\sum_{\bar y}q^{|\bar y|},\quad B=\sum_{\bar y}q^{|\bar y|+U(\bar y)} .\]
+Here $A=(1-q^k)/(1-q)^{2k-1}$. The map $\bar y\mapsto\bar y+U(\bar y)(1,-1,\dots,-1,1)$ is a bijection from the normalised vectors onto the nonnegative vectors with a zero at an even place; the inverse subtracts the same multiple with the minimum over the odd places. It raises the sum by $U(\bar y)$. So $B=(1-q^{k-1})/(1-q)^{2k-1}$, and the series is
+\[\frac{(1-q^k)^m-q(1-q^{k-1})^m}{(1-q)^{(2k-1)m+1}},\qquad (1-q^k)^m-q(1-q^{k-1})^m=\sum_{j=0}^m(-1)^j\binom mjq^{(k-1)j}(q^j-q).\]
+The factor $q^j-q$ is $1-q$ for $j=0$, it is $0$ for $j=1$, and it is $-(1-q)\,q\,(1+q+\dots+q^{j-2})$ for $j\ge2$. This gives the formula. The statement on roots is Theorem~\ref{thm:mixed} for the graph $G$ with two vertices and $m$ parallel edges, $c=1$ and $L=\log(m-1)+\pi i$, because $k^2\sim D^2/(4m^2)$.
+\end{proof}
+
+\section{A family of non-bipartite graphs}\label{sec:hub}
+For $c\ge1$ and $m\ge1$ let $H(c,m)$ be the graph that consists of $m$ disjoint cycles of length $2c+1$ and one more vertex, the \emph{hub}, joined to one vertex of each cycle. It is simple, connected and not bipartite, and has $m(2c+1)+1$ vertices. The edge polytope of a connected graph that is not bipartite has dimension one less than the number of vertices, so here $D=m(2c+1)$.
+
+\begin{theorem}\label{thm:hub}
+Let $k=c+1$. The $h^*$-polynomial of the edge polytope of $H(c,m)$ is
+\[(1+q+\dots+q^{k-1})^{m-1}\bigl(1+(m-1)q^k\bigr)+\sum_{j=2}^m\binom mj(1+q+\dots+q^{k-1})^{m-j}\,q^{jc+\lceil j/2\rceil}.\]
+For fixed $m\ge3$ and $c\to\infty$ the Ehrhart polynomial has roots $z_c$ with $\re z_c\sim\kappa_mD^2$, with $\kappa_m$ as in Theorem~\ref{thm:theta}. So the strip bound fails for all large $c$.
+\end{theorem}
+\begin{proof}
+Let $V$ be the vertex set of $H(c,m)$, and for $x\in\R^V$, or for the restriction of $x$ to a part of $V$, let $|x|$ be the sum of the coordinates. For $t\ge0$ a point $x\in\Z^V$ lies in $tP$ if and only if $x=\sum_ey_e\rho(e)$ with real $y_e\ge0$, and $|x|=2t$.
+
+\emph{One cycle.} Let $e_1,\dots,e_{2c+1}$ be the edges of one cycle in order, starting and ending at the vertex $a$ that is joined to the hub, and let $w\ge0$ be the coefficient of the edge from $a$ to the hub. Let integers be given as the coordinates of $x$ on this cycle. For $w=0$ there is exactly one real solution $y$, since the cycle is odd. Put $Y_i=2y(e_i)$. These are integers, and they all have the same parity, because $Y_i+Y_{i+1}$ and $Y_1+Y_{2c+1}$ are twice coordinates of $x$. Conversely, every vector of integers $Y_i$ of the same parity comes from exactly one integral $x$, and $|x|=\sum Y_i$. For general $w$ the solution is $2y(e_i)=Y_i-w$ for odd $i$ and $Y_i+w$ for even $i$; there are $c+1=k$ odd and $c$ even places. So $w$ is possible if and only if $\lambda\le w\le\mu$, where
+\[\lambda=\max\bigl(0,-\min_{i\text{ even}}Y_i\bigr),\qquad\mu=\min_{i\text{ odd}}Y_i .\]
+We call $x$ (on this cycle) admissible if $\lambda\le\mu$.
+
+\emph{All cycles.} The coordinate of $x$ at the hub is the sum of the numbers $w$ of the $m$ cycles. So $x$ lies in the cone over $P$ if and only if its restriction $x^{(i)}$ to each cycle is admissible and the hub coordinate lies between $\sum\lambda_i$ and $\sum\mu_i$. Let $z$ be a variable and $q=z^2$. Summing over the hub coordinate,
+\begin{equation}\label{eq:hubsum}
+\sum_xz^{|x|}=\frac{A^m-zB^m}{1-z},\qquad A=\sum z^{|x|+\lambda},\quad B=\sum z^{|x|+\mu},
+\end{equation}
+where $x$ runs over all lattice points of the cone on the left and over the admissible integer vectors on one cycle on the right. The Ehrhart series $\sum_tE(t)q^t$ is the part of~\eqref{eq:hubsum} with even powers of $z$.
+
+\emph{The sum $A$.} Let $Y'$ be the solution (times $2$) for $w=\lambda$. Then $Y'\ge0$, all $Y'_i$ have the same parity, and $\sum Y_i'=|x|-\lambda$, so $|x|+\lambda=\sum Y'_i+2\lambda$. The pairs $(Y',\lambda)$ that occur are those with $\lambda=0$ and any such $Y'$, and those with $\lambda\ge1$ and $\min_{i\text{ even}}Y_i'=0$, in which case all $Y'_i$ are even. The even vectors contribute $(1-q)^{-(2c+1)}$ to the first kind and the odd ones $z^{2c+1}$ times this. Hence
+\[A=\frac{1}{(1-q)^{2c+1}}\Bigl(1+z^{2c+1}+(1-q^c)\frac q{1-q}\Bigr)=\frac{1-q^k+z^{2c+1}(1-q)}{(1-q)^{2k}} .\]
+
+\emph{The sum $B$.} Let $Y'$ be the solution (times $2$) for $w=\mu$. Then $\min_{i\text{ odd}}Y'_i=0$, all $Y'_i$ are even and nonnegative, and $|x|+\mu=\sum Y'_i+2\mu$. All such $Y'$ and all $\mu\ge0$ occur. Hence
+\[B=\frac{1-q^k}{(1-q)^{2c+1}}\cdot\frac1{1-q}=\frac{1-q^k}{(1-q)^{2k}} .\]
+
+\emph{The even part.} Put $a=1-q^k$ and $b=z^{2c+1}(1-q)$. By~\eqref{eq:hubsum},
+\[\sum_xz^{|x|}=\frac{(1+z)\bigl((a+b)^m-za^m\bigr)}{(1-q)^{2km+1}} .\]
+Here $a$ contains only even and $b$ only odd powers of $z$. So the term $\binom mja^{m-j}b^j$ enters the even part multiplied by $1$ if $j$ is even and by $z$ if $j$ is odd. In both cases the power of $z$ that comes with $(1-q)^j$ is $q^{jc+\lceil j/2\rceil}$. From $-(1+z)za^m$ the even part is $-qa^m$. Therefore
+\begin{equation}\label{eq:hubseries}
+\sum_{t\ge0}E(t)q^t=\frac{\sum_{j=0}^m\binom mja^{m-j}(1-q)^jq^{jc+\lceil j/2\rceil}-qa^m}{(1-q)^{2km+1}} .
+\end{equation}
+The terms for $j=0$ and $j=1$ and the last term add up to $(1-q)a^{m-1}\bigl(1-q^k+mq^k\bigr)$. So
+\begin{equation}\label{eq:hubseries2}
+\sum_{t\ge0}E(t)q^t=\frac{(1-q^k)^{m-1}(1+(m-1)q^k)}{(1-q)^{2km}}+\sum_{j=2}^m\binom mj\frac{(1-q^k)^{m-j}q^{jc+\lceil j/2\rceil}}{(1-q)^{2km+1-j}} .
+\end{equation}
+Multiplying by $(1-q)^{D+1}$, where $D+1=m(2k-1)+1=2km-(m-1)$, gives the formula for $h^*$.
+
+\emph{Roots.} Let $m\ge3$. Expand the numerators in~\eqref{eq:hubseries2}. As $jc+\lceil j/2\rceil=jk+O(1)$, this writes $E$ as a sum as in Lemma~\ref{lem:scaling2} with $M=2km-1$, where $r_j=0$ for the terms from the first fraction and $r_j\ge1$ for those from the sum over $j\ge2$. So $N(X)=(1-X)^{m-1}(1+(m-1)X)$, which vanishes at $e^{-L}=-1/(m-1)$ for $L=\log(m-1)+\pi i$. The lemma gives roots $z_c$ with $z_c/k^2\to2m/L$, and $k^2\sim D^2/(4m^2)$. This is the same limit as in the proof of Theorem~\ref{thm:theta}.
+\end{proof}
+
+\section{Explicit examples, Lean and other checks}\label{sec:edgechecks}
+For $m=3$ we have $(1-X)^2(1+2X)=1-3X^2+2X^3$, so with $M=6k-1$ the Ehrhart polynomial of $S(3,k)$ is
+\begin{equation}\label{eq:S3}
+E(t)=\binom{t+6k-1}{M}-3\binom{t+4k-1}{M}+2\binom{t+3k-1}{M}.
+\end{equation}
+Table~\ref{tab:edge} lists cases that were checked as follows. The graph was built by a program that also checks that it is simple and connected. The program Normaliz computed the Ehrhart polynomial from the vertices of the polytope, without use of our formulas. For all rows except the fourth, its $h^*$-polynomial agreed with the closed formula in this paper. The roots to the right of $D-1$ were counted by certified root enclosures and, separately, by Routh's algorithm in exact rational arithmetic. The largest real parts were recomputed with another program, PARI/GP, from the formulas of this paper, and for the fourth row from the sum over $\mathcal S$ in the proof of Theorem~\ref{thm:mixed}.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Graph & by & vertices & $D$ & $\#\{\re>D-1\}$ & largest $\re$\\\midrule
+$H(12,4)$ & Theorem~\ref{thm:hub} & 101 & 100 & 2 & 107.39392\\
+$\Theta(4,14)$ & Proposition~\ref{prop:odd} & 106 & 104 & 2 & 106.93811\\
+$S(4,14)$ & Theorem~\ref{thm:theta} & 110 & 108 & 2 & 116.61111\\
+$K_4$, unequal lengths & Theorem~\ref{thm:mixed} & 114 & 112 & 2 & 138.80733\\
+$K_4$ subdivided, $k=10$ & Theorem~\ref{thm:A} & 118 & 116 & 2 & 150.05889\\
+$S(3,20)$ & Theorem~\ref{thm:theta} & 119 & 117 & 2 & 123.24722\\
+\bottomrule
+\end{tabular}
+\caption{Edge polytopes that violate the strip bound. For $K_4$, $h_G=1+3X+6X^2+6X^3$. In the fourth row the edges $12,13,14,23,24,34$ of $K_4$ are replaced by paths of lengths $19,20,19,19,20,19$. The fifth column counts the roots with real part greater than $D-1$.}\label{tab:edge}
+\end{table}
+
+The graph $H(12,4)$, four cycles of length $25$ joined to a hub, is the smallest violation we know. A scan of $235$ members of the families $H$, $\Theta$, $S$ and subdivided $K_4$ with $D\ge20$ (up to $D=112$, and up to $116$ for $K_4$) found none with $D<100$. We do not claim that $100$ is the smallest possible dimension.
+
+\emph{Small cases.} For this paper the formula of Theorem~\ref{thm:hub} was compared with the $h^*$-polynomial computed by Normaliz for $(c,m)=(1,1),(1,3),(1,4),(1,5),(2,2),(2,3),(3,3)$, and that of Proposition~\ref{prop:odd} for $(m,k)=(1,3),(2,3),(3,2),(3,3),(4,2),(4,3),(5,2)$. The sum over $\mathcal S$ in the proof of Theorem~\ref{thm:mixed} was compared with Normaliz for $K_4$ with lengths $(1,2,1,1,2,1)$, $(3,2,3,3,2,3)$ and $(3,4,3,3,4,3)$. All agree.
+
+\emph{Lean.} Table~\ref{tab:lean} shows what is formalised. The files are in the accompanying repository, \url{https://github.com/ajshedivy/math-problems}; the notes and programs for this paper are there in \nolinkurl{conjectures/edge-polytopes/}, with the report of a separate check in the subfolder \nolinkurl{check}. The Lean version is 4.38.0-rc2 (commit \texttt{f0762daa}, for which \texttt{lean -{}-version} prints 4.38.0) with Mathlib commit \texttt{0d82bbd2}. The file contains no \texttt{sorry}.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{6.3cm}p{3.2cm}p{5cm}@{}}\toprule
+Result & Lean & File and theorem\\\midrule
+Theorems~\ref{thm:A}, \ref{thm:theta}, \ref{thm:mixed}, \ref{thm:hub}, Proposition~\ref{prop:odd} & not at all & \\
+The polynomial \eqref{eq:S3} for $k=20$ has a root with real part $>116$ & in full, for this explicit polynomial only & \nolinkurl{lean/EdgePolytopes/EdgeRoot.lean}:\newline \lean{EdgeRoot.root}\\\bottomrule
+\end{tabular}
+\caption{What is proved in Lean.}\label{tab:lean}
+\end{table}
+
+The file \lean{EdgeRoot.lean} treats only the polynomial~\eqref{eq:S3} for $k=20$. The theorem \lean{EdgeRoot.root} says that $119!\cdot E(t)$, written out as an explicit combination of three products of $119$ linear factors, has a complex root with real part greater than $116=D-1$. The idea is as follows. If all roots of a polynomial of degree at most $119$ had real part at most $116$, its absolute value could not drop too much between two close points to the right of that line. The integer computation at $123.247+720.623i$ and $123.257+720.623i$ contradicts this. Lean does \emph{not} prove that $E$ is the Ehrhart polynomial of an edge polytope, that $D=117$, or any of the theorems of this paper. The link is the hand proof above and the Normaliz computation. In the file, algebraic closedness of $\C$ is an assumption of the theorem. A separate session removed it by importing Mathlib's instance (\nolinkurl{lean/EdgePolytopes/EdgeRoot_unconditional.lean}, theorem \lean{EdgeRoot.root_unconditional}). That session used Lean 4.37.1, where the file compiles only after one induction case is renamed. The original file was later compiled unchanged with the versions named above: there are no errors, only linter and deprecation warnings, and \lean{EdgeRoot.root} depends on the three axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The version without the assumption was compiled with Lean 4.37.1 only.
+
+\section{Related work}
+The closest earlier work is Matsui~\cite{Mat}. Besides the results used in part~(b), its Proposition~4.6 shows that the roots for bipartite polygon trees (even cycles glued along edges) are negative integers or lie on one vertical line, so that the strip bound \emph{holds} for them. This does not conflict with Theorem~\ref{thm:theta}: a theta graph is a polygon tree only if one of its three paths is a single edge, and in $S(3,k)$ all paths have $2k\ge2$ edges. For $k=1$, part~(a) is known: the $h^*$-polynomial of the root polytope of a connected bipartite graph is its interior polynomial, by K\'alm\'an and Postnikov~\cite{KP}, and the interior polynomial of a graph viewed as a hypergraph is $X^rT_G(1/X,1)$, by K\'alm\'an~\cite{Kal}. We found no statement for $k\ge2$.
+
+We found no earlier answer to the question whether the strip bound holds for edge polytopes. The searches covered the web, arXiv, OpenAlex, GitHub and several public collections of machine-generated mathematics; MathSciNet, zbMATH and Google Scholar were not searched. Works citing~\cite{MHNOH} were mostly judged by title. A public automated check of~\cite{MHNOH}, issue~1076 of~\cite{PAD}, does not mention the strip bound.
+
+
+\section{Limits and open points}
+\begin{itemize}
+\item No human mathematician has reviewed the proofs, and only the root of one explicit polynomial is in Lean.
+\item All source papers were read through tools that return extracted text or short quotations, not as page images. A human reader should compare Conjecture~0.1, Question~1.1 and the report on graphs of order at most $9$ in~\cite{MHNOH} with the published PDF; the journal version numbers them differently.
+\item Open: the least dimension in which an edge polytope of a connected simple graph violates the strip bound, and an explicit bound for ``large $k$'' in Theorems~\ref{thm:A}, \ref{thm:mixed} and~\ref{thm:hub}.
+\item Priority is not established; see the previous section.
+\end{itemize}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\newcommand{\note}[1]{\ \emph{[#1]}}
+
+\bibitem{BDDPS} M.~Beck, J.~A. De~Loera, M.~Develin, J.~Pfeifle, R.~P. Stanley, \emph{Coefficients and roots of Ehrhart polynomials}, arXiv:math/0402148 (2004). \note{Origin of the strip bound, quoted here after \cite{MHNOH}. The date 2005 of the printed version is taken from \cite{MHNOH}.}
+
+\bibitem{Bra} B.~Braun, \emph{Norm bounds for Ehrhart polynomial roots}, arXiv:math/0602464 (2006). \note{Theorem 1: the disc that contains all roots.}
+
+\bibitem{Eri} L.~Eriksson, \emph{Unbounded right-half-plane roots of Ehrhart polynomials of edge polytopes}, paper and programs in the public repository \emph{edge-polytope-stability-disproof}, December 2026, \url{https://github.com/lluiseriksson/edge-polytope-stability-disproof}. \note{Negative answer to Question 1.1 of \cite{MHNOH}. Introduction, main theorems and tables read; proofs not checked.}
+
+\bibitem{Hig} A.~Higashitani, \emph{Counterexamples of the conjecture on roots of Ehrhart polynomials}, Discrete Comput. Geom. 47 (2012), no.~3, 618--623, arXiv:1106.4633. \note{Failure of the strip bound for lattice polytopes.}
+
+\bibitem{Kal} T.~K\'alm\'an, \emph{A version of Tutte's polynomial for hypergraphs}, arXiv:1103.1057. \note{Interior polynomial of a graph as $X^{r}T_G(1/X,1)$.}
+
+\bibitem{KP} T.~K\'alm\'an, A.~Postnikov, \emph{Root polytopes, Tutte polynomials, and a duality theorem for bipartite graphs}, Proc. London Math. Soc. 114 (2017), no.~3, 561--588, arXiv:1602.04449. \note{The $h^*$-polynomial of a root polytope as interior polynomial.}
+
+\bibitem{Mat} T.~Matsui, \emph{Ehrhart series for connected simple graphs}, arXiv:1102.4804 (2011). \note{Theorem 3.3, Fact 4.1, Lemma 4.5 and Proposition 4.6.}
+
+\bibitem{MHNOH} T.~Matsui, A.~Higashitani, Y.~Nagazawa, H.~Ohsugi, T.~Hibi, \emph{Roots of Ehrhart polynomials arising from graphs}, J. Algebraic Combin. 34 (2011), no.~4, 721--749, arXiv:1003.5444. \note{Source of the test of the strip bound on edge polytopes and of Question 1.1. We use the numbering of the arXiv version.}
+
+\bibitem{OS} H.~Ohsugi, K.~Shibata, \emph{Smooth Fano polytopes whose Ehrhart polynomial has a root with large real part}, FPSAC 2012, DMTCS Proceedings vol.~AR (2012), 307--312, arXiv:1109.0791. \note{Failure of the strip bound for smooth Fano polytopes.}
+
+\bibitem{PAD} \emph{paper-audit-desk}, public repository, issue 1076, \url{https://github.com/lizaixi01/paper-audit-desk/issues/1076}. \note{An automated check of \cite{MHNOH}. Read in an earlier session; it could not be opened again for this paper.}
+
+\bibitem{RV} F.~Rodriguez-Villegas, \emph{On the zeros of certain polynomials}, Proc. Amer. Math. Soc. 130 (2002), 2251--2254. \note{The argument behind Theorem \ref{thm:A}(b).}
+
+\bibitem{SC} \emph{solved-conjectures}, public repository, pull request 2731, merged 22 December 2026, \url{https://github.com/1337isnot1337/solved-conjectures/pull/2731}. \note{Edge polytopes whose Ehrhart polynomial has a negative coefficient. Read in an earlier session; it could not be opened again for this paper.}
+
+\end{thebibliography}
+\end{document}

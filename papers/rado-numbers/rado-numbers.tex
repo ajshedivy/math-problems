@@ -1,0 +1,352 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\Z}{\mathbb{Z}}\DeclareMathOperator{\lcm}{lcm}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{pdftitle={A Rado number conjectured by Gasarch, Moriarty and Tumma}}
+\title{A two-colour Rado number conjectured by\\ Gasarch, Moriarty and Tumma\\[6pt]
+\large with independent proofs of two results published first by others}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gasarch, Moriarty and Tumma (2012) stated three conjectures on two-colour Rado numbers of equations with three or four terms. In the first part we prove that the Rado number of $x+a(x+y)=2aw$ is $a^2$ for every $a\ge3$, which is their Conjecture~6.2; the printed equation fails at $a=1,2$, and the variant $x+a(y+z)=2aw$ fails only at $a=1$. For $a\ge3$ this is also proved in Lean~4, and we found no earlier proof. The second part contains two results that are \emph{not} first: Conjecture~6.1, on $x+qy=q^2z$, was proved, and Conjecture~3.7, on $x+ay=abz$, was refuted, in a note in a public repository, first committed on 4 December 2026 (\url{https://github.com/continuable-intelligence/continuable-intelligence-mathematical-results}). We give a shorter upper bound for Conjecture~6.1, by nine or ten explicit solutions, a different infinite family of counterexamples to Conjecture~3.7, and the smaller counterexample $x+13y=78z$, whose Rado number is $182$ and not $169$.
+\end{abstract}
+\aistatement
+
+\section{Introduction}\label{sec:intro}
+For an equation $E$ in positive integers, the two-colour Rado number $R(E)$ is the least $N$ such that every colouring of $\{1,\dots,N\}$ with two colours has a monochromatic solution of $E$. Gasarch, Moriarty and Tumma~\cite{GMT} proved bounds for many such numbers and stated conjectures suggested by computed values. We treat three of them.
+
+\begin{itemize}
+\item \emph{Section~\ref{sec:rado}: Conjecture~6.2.} It is true for $a\ge3$. We found no earlier proof.
+\item \emph{Section~\ref{sec:known}: Conjectures~6.1 and~3.7.} The first is true and the second is false. Both facts were published first in~\cite{CI}. We include our proofs because they differ in part from the earlier ones; Section~\ref{sec:compare} says exactly where, and how little that is for the lower bound in Conjecture~6.1.
+\end{itemize}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{7.2cm}p{1.8cm}p{5.2cm}@{}}\toprule
+Result & Lean & Theorem\\\midrule
+Theorem~\ref{thm:rado}, equation~\eqref{eq:E3} & in full & \lean{Rado.conjecture_6_2}\\
+Theorem~\ref{thm:rado}, equation~\eqref{eq:E4} & in full & \lean{Rado.conjecture_6_2_four}\\
+Proposition~\ref{prop:small}, $a\le2$ & not at all & \\
+Theorem~\ref{thm:B} (Conjecture~6.1) & not by us & proved in Lean in~\cite{CI}\\
+Theorems~\ref{thm:C} and~\ref{thm:182} (Conjecture~3.7) & not at all & \cite{CI} has its own family in Lean\\\bottomrule
+\end{tabular}
+\caption{What is proved in Lean. Our file is \nolinkurl{lean/RadoNumbers/Rado.lean}.}\label{tab:lean}
+\end{table}
+
+\emph{Status of the proofs.} The proofs in Section~\ref{sec:rado} were read by a separate session of the same AI. The text of Section~\ref{sec:known} was written for this paper from shorter notes. Its proofs were read once more by a separate session of the same AI, which also repeated the tests described there with its own programs.
+
+\section{Conjecture 6.2}\label{sec:rado}
+
+\subsection{The published statement}
+For an equation $E$ let $R(E)$ be the least positive integer $N$, if it exists, such that every colouring of $[N]=\{1,\dots,N\}$ with two colours contains a monochromatic solution of $E$. As in the source, repeated values in a solution are allowed. Section~6.2 of Gasarch, Moriarty and Tumma~\cite{GMT} is headed ``4-Variable Conjuncture'' [sic]. It extends the equation $x+ay=2az$, whose Rado number they found to be $a^2$, and reads
+\begin{quote}
+``Conjecture 6.2. $R(x+a(x+y)=2aw)=a^2$'',
+\end{quote}
+followed by the remark that the lower bound is established by a theorem in their Section~3.2. No range for $a$ is stated.
+
+The printed equation has three variables, whereas the heading announces four. It is likely, but it is our inference only, that the intended equation was $x+a(y+z)=2aw$. We treat both:
+\begin{align}
+(a+1)x+ay&=2aw,\label{eq:E3}\\
+x+a(y+z)&=2aw.\label{eq:E4}
+\end{align}
+Every solution $(x,y,w)$ of~\eqref{eq:E3} gives the solution $(x,x,y,w)$ of~\eqref{eq:E4}, with the same set of values. So, writing $R_3(a)$ and $R_4(a)$ for the Rado numbers of~\eqref{eq:E3} and~\eqref{eq:E4}, we have $R_4(a)\le R_3(a)$.
+
+\begin{theorem}\label{thm:rado}
+For every integer $a\ge3$ the two-colour Rado numbers of~\eqref{eq:E3} and of~\eqref{eq:E4} are both equal to $a^2$.
+\end{theorem}
+\begin{proposition}\label{prop:small}
+For $a=1$ both Rado numbers are $4$. For $a=2$ the Rado number of~\eqref{eq:E3} is $10$ and that of~\eqref{eq:E4} is $4$.
+\end{proposition}
+So, taken without a range for $a$, the conjecture as printed is false at $a=1$ and $a=2$ and true for $a\ge3$. The four-variable reading is false only at $a=1$.
+
+\subsection{Lower bound}
+\begin{lemma}\label{lem:lower}
+For every $a\ge1$ there is a colouring of $[a^2-1]$ with two colours and no monochromatic solution of~\eqref{eq:E4}, hence none of~\eqref{eq:E3}.
+\end{lemma}
+\begin{proof}
+Colour the multiples of $a$ red and all other numbers blue. Let $(x,y,z,w)$ be a monochromatic solution of~\eqref{eq:E4} in $[a^2-1]$. Then $x=2aw-a(y+z)$ is a multiple of $a$, so $x$ is red, and therefore $y,z,w$ are multiples of $a$ too. Then $a^2$ divides $2aw-a(y+z)=x$, which contradicts $1\le x\le a^2-1$.
+\end{proof}
+This colouring is a case of the general lower bound in~\cite[Theorem~3.5]{GMT}, to which the authors refer.
+
+\subsection{Upper bound for \texorpdfstring{$a\ge5$}{a at least 5}}
+By the remark after~\eqref{eq:E4} it suffices to treat~\eqref{eq:E3}. Let $a\ge5$ and suppose that $c$ is a colouring of $[a^2]$ with two colours and no monochromatic solution. For a colour $P$ let $P'$ denote the other colour. We write solutions of~\eqref{eq:E3} as triples $(x,y,w)$. For $1\le u\le a$ put $g(u)=c(au)$.
+
+\emph{Step 1. $c((a+1)u)=g(u)'$ for $1\le u\le a-1$.} The triple $(au,(a+1)u,(a+1)u)$ is a solution, since $(a+1)au+a(a+1)u=2a(a+1)u$, and all its entries are at most $a^2$ because $(a+1)(a-1)<a^2$.
+
+\emph{Step 2. If $u,s\in[a-1]$ have the same parity, then $g(u)=g(s)$.} Put $v=(u+s)/2$. The triples
+\[(au,\,(a+1)s,\,(a+1)v)\qquad\text{and}\qquad(as,\,(a+1)u,\,(a+1)v)\]
+are solutions, because $(a+1)au+a(a+1)s=2a(a+1)v$. By Step~1 their colours are $g(u),g(s)',g(v)'$ and $g(s),g(u)',g(v)'$. Suppose that $g(u)\ne g(s)$. Then $g(s)'=g(u)$ and $g(u)'=g(s)$. If $g(v)=g(s)$, the first triple is monochromatic, and if $g(v)=g(u)$, the second one is. Both are impossible.
+
+\emph{Step 3. $g(a)=g(a-2)$.} The triple $(a^2,(a+1)(a-4),(a+1)(a-2))$ is a solution, since $(a+1)a^2+a(a+1)(a-4)=2a(a+1)(a-2)$. By Step~1 its colours are $g(a),g(a-4)',g(a-2)'$, and $g(a-4)=g(a-2)$ by Step~2. As the triple is not monochromatic, $g(a)\neq g(a-2)'$.
+
+\emph{Step 4. There are colours $P\ne Q$ with $g(u)=P$ for odd $u\in[a]$ and $g(u)=Q$ for even $u\in[a]$.} By Steps~2 and~3, $g(u)$ depends only on the parity of $u$. The triple $(a^2,a(a-1),a^2)$ is a solution, since $(a+1)a^2+a^2(a-1)=2a^3$. Its colours are $g(a),g(a-1),g(a)$, so $g(a)\ne g(a-1)$.
+
+\emph{Step 5. Contradiction.} The triples $(2a,2a,2a+1)$ and $(2a,4a,3a+1)$ are solutions, since $(a+1)2a+2a^2=2a(2a+1)$ and $(a+1)2a+4a^2=2a(3a+1)$. As $c(2a)=c(4a)=Q$, we get $c(2a+1)=c(3a+1)=P$. But $(a,3a+1,2a+1)$ is a solution, since $(a+1)a+a(3a+1)=2a(2a+1)$, and all three of its entries have colour $P$. All numbers used are at most $a^2$, because $3a+1\le a^2$ for $a\ge4$. This contradiction proves $R_3(a)\le a^2$ for $a\ge5$.
+
+\subsection{Small values of \texorpdfstring{$a$}{a}}
+In each case below we suppose that a colouring has no monochromatic solution of~\eqref{eq:E3} and follow forced colours. We call one colour $\beta$ and the other $\rho$, and may choose the colour of one number.
+
+\emph{$a=3$, on $[9]$; the equation is $4x+3y=6w$.} Let $c(6)=\beta$. The solutions $(6,4,6)$, $(3,4,4)$, $(3,2,3)$, $(6,6,7)$, $(9,2,7)$ force in turn $c(4)=\rho$, $c(3)=\beta$, $c(2)=\rho$, $c(7)=\rho$, $c(9)=\beta$. Then $(9,6,9)$ is monochromatic.
+
+\emph{$a=4$, on $[16]$; the equation is $5x+4y=8w$.} Let $c(8)=\beta$. The solutions $(8,8,9)$, $(8,10,10)$, $(12,9,12)$, $(12,15,15)$, $(16,10,15)$ force in turn $c(9)=\rho$, $c(10)=\rho$, $c(12)=\beta$, $c(15)=\rho$, $c(16)=\beta$. Then $(16,12,16)$ is monochromatic.
+
+Together with Lemma~\ref{lem:lower} and the case $a\ge5$ this proves Theorem~\ref{thm:rado}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:small}]
+\emph{$a=1$.} Equation~\eqref{eq:E3} is $2x+y=2w$ and~\eqref{eq:E4} is $x+y+z=2w$. Colour $1,3$ with $\beta$ and $2$ with $\rho$. A solution of~\eqref{eq:E4} in colour $\beta$ is impossible because a sum of three odd numbers is odd, and one in colour $\rho$ would need $2+2+2=2\cdot2$. So both Rado numbers are at least $4$. On $[4]$ let $c(2)=\rho$. The solutions $(1,2,2)$, $(2,2,3)$, $(2,4,4)$ of~\eqref{eq:E3} force $c(1)=c(3)=c(4)=\beta$, and then $(1,4,3)$ is monochromatic. So $R_4(a)\le R_3(a)\le4$.
+
+\emph{$a=2$, equation~\eqref{eq:E3}: $3x+2y=4w$.} In a solution $x$ is even. Colour $1,3,4,7,9$ with $\rho$ and $2,5,6,8$ with $\beta$. In colour $\rho$ we need $x=4$, so $6+y=2w$ with $y$ even, hence $y=4$ and $w=5$, which has colour $\beta$. In colour $\beta$ we need $x\in\{2,6,8\}$ and $w=(3x+2y)/4$. For $x=2$, $y$ must be odd, so $y=5$ and $w=4$; for $x=6$, again $y=5$ and $w=7$; for $x=8$, $y\in\{2,6,8\}$ and $w=6+y/2\in\{7,9,10\}$. None of these $w$ has colour $\beta$ and lies in $[9]$. So $R_3(a)\ge10$. On $[10]$ let $c(2)=\beta$. The solutions $(2,1,2)$, $(2,3,3)$, $(4,2,4)$, $(4,4,5)$, $(10,5,10)$, $(8,8,10)$, $(10,3,9)$, $(2,9,6)$ force in turn $c(1)=c(3)=c(4)=\rho$, $c(5)=\beta$, $c(10)=\rho$, $c(8)=\beta$, $c(9)=\beta$, $c(6)=\rho$. Then $(6,3,6)$ is monochromatic.
+
+\emph{$a=2$, equation~\eqref{eq:E4}: $x+2(y+z)=4w$.} The lower bound $4$ is Lemma~\ref{lem:lower}. On $[4]$ let $c(2)=\rho$. The solutions $(x,y,z,w)=(2,1,2,2)$, $(2,2,3,3)$, $(4,2,4,4)$ force $c(1)=c(3)=c(4)=\beta$, and then $(4,1,3,3)$ is monochromatic.
+\end{proof}
+
+\subsection{Lean and other checks}
+The Lean file for this section is \nolinkurl{lean/RadoNumbers/Rado.lean} in the repository \url{https://github.com/ajshedivy/math-problems}, written for Lean 4.38.0-rc2 and Mathlib commit \texttt{0d82bbd2}. (The Lean used is commit \texttt{f0762daa} of its repository, which carries the tag \texttt{v4.38.0-rc2}; the command \texttt{lean -{}-version} prints 4.38.0 for it.) It contains no \texttt{sorry}, and its two main theorems, listed in Table~\ref{tab:lean}, use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It was also compiled in a clean setup by a separate session of the same AI, with Lean 4.38.0-rc2 and the Mathlib tag for that version.
+
+In \lean{Rado.lean}, \lean{Forced3 a N} says that every map $c$ from the natural numbers to two colours has a monochromatic solution of~\eqref{eq:E3} with all entries in $[1,N]$, and \lean{Forced4 a N} is the same for~\eqref{eq:E4}. The theorems \lean{conjecture_6_2} and \lean{conjecture_6_2_four} say that $a^2$ is the least $N$ with this property, for every $a\ge3$. In \lean{RadoBridge.lean}, in \nolinkurl{lean/RadoNumbers}, a separate session of the same AI restated this for colourings of $\{1,\dots,N\}$ only and derived it from these theorems (\lean{printed}, \lean{fourvar}). Proposition~\ref{prop:small} is not in Lean.
+
+Exhaustive search by program gave $R_3(a)=4,10$ for $a=1,2$ and $a^2$ for $3\le a\le14$, and $R_4(a)=4,4$ for $a=1,2$ and $a^2$ for $3\le a\le9$. (For $a\le 2$ the values were found by two separately written programs.)
+
+\subsection{Related work}
+We found no earlier answer to Conjecture~6.2. Robertson and Myers~\cite{RM} determine some two-colour Rado numbers of other equations in four variables. The search for earlier work covered the web, arXiv, OpenAlex, GitHub and several public collections of machine-generated mathematics. MathSciNet, zbMATH and Google Scholar were not searched, so finding nothing is weak evidence. The repository~\cite{CI} that settled Conjectures~6.1 and~3.7 of~\cite{GMT} earlier (Section~\ref{sec:known}) does not treat Conjecture~6.2.
+
+%======================================================================
+\section{Two results that were published first by others}\label{sec:known}
+
+\subsection{The published statements and the earlier answers}
+In~\cite{GMT}, Conjecture~6.1 says that the Rado number of $x+qy=q^2z$ is $q^3/2$ for even $q$ and $(q^3+q)/2$ for odd $q$. Conjecture~3.7 reads
+\begin{quote}
+``$R(x+ay=abz)=a^2$ with $a\ge2b-1$.''
+\end{quote}
+By~\cite[Theorem~3.5]{GMT} we always have $R(x+ay=abz)\ge a^2$, and by~\cite[Theorem~3.6]{GMT} equality holds for $b=2$.
+
+Both conjectures were settled in~\cite{CI}. Theorem~1 there says that $R(x+qy=q^2z)=q\lceil q^2/2\rceil$ for every $q\ge2$, which is the value in Conjecture~6.1. Theorem~2 there says that for $m\ge2$, $b\ge m^2+m+1$ and $a=mb$ the set $[a^2]$ has a colouring without a monochromatic solution of $x+ay=abz$; the smallest case is $x+14y=98z$. Both theorems are proved in Lean there, according to its documentation. What follows are our own proofs. They are compared with those of~\cite{CI} in Section~\ref{sec:compare}.
+
+For $q=1$, and for $a=b=1$, the equation is $x+y=z$. Its Rado number is $5$, whereas both conjectures would give $1$. We leave out this degenerate case, as~\cite{CI} does.
+
+\emph{Solutions.} Let $a,b\ge1$. If $x+ay=abz$, then $a$ divides $x$. So the solutions of $x+ay=abz$ are exactly the triples
+\begin{equation}\label{eq:shape}
+(au,\,y,\,z)\qquad\text{with}\qquad u+y=bz .
+\end{equation}
+For $a=b=q$ the equation is $x+qy=q^2z$.
+
+\subsection{Conjecture 6.1}
+\begin{theorem}[first proved in~\cite{CI}]\label{thm:B}
+Let $q\ge2$, and let $N=q^3/2$ if $q$ is even and $N=(q^3+q)/2$ if $q$ is odd. Then $R(x+qy=q^2z)=N$.
+\end{theorem}
+Let $m=\lfloor q/2\rfloor$. If $q$ is even, then $q=2m$ and $N=q^2m$. If $q$ is odd, then $q=2m+1$ and $(q^2+1)/2=qm+m+1$, so $N=q(qm+m+1)$.
+
+\begin{proof}[Proof of the lower bound]
+We colour $[N-1]$ without a monochromatic solution. Let $J=m-1$ if $q$ is even and $J=m$ if $q$ is odd. Colour blue
+\begin{itemize}
+\item the multiples of $q$ that are not multiples of $q^2$, and
+\item the numbers $qi+j$ with $1\le i\le J$ and $1\le j\le J$,
+\end{itemize}
+and colour all other numbers red. As $J<q$, the numbers of the second kind are not multiples of $q$. So a multiple of $q$ is red if and only if it is a multiple of $q^2$.
+
+Let $(qu,y,z)$ with $u+y=qz$ be a monochromatic solution in $[N-1]$. Put $U=qm-1$ if $q$ is even and $U=qm+m$ if $q$ is odd. Then $u\le U$, because $N=q(U+1)$. In both cases $\lfloor U/q\rfloor=J$.
+
+\emph{All three numbers are red.} As $qu$ is red, $q$ divides $u$, say $u=qj$, and $1\le j\le\lfloor U/q\rfloor=J$. Then $y=qz-u=q(z-j)$ is a red multiple of $q$, so $y=q^2i$ with $i\ge1$, and $z=qi+j$. From $q^2i\le N-1<q(U+1)$ we get $qi\le U$, so $i\le J$. Hence $z$ is blue, a contradiction.
+
+\emph{All three numbers are blue.} As $qu$ is blue, $q$ does not divide $u$. So $q$ does not divide $y=qz-u$. As $y$ is blue, $y=qi+j$ with $1\le i,j\le J$, and in particular $y\le qJ+J$. The least blue number is at least $q$, so $z\ge q$ and $y=qz-u\ge q^2-U$. If $q$ is even, then $q^2=2qm$ and $q^2-U=qm+1$, while $qJ+J=qm-q+m-1<qm+1$. If $q$ is odd, then $q^2=2qm+q$ and $q^2-U=qm+q-m=qm+m+1$, while $qJ+J=qm+m$. In both cases $y>qJ+J$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound for $q\ge4$]
+Now $m\ge2$. Suppose that $[N]$ is coloured red and blue without a monochromatic solution. We name some numbers and list solutions $(x,y,z)$ of $x+qy=q^2z$ among them. In the lists, the equation on the right is $x+qy=q^2z$ in terms of $q$ and $m$.
+
+\emph{Let $q=2m$ be even.} Put
+\begin{gather*}
+B=qm-1,\quad D=qm,\quad E=qm+m,\quad F=m+1,\\
+G=q^2(m-1),\quad H=q(q-1)m,\quad N=q^2m .
+\end{gather*}
+All these numbers lie in $[N]$, and so do $q$ and $m$. The following are solutions, where we use $2m=q$:
+\begin{align*}
+(q,B,m):&\quad q+q(qm-1)=q^2m,\\
+(D,E,F):&\quad qm+q(qm+m)=q^2m+2qm=q^2(m+1),\\
+(G,q,m):&\quad q^2(m-1)+q^2=q^2m,\\
+(G,H,B):&\quad q^2(m-1)+q^2(q-1)m=q^2(qm-1),\\
+(H,m,m):&\quad q(q-1)m+qm=q^2m,\\
+(H,E,q):&\quad q(q-1)m+q(qm+m)=2q^2m=q^3,\\
+(N,D,q):&\quad q^2m+q^2m=q^3,\\
+(N,q,F):&\quad q^2m+q^2=q^2(m+1),\\
+(N,N,E):&\quad q^2m+q^3m=q^2(qm+m).
+\end{align*}
+We may assume that $m$ is red. By $(H,m,m)$, $H$ is blue.
+
+If $q$ is red, then $(q,B,m)$ and $(G,q,m)$ force $B$ and $G$ to be blue, and $(G,H,B)$ is blue.
+
+If $q$ is blue, then $(H,E,q)$ forces $E$ to be red, and then $(N,N,E)$ forces $N$ to be blue. Now $(N,D,q)$ and $(N,q,F)$ force $D$ and $F$ to be red, and $(D,E,F)$ is red. Both cases are contradictions.
+
+\emph{Let $q=2m+1$ be odd.} Put
+\begin{gather*}
+P=q(m+1),\quad S=(q-1)m-1,\quad T=(q-1)(m+1),\quad F=m+1,\\
+G=q^2(m-1),\quad K=q^2m,\quad N=q(qm+m+1).
+\end{gather*}
+All these numbers lie in $[N]$, and so do $q$ and $m$. Since $q-1=2m$, we have $T=2m(m+1)=(q+1)m=qm+m$; also $S=qm-m-1$, and $qm+2m+1=q(m+1)$. The following are solutions:
+\begin{align*}
+(P,S,m):&\quad q(m+1)+q(qm-m-1)=q^2m,\\
+(P,T,F):&\quad q(m+1)+q(q-1)(m+1)=q^2(m+1),\\
+(G,q,m):&\quad q^2(m-1)+q^2=q^2m,\\
+(K,K,T):&\quad q^2m+q^3m=q^2(qm+m),\\
+(K,q,F):&\quad q^2m+q^2=q^2(m+1),\\
+(K,P,q):&\quad q^2m+q^2(m+1)=q^2(2m+1)=q^3,\\
+(K,G,S):&\quad q^2m+q^3(m-1)=q^2(qm+m-q)=q^2(qm-m-1),\\
+(N,m,F):&\quad q(qm+m+1)+qm=q(qm+2m+1)=q^2(m+1),\\
+(K,N,P):&\quad q^2m+q^2(qm+m+1)=q^2(qm+2m+1)=q^2\cdot q(m+1),\\
+(N,T,q):&\quad q(qm+m+1)+q(qm+m)=q^2(2m+1)=q^3 .
+\end{align*}
+We may assume that $K$ is red. By $(K,K,T)$, $T$ is blue.
+
+If $q$ is red, then $(K,q,F)$ and $(K,P,q)$ force $F$ and $P$ to be blue, and $(P,T,F)$ is blue.
+
+If $q$ is blue, then the solutions $(N,T,q)$, $(K,N,P)$, $(P,T,F)$, $(N,m,F)$, $(P,S,m)$, $(G,q,m)$ force in turn that $N$ is red, $P$ is blue, $F$ is red, $m$ is blue, $S$ is red and $G$ is red. Then $(K,G,S)$ is red. Both cases are contradictions.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound for $q=2$ and $q=3$]
+\emph{$q=2$, on $[4]$; the equation is $x+2y=4z$.} Let $2$ be red. By $(4,2,2)$, $4$ is blue, and by $(4,4,3)$, $3$ is red. Then $(2,3,2)$ is red.
+
+\emph{$q=3$, on $[15]$; the equation is $x+3y=9z$.} Let $1$ be red. By $(6,1,1)$, $6$ is blue. If $2$ is red, then $(3,2,1)$, $(15,1,2)$, $(9,6,3)$, $(15,4,3)$ force in turn that $3$ and $15$ are blue and $9$ and $4$ are red, and $(9,9,4)$ is red. If $2$ is blue, then $(12,2,2)$, $(6,4,2)$, $(12,8,4)$, $(9,9,4)$, $(3,8,3)$, $(9,15,6)$ force in turn that $12$ and $4$ are red, $8$ and $9$ are blue, and $3$ and $15$ are red, and $(15,4,3)$ is red.
+\end{proof}
+
+\subsection{Conjecture 3.7: an infinite family of counterexamples}
+\begin{theorem}\label{thm:C}
+Let $b\ge3$ be odd, let $a>b$ and $a\equiv1\pmod b$. Then the set $[\,ab\lceil b/4\rceil-1\,]$ has a colouring with two colours and no monochromatic solution of $x+ay=abz$. So $R(x+ay=abz)\ge ab\lceil b/4\rceil$.
+\end{theorem}
+\begin{proof}
+Put $r=(b-1)/2$ and $K=\lceil b/4\rceil-1$, and let $N=ab(K+1)-1$. If $b=4k+1$ or $b=4k+3$, then $K=k$. In both cases
+\begin{equation}\label{eq:K}
+2K<\tfrac{b+1}2=b-r .
+\end{equation}
+For an integer $v$ let $\rho(v)\in\{1,\dots,b\}$ be the number with $\rho(v)\equiv-v\pmod b$. Colour $[N]$ as follows.
+\begin{itemize}
+\item A multiple $al$ of $a$ is red if $l$ is congruent to one of $1,\dots,r$ modulo $b$, and blue otherwise.
+\item A number $v$ that is not a multiple of $a$ is blue if $\rho(v)\le r$, and red otherwise.
+\end{itemize}
+Let $(au,y,z)$ with $u+y=bz$ be a monochromatic solution in $[N]$. Then $u\equiv-y$, so $u\equiv\rho(y)\pmod b$. By the first rule, $au$ is red if and only if $\rho(y)\le r$. As $y$ has the same colour as $au$,
+\begin{equation}\label{eq:yred}
+y\text{ is red if and only if }\rho(y)\le r .
+\end{equation}
+By the second rule, \eqref{eq:yred} is false if $y$ is not a multiple of $a$. So $y=al$ for some $l\ge1$. As $a\equiv1\pmod b$, we have $\rho(y)\equiv-l\pmod b$. Let $l_0\in\{0,\dots,b-1\}$ be the residue of $l$ modulo $b$.
+
+If $1\le l_0\le r$, then $y$ is red and $\rho(y)=b-l_0\ge b-r=r+1$, contrary to~\eqref{eq:yred}. If $r+1\le l_0\le b-1$, then $y$ is blue and $\rho(y)=b-l_0\le b-r-1=r$, again contrary to~\eqref{eq:yred}. So $l_0=0$. Then $y$ is blue, and hence $au$ and $z$ are blue too.
+
+Write $l=bs$ with $s\ge1$. From $abs=y\le N<ab(K+1)$ we get $s\le K$. As $\rho(y)=b$, $b$ divides $u$, say $u=bj$ with $j\ge1$, and $abj=au\le N$ gives $j\le K$ in the same way. (If $K=0$, this is already a contradiction.) Now
+\[z=\frac{u+y}b=as+j,\qquad 1\le j\le K<b<a .\]
+So $z$ is not a multiple of $a$. Since $a\equiv1\pmod b$, we have $z\equiv s+j\pmod b$, where $2\le s+j\le2K<b$ by~\eqref{eq:K}. Hence $\rho(z)=b-(s+j)\ge b-2K>r$, again by~\eqref{eq:K}. By the second rule $z$ is red, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:C}
+Let $k\ge2$, let $b\ge4k+1$ be odd and $a=kb+1$. Then $a\ge2b-1$ and $R(x+ay=abz)>a^2$. So Conjecture~3.7 is false, and it stays false if $a\ge2b-1$ is replaced by $a\ge Cb$ with any constant $C$.
+\end{corollary}
+\begin{proof}
+We have $\lceil b/4\rceil\ge k+1$, so $b\lceil b/4\rceil\ge kb+b>kb+1=a$. Multiplying by $a$ and using Theorem~\ref{thm:C} we get $R(x+ay=abz)>a^2$. For the last claim take $k\ge C$.
+\end{proof}
+The smallest case is $k=2$, $b=9$, $a=19$: here $R(x+19y=171z)\ge19\cdot9\cdot3=513$, while $a^2=361$.
+
+\subsection{The counterexample \texorpdfstring{$x+13y=78z$}{x+13y=78z}}
+The pair $a=13$, $b=6$ satisfies $a\ge2b-1$ but belongs neither to Theorem~\ref{thm:C}, as $b$ is even, nor to the family of~\cite{CI}, as $b$ does not divide $a$. We found it by computer. The proof below is by hand.
+
+\begin{theorem}\label{thm:182}
+$R(x+13y=78z)=182$, whereas Conjecture~3.7 gives $169$.
+\end{theorem}
+\begin{proof}
+By~\eqref{eq:shape} the solutions are the triples $(13u,y,z)$ with $u+y=6z$.
+
+\emph{Lower bound.} Colour $[181]$ as follows. A multiple $13l$ of $13$, where $1\le l\le13$, is red if $l\equiv1,2\pmod6$ and blue otherwise. A number $v$ that is not a multiple of $13$ is blue if $v\equiv4,5\pmod6$ and red otherwise, with two exceptions: $6$ is blue and $28$ is red. Suppose that $(13u,y,z)$ is a monochromatic solution. Then $u\le13$ and $y\equiv-u\pmod6$.
+
+Let $13u$ be red. Then $u\equiv1,2$ and $y\equiv5,4\pmod6$. If $y=13l$, then $l\equiv y\pmod6$, so $y$ is blue, a contradiction. If $y$ is not a multiple of $13$, then $y$ is blue unless $y=28$. In that case $u\equiv2\pmod6$, so $u\in\{2,8\}$ and $z\in\{5,6\}$, and $z$ is blue, a contradiction.
+
+Let $13u$ be blue. Then $u\equiv0,3,4,5$ and $y\equiv0,3,2,1\pmod6$. If $y$ is not a multiple of $13$, then $y$ is red unless $y=6$. In that case $u\in\{6,12\}$ and $z\in\{2,3\}$, and $z$ is red, a contradiction. If $y=13l$, then $l\equiv y\pmod6$, and as $y$ is blue, $l\equiv0$ or $3\pmod6$, so $l\in\{3,6,9,12\}$. Also $u\equiv-l\equiv l\pmod6$. So the possibilities are
+\begin{align*}
+l=3,\ u\in\{3,9\}&:\ z\in\{7,8\}, & l=9,\ u\in\{3,9\}&:\ z\in\{20,21\},\\
+l=6,\ u\in\{6,12\}&:\ z\in\{14,15\}, & l=12,\ u\in\{6,12\}&:\ z\in\{27,28\}.
+\end{align*}
+None of these $z$ is a multiple of $13$. The numbers $7,8,14,15,20,21,27$ are congruent to $1$, $2$ or $3$ modulo $6$ and are red, and $28$ is red as an exception. So $z$ is red, a contradiction.
+
+\emph{Upper bound.} Suppose that $[182]$ is coloured without a monochromatic solution. We may assume that $3$ is red. Table~\ref{tab:182} treats three cases. In each case the solutions, read in the given order, force the colour of the number after the arrow, because the other entries of the solution already have the opposite colour. At the end the last solution is monochromatic.
+\end{proof}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.97\textwidth}@{}}\toprule
+\textbf{Case 1:} $3$, $21$, $4$ red.\\[2pt]
+$(117,117,21)\to 117$, $(39,21,4)\to 39$, $(182,4,3)\to 182$, $(39,117,20)\to 20$, $(39,39,7)\to 7$, $(117,39,8)\to 8$, $(52,20,4)\to 52$, $(130,8,3)\to 130$, $(182,52,11)\to 11$, $(130,2,2)\to 2$, $(169,11,4)\to 169$, $(13,11,2)\to 13$, $(65,7,2)\to 65$.\\[2pt]
+Red: $3,21,4,20,7,8,11,2$. Blue: $117,39,182,52,130,169,13,65$. The solution $(169,65,13)$ is blue.\\\midrule
+\textbf{Case 2:} $3$, $21$ red, $4$ blue.\\[2pt]
+$(117,117,21)\to 117$, $(117,15,4)\to 15$, $(39,15,3)\to 39$, $(39,39,7)\to 7$, $(117,39,8)\to 8$, $(143,7,3)\to 143$, $(130,8,3)\to 130$, $(143,13,4)\to 13$, $(130,14,4)\to 14$, $(130,2,2)\to 2$, $(13,11,2)\to 11$, $(13,17,3)\to 17$, $(52,14,3)\to 52$, $(78,78,14)\to 78$, $(182,52,11)\to 182$, $(78,96,17)\to 96$, $(78,18,4)\to 18$, $(182,28,7)\to 28$, $(156,96,18)\to 156$.\\[2pt]
+Red: $3,21,15,7,8,13,14,2,182,96,18$. Blue: $4,117,39,143,130,11,17,52,78,28,156$. The solution $(156,156,28)$ is blue.\\\midrule
+\textbf{Case 3:} $3$ red, $21$ blue.\\[2pt]
+$(117,117,21)\to 117$, $(117,3,2)\to 2$, $(117,9,3)\to 9$, $(39,9,2)\to 39$, $(39,39,7)\to 7$, $(117,39,8)\to 8$, $(65,7,2)\to 65$, $(52,8,2)\to 52$, $(65,13,3)\to 13$, $(52,14,3)\to 14$, $(13,11,2)\to 11$, $(78,78,14)\to 78$, $(182,52,11)\to 182$, $(78,60,11)\to 60$, $(78,12,3)\to 12$, $(182,28,7)\to 28$, $(156,60,12)\to 156$.\\[2pt]
+Red: $3,117,39,65,52,11,78,28,156$. Blue: $21,2,9,7,8,13,14,182,60,12$. The solution $(156,156,28)$ is red.\\\bottomrule
+\end{tabular}
+\caption{Every colouring of $[182]$ has a monochromatic solution of $x+13y=78z$.}\label{tab:182}
+\end{table}
+
+\emph{Computed minimality.} A SAT solver found $R(x+ay=abz)=a^2$ for all pairs $(a,b)$ with $2\le a\le13$ and $a\ge2b-1$, except for $(13,6)$, where it gave $182$. So $a=13$ is the least $a\ge2$ for which Conjecture~3.7 fails. This statement rests on computation, not on a written proof. It was found by one program and confirmed by a second one, written for this paper; both use SAT solvers.
+
+\subsection{Other checks}
+Nothing in this section is proved in Lean by us. Programs written for this paper, separately from those that accompany our notes, checked the following. They are in \nolinkurl{conjectures/rado-numbers/check} in the repository named in Section~\ref{sec:rado}.
+\begin{itemize}
+\item The colouring in the lower bound of Theorem~\ref{thm:B}, for $2\le q\le25$; all nineteen solutions used in the upper bound, for $4\le q<400$; and that these solutions leave no colouring, for $4\le q<40$ (\nolinkurl{conjectures/rado-numbers/check/verify_constructions.py}).
+\item The value of $R(x+qy=q^2z)$ by SAT solver for $2\le q\le7$, namely $4,15,32,65,108,175$, and the pairs with $a\le13$ mentioned above (\nolinkurl{conjectures/rado-numbers/check/rado_sat.py}).
+\item The colouring of Theorem~\ref{thm:C}, for all odd $b$ with $3\le b\le39$ and $a\le6b+1$, and the colouring of $[181]$ (\nolinkurl{verify_constructions.py} again).
+\item Every step of Table~\ref{tab:182}, and every step of the case $q=3$ of Theorem~\ref{thm:B} (\nolinkurl{conjectures/rado-numbers/check/verify_chains.py}).
+\end{itemize}
+The case distinction in Table~\ref{tab:182} was found with \nolinkurl{conjectures/rado-numbers/check/find_case_split.py}. The earlier programs are \nolinkurl{check.py} and \nolinkurl{least.py} in \nolinkurl{conjectures/rado-numbers/code} of our repository, beside the shorter version of these proofs in \nolinkurl{conjectures/rado-numbers/PROOF.md}.
+
+\subsection{Comparison with the earlier work}\label{sec:compare}
+We read the note and the Lean statements of~\cite{CI} in a copy of the repository. We make no claim about which work was done earlier beyond what the public record shows, and there~\cite{CI} is earlier.
+
+\emph{Conjecture~6.1, lower bound.} There is no real difference. For $N-1$ in place of their $N$, the colouring in their Lemma~4 is the same as ours, and so is the division into the two cases.
+
+\emph{Conjecture~6.1, upper bound.} The proofs differ. In~\cite{CI}, with $T=\lceil q^2/2\rceil$, one shows by propagation of colours along intervals that the colour of $qt$, $t\le T$, depends only on $t$ modulo $q$, and then derives a contradiction. That argument is uniform in the parity of $q$ and gives more information about a supposed colouring. Ours uses nine (for even $q$) or ten (for odd $q$) explicit solutions, for $q\ge4$, and is shorter. The theorem is the same, and theirs is proved in Lean while ours is not.
+
+\emph{Conjecture~3.7.} The two families have no member in common: in~\cite{CI} $b$ divides $a$, and in Theorem~\ref{thm:C} $a\equiv1\pmod b$. The colourings are different too. In~\cite{CI} the colour depends on the size of a number as well as on its divisibility by $b$ and by $ab$; ours is given by residues modulo $b$ and by divisibility by $a$. The smallest member of the family in~\cite{CI} is $(a,b)=(14,7)$, and that of Corollary~\ref{cor:C} is $(19,9)$, which is larger. For given $b$, the largest $a$ in~\cite{CI} is about $b^{3/2}$, and in Corollary~\ref{cor:C} about $b^2/4$. Both families show that no condition $a\ge Cb$ is enough. The pair $(13,6)$ has a smaller $a$ than all members of both families, and by the computation above this $a$ is the least possible.
+
+So what this section adds to~\cite{CI} is a shorter upper-bound proof for Conjecture~6.1, a second family of counterexamples to Conjecture~3.7, and the least counterexample with its exact Rado number.
+
+%======================================================================
+\section{Limits and open points}
+\begin{itemize}
+\item No human mathematician has reviewed the proofs.
+\item The source~\cite{GMT} was read through tools that return extracted text or short quotations, not page images. A human reader should compare Conjectures~3.7, 6.1 and~6.2, the heading of Section~6.2, and Theorems~3.5 and~3.6 with the PDF.
+\item We have not asked the authors of~\cite{GMT} which equation they meant in Conjecture~6.2.
+\item Open here: the exact value of $R(x+ay=abz)$ for the pairs in Theorem~\ref{thm:C}, and a description of all pairs with $a\ge2b-1$ for which it is $a^2$.
+\item Priority is not established for Theorem~\ref{thm:rado}. Theorem~\ref{thm:B} and the failure of Conjecture~3.7 are not first.
+\end{itemize}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\newcommand{\note}[1]{\ \emph{[#1]}}
+
+\bibitem{CI} SOTA PROJECT, \emph{Two conjectures on two-colour Rado numbers of three-term equations}, research note with Lean project, in the public repository \url{https://github.com/continuable-intelligence/continuable-intelligence-mathematical-results}, folder \nolinkurl{problems/two-colour-rado-numbers}. \note{Earlier proof of Conjecture 6.1 and earlier refutation of Conjecture 3.7 of \cite{GMT}. First commit of the folder dated 4 December 2026; we read the note and the Lean statements at commit \texttt{3790a80}, dated 28 December 2026. We did not compile the Lean project.}
+
+\bibitem{GMT} W.~Gasarch, R.~Moriarty, N.~Tumma, \emph{New upper and lower bounds on the Rado numbers}, arXiv:1206.4885 (2012). \note{Source of Conjectures 3.7, 6.1 and 6.2 and of Theorems 3.5 and 3.6.}
+
+\bibitem{RM} A.~Robertson, K.~Myers, \emph{Some two color, four variable Rado numbers}, arXiv:0706.4417. \note{Two-colour Rado numbers of $x+y+kz=\ell w$.}
+
+\end{thebibliography}
+\end{document}

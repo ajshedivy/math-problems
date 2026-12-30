@@ -1,0 +1,388 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\path{#1}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic). A separate session of the same AI
+checked an earlier, shorter version of the proofs and the two data files; the full text of this paper was then read once more by a separate session of the same AI.
+No human mathematician has reviewed it. Nothing here is checked by a proof assistant.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\zero}{\hat 0}\newcommand{\one}{\hat 1}
+\newcommand{\rk}{\operatorname{rk}}\newcommand{\Fix}{\operatorname{Fix}}\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Hr}{\widetilde H}\newcommand{\Cr}{\widetilde C}
+\title{Missing supports in Cohen--Macaulay unconditional lattices:\\ all ranks $\ge 5$, and smaller examples for a question already answered}
+\begin{document}
+\maketitle
+\begin{abstract}
+Question 7.2 of R.~Sanyal's \emph{Unconditional Lattices} (arXiv:2612.45590, 28 December 2026) asks whether, in an unconditional lattice
+of rank $d+1$ that is Cohen--Macaulay over some field, every nonempty subset of $[d]$ is the support of an element. For given automorphisms, the answer is known to be
+no: a counterexample with $d=4$ and 386,202 elements, with a Lean proof, was published on 30 December 2026 in the GitHub repository
+\href{https://github.com/2217173240/sanyal-cm-supports-counterexample-lean4}{\nolinkurl{2217173240/sanyal-cm-supports-counterexample-lean4}} \cite{repo}. We give a counterexample for every $d\ge4$, Cohen--Macaulay over every field, with a proof that uses only standard poset topology;
+for $d=4$ it contains the lattice of \cite{repo} as a special case. We also describe two much smaller examples for $d=4$, with 1,402 and 1,210
+elements, whose properties were checked by computer. Nothing in this paper is formalised in Lean.
+\end{abstract}
+\aistatement
+
+\section{The question and what is known}
+
+All posets are finite. A bounded poset is \emph{graded of rank $r$} if every maximal chain has $r+1$ elements; $\rk$ is its rank function,
+$\zero$ and $\one$ are its bounds, and $[d]=\{1,\dots,d\}$. The following is Definition~1.3 of \cite{sanyal}, in our words.
+
+\begin{definition}\label{def:unc}
+A graded lattice $L$ of rank $d+1$ is \emph{unconditional} if it has pairwise commuting involutive lattice automorphisms $s_1,\dots,s_d$ such
+that for every $I\subseteq[d]$ the set $L_I=\bigcap_{i\in I}\Fix(s_i)$ is graded of rank $d+1-|I|$ and equals $\Fix(s_I)$, where
+$s_I=\prod_{i\in I}s_i$. The \emph{support} of $x\in L$ is $S(x)=\{i\in[d]: s_i(x)\ne x\}$.
+\end{definition}
+
+For a poset $P$ let $\Delta(P)$ be the complex of chains of $P$, and $\Hr_j(P)=\Hr_j(\Delta(P);K)$ its reduced homology over a field $K$. The empty
+poset has $\Hr_{-1}(\emptyset)=K$ and no other homology. A graded lattice is \emph{Cohen--Macaulay} (CM) over $K$ if for all $x<y$ the
+homology of the open interval $(x,y)$ is concentrated in degree $\rk y-\rk x-2$, which is the dimension of $\Delta((x,y))$ \cite[Section~2]{sanyal}.
+
+\begin{question}[{\cite[Question 7.2]{sanyal}}]\label{q}
+``Let $L$ be an unconditional lattice of rank $d+1$ that is Cohen--Macaulay over some field. Does every nonempty subset of $[d]$ occur as the
+support of an element of $L$?''
+\end{question}
+
+Sanyal answers this in the affirmative for $d\le3$. Definition~1.3 of \cite{sanyal} asks only that automorphisms $s_i$ exist, while $S(x)$ depends on their choice, and
+the question does not say which choice is meant. Like \cite{repo}, we read it for given $s_i$: they are part of the structure of $L$. Remark~\ref{rem:action} discusses the
+other reading, which this paper does not settle.
+
+\paragraph{Earlier answer.} The repository \cite{repo} (last commit 30 December 2026, 05:01 UTC) contains a four-page paper and a Lean file. It gives
+one unconditional lattice of rank $5$ with 386,202 elements in which the supports $\{1,2,3\}$ and $\{1,2,4\}$ do not occur. The Lean theorem
+\texttt{disproof} proves the negative answer over $\mathbb Q$ for the triple $\{1,2,3\}$; the paper argues that the same lattice is CM over every
+field. The repository also records an enumeration of all 5,802,561 open intervals of this lattice. We read the paper and the main statement of the Lean file and did not run either the Lean file or the programs of that repository.
+
+\paragraph{What this paper adds.} (1) A construction for every $d\ge4$ (Theorem~\ref{thm:main}). For $d=4$ and one choice of the parameters it is the
+lattice of \cite{repo} (Remark~\ref{rem:same}), so for $d=4$ only the proof is different. (2) Two explicit examples for $d=4$ with 1,402 and
+1,210 elements (Section~\ref{sec:small}); these rest on computation.
+
+\begin{theorem}\label{thm:main}
+For every $d\ge4$ there is an unconditional lattice of rank $d+1$, Cohen--Macaulay over every field, in which $\{1,2,3\}$ is not the support of
+any element.
+\end{theorem}
+
+\section{Topological tools}\label{sec:top}
+
+Fix a field $K$. Call a poset $P$ \emph{$n$-spherical} if all its maximal chains have $n+1$ elements and $\Hr_j(P)=0$ for $j\ne n$. The empty poset
+is $(-1)$-spherical and a one-element poset is $0$-spherical. The \emph{ordinal sum} $P\oplus R$ is the disjoint union with every element of $P$
+below every element of $R$. We use the following standard facts.
+
+\begin{enumerate}[label=(T\arabic*),leftmargin=*]
+\item\label{T:cone} If order-preserving maps $\varphi,\psi:P\to R$ satisfy $\varphi(p)\le\psi(p)$ for all $p$, they induce homotopic maps
+$\Delta(P)\to\Delta(R)$ \cite[Section~1]{quillen}. So a poset with a minimum or a maximum is contractible.
+\item\label{T:join} $\Delta(P\oplus R)$ is the join $\Delta(P)*\Delta(R)$. Its augmented chain complex, shifted by one, is the tensor product of the shifted
+augmented complexes of $P$ and $R$, so over a field
+\begin{equation}\label{eq:join} \Hr_{n+1}(P\oplus R)\cong\bigoplus_{i+j=n}\Hr_i(P)\otimes\Hr_j(R).\end{equation}
+Hence if $P$ is $m$-spherical and $R$ is $n$-spherical, then $P\oplus R$ is $(m+n+1)$-spherical.
+\item\label{T:MV} If $U,V$ are up-sets (or both down-sets) of a poset $X$ with $U\cup V=X$, then $\Delta(U)\cup\Delta(V)=\Delta(X)$ and
+$\Delta(U)\cap\Delta(V)=\Delta(U\cap V)$, because a chain lies in the up-set containing its least element. So there is a Mayer--Vietoris
+sequence in reduced homology. It is valid also when $U\cap V=\emptyset$, since the empty chain is counted in the augmented complexes.
+\end{enumerate}
+
+The next lemma is a homology form of results of Quillen and Walker, who give homeomorphisms: \cite[Theorem~5.1(b),(d)]{walker}, quoted in
+\cite[Corollary~3.7 and its proof]{bww}. We include a proof.
+
+\begin{lemma}\label{lem:prod}
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Let $P,R$ be posets with minima $p_0,r_0$, and $P'=P\setminus\{p_0\}$, $R'=R\setminus\{r_0\}$. Then $(P\times R)\setminus\{(p_0,r_0)\}$ has the same
+reduced homology as $P'\oplus R'$. The dual statement holds for maxima.
+\item Let $P,R$ be bounded posets with more than one element, and let $\bar P,\bar R,\overline{P\times R}$ be the posets with both bounds removed. Then
+$\Hr_n(\overline{P\times R})\cong\Hr_{n-1}(\bar P\oplus\bar R)$ for all $n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) If $P'=\emptyset$, both posets are $R'$; similarly if $R'=\emptyset$. Let both be nonempty. Put $W=(P\times R)\setminus\{(p_0,r_0)\}$, $U=P'\times R$ and
+$V=P\times R'$. These are up-sets with union $W$. By \ref{T:cone} applied to $(p,r)\ge(p,r_0)$, the projection $U\to P'$ is a homotopy equivalence,
+and likewise $V\to R'$. Moreover $U\cap V=P'\times R'$, and $|\Delta(P'\times R')|$ is homeomorphic to $|\Delta(P')|\times|\Delta(R')|$. The K\"unneth formula gives
+\[\Hr_n(P'\times R')\cong\Hr_n(P')\oplus\Hr_n(R')\oplus\bigoplus_{i+j=n}\Hr_i(P')\otimes\Hr_j(R'),\]
+and in the Mayer--Vietoris sequence the map $\Hr_n(U\cap V)\to\Hr_n(U)\oplus\Hr_n(V)$ is, up to sign, the projection onto the first two summands. It is
+onto for every $n$. Hence $\Hr_{n+1}(W)$ is isomorphic to its kernel, the last summand, which is $\Hr_{n+1}(P'\oplus R')$ by \eqref{eq:join}.
+
+(ii) Let $X=\overline{P\times R}$, and let $U$ and $V$ be the sets of $(p,r)\in X$ with $p>\zero_P$ and with $r>\zero_R$. They are up-sets with union $X$. For
+$(p,r)\in U$ we have $(p,r)\ge(p,\zero_R)\le(\one_P,\zero_R)$, and both of the last two elements lie in $U$ because $\zero_R\ne\one_R$. By \ref{T:cone}, $U$ is
+contractible, and so is $V$ by symmetry. Therefore $\Hr_n(X)\cong\Hr_{n-1}(U\cap V)$. Finally $U\cap V$ is
+$(P\setminus\{\zero_P\})\times(R\setminus\{\zero_R\})$ without its maximum, and the dual of (i) applies.
+\end{proof}
+
+\begin{corollary}\label{cor:prod}
+If $\bar P$ is $(a-2)$-spherical and $\bar R$ is $(b-2)$-spherical, with $a,b\ge1$, then $\overline{P\times R}$ is $(a+b-2)$-spherical.
+\end{corollary}
+\begin{proof}
+The poset $\bar P\oplus\bar R$ is $(a+b-3)$-spherical by \ref{T:join}. Maximal chains of $P\times R$ have $a+b+1$ elements.
+\end{proof}
+
+\paragraph{Sign vectors.} For a finite set $S$ let $C(S)$ be the set of nonzero vectors in $\{0,+,-\}^S$, with $u\le v$ if $v$ agrees with $u$ on
+$\supp(u)$. Thus $C(\emptyset)=\emptyset$, and $C(S)$ is the poset of nonempty faces of the boundary complex of the $|S|$-dimensional
+cross-polytope, a simplicial sphere of dimension $|S|-1$. Hence:
+
+\begin{lemma}\label{lem:cross}
+Let $a<b$ in $C(S)$. The posets $C(S)$, $C(S)_{<a}$, $C(S)_{>a}$ and $(a,b)$ are spherical of dimensions $|S|-1$, $|\supp a|-2$, $|S|-|\supp a|-1$ and
+$|\supp b|-|\supp a|-2$.
+\end{lemma}
+\begin{proof}
+$C(S)$ is the face poset of a sphere. The sets $C(S)_{<a}$ and $(a,b)$ are Boolean lattices without their bounds, that is, face posets of
+boundaries of simplices. Deleting the coordinates in $\supp(a)$ is an isomorphism $C(S)_{>a}\cong C(S\setminus\supp a)$. The statement on maximal chains is clear
+in each case.
+\end{proof}
+
+\section{A small unconditional lattice that is not Cohen--Macaulay}\label{sec:M}
+
+Let $d\ge3$. For each $i\in[d]$ fix a partition $[d]\setminus\{i\}=A_i\sqcup B_i$; one part may be empty. For $i\in[d]$ and $\varepsilon\in\{+,-\}$ let
+\[P(i,\varepsilon)=C(A_i)\oplus\{m_{i,\varepsilon}\}\oplus C(B_i),\]
+and let $M=\{\zero,\one\}\cup\bigsqcup_{i,\varepsilon}P(i,\varepsilon)$, where elements of different \emph{pieces} $P(i,\varepsilon)$ are incomparable. Let $s_i$ map
+$P(i,\varepsilon)$ to $P(i,-\varepsilon)$ by the identity on vectors, and for $j\ne i$ let $s_j$ act on $P(i,\varepsilon)$ by changing the sign of the coordinate $j$
+(which lies in $A_i$ or in $B_i$). All $s_j$ fix $\zero,\one$. Clearly these are commuting order automorphisms of order two.
+
+\begin{lemma}\label{lem:M}
+$M$ is an unconditional lattice of rank $d+1$ with respect to $s_1,\dots,s_d$. An element $a\in C(A_i)\cup C(B_i)$ of $P(i,\varepsilon)$ has support
+$\{i\}\cup\supp(a)$, and $m_{i,\varepsilon}$ has support $\{i\}$.
+\end{lemma}
+\begin{proof}
+\emph{Lattice.} As $M$ is finite with a minimum, it suffices to find joins of incomparable $x,y$. If they are in different pieces, their only upper bound is
+$\one$. If they are in one piece, both lie in $C(A_i)$ or both in $C(B_i)$. If $x$ and $y$ agree on $\supp x\cap\supp y$, their join is the
+union of the two vectors. If not, they have no upper bound in $C(A_i)$, respectively $C(B_i)$, and the join is $m_{i,\varepsilon}$, respectively $\one$.
+
+\emph{Supports and fixed sets.} The formula for supports is immediate. Let $I\subseteq[d]$ be nonempty and $x\in P(i,\varepsilon)$ with vector $a$ ($a=0$ for
+$x=m_{i,\varepsilon}$). If $i\in I$, then $s_I$ moves $x$ to the piece $P(i,-\varepsilon)$. If $i\notin I$, then $s_I$ changes the signs of the coordinates in $I$, so it
+fixes $x$ if and only if $I\cap\supp(a)=\emptyset$. In all cases $s_I(x)=x$ if and only if $I\cap S(x)=\emptyset$, that is, $x\in M_I$.
+
+\emph{Ranks.} By the last paragraph, $M_I$ consists of $\zero,\one$ and, for $i\notin I$ and both signs, the pieces
+$C(A_i\setminus I)\oplus\{m_{i,\varepsilon}\}\oplus C(B_i\setminus I)$. A maximal chain of such a piece has $|A_i\setminus I|+1+|B_i\setminus I|=(d-1-|I|)+1=d-|I|$ elements. So
+$M_I$ is graded of rank $d+1-|I|$ if $I\ne[d]$, and $M_{[d]}=\{\zero,\one\}$ has rank $1$.
+\end{proof}
+
+\begin{lemma}\label{lem:Mtop}
+Let $x<y$ in $M$ with $(x,y)\ne(\zero,\one)$. The open interval $(x,y)$ is spherical of dimension $\rk y-\rk x-2$. The homology of $(\zero,\one)$ is concentrated
+in degree $0$.
+\end{lemma}
+\begin{proof}
+In the first case $(x,y)$ lies in one piece $P(i,\varepsilon)$. It is the ordinal sum of those parts of $C(A_i)$, $\{m_{i,\varepsilon}\}$ and $C(B_i)$ that lie between
+$x$ and $y$, and each part is empty, a point, or one of the posets in Lemma~\ref{lem:cross}. By \ref{T:join} it is spherical, and its dimension is given by the length
+of its maximal chains. In the second case, $\{\zero,\one\}$ removed from $M$ leaves the disjoint union of $2d$ pieces, and each $\Delta(P(i,\varepsilon))$ is a cone with
+apex $m_{i,\varepsilon}$.
+\end{proof}
+
+So the lattice $M$ itself is not CM: $(\zero,\one)$ has nonzero homology in degree $0$, not only in degree $d-1$.
+
+\begin{lemma}\label{lem:miss}
+A nonempty $I\ne[d]$ is the support of an element of $M$ if and only if there is $i\in I$ with $I\setminus\{i\}\subseteq A_i$ or $I\setminus\{i\}\subseteq B_i$. In particular, if
+$2\in A_1$, $3\in B_1$, $3\in A_2$, $1\in B_2$, $1\in A_3$, $2\in B_3$, then $\{1,2,3\}$ is not a support in $M$ when $d\ge4$.
+\end{lemma}
+\begin{proof}
+The first statement is the formula for supports. In the second, for each $i\in\{1,2,3\}$ one element of $\{1,2,3\}\setminus\{i\}$ lies in $A_i$ and the other in $B_i$.
+\end{proof}
+
+\section{Restoring the Cohen--Macaulay property}\label{sec:L}
+
+Let $G=\langle s_1,\dots,s_d\rangle\cong(\mathbb Z/2)^d$. Let $Z$ be the set of partial functions from $[d]$ to $G$, ordered by extension; $|z|$ denotes the size of
+the domain of $z$. This is the face poset, with the empty face $\emptyset$, of the join of $d$ copies of the discrete set $G$. The group $G$ acts on $Z$ by
+$(gz)(k)=g\cdot z(k)$. We use three properties.
+
+\begin{enumerate}[label=(Z\arabic*),leftmargin=*]
+\item\label{Z:free} If $g\ne1$ and $gz=z$, then $z=\emptyset$, because $G$ acts freely on itself.
+\item\label{Z:int} For $z\le z'$ the interval $[z,z']$ is a Boolean lattice of rank $|z'|-|z|$, and any two elements of $Z$ have a meet (the restriction to the set where both are
+defined and agree).
+\item\label{Z:link} $Z_{>z}$ is the poset of nonempty faces of the join of $d-|z|$ discrete sets, so it is $(d-|z|-1)$-spherical by \eqref{eq:join}.
+\end{enumerate}
+
+Write $M^-=M\setminus\{\one\}$ and define
+\[L=\{(f,z)\in M^-\times Z:\ \rk f+|z|\le d\}\cup\{\one\},\]
+with the componentwise order, $\one$ on top, and the diagonal action $s_i(f,z)=(s_if,s_iz)$.
+
+\begin{proposition}\label{prop:L}
+For every choice of the partitions, $L$ is an unconditional lattice of rank $d+1$ which is Cohen--Macaulay over every field. A nonempty set $I\ne[d]$ is the support of an
+element of $L$ if and only if it is the support of an element of $M$.
+\end{proposition}
+
+With partitions as in Lemma~\ref{lem:miss} this proves Theorem~\ref{thm:main}, since $\{1,2,3\}\ne[d]$ for $d\ge4$.
+
+\begin{proof}
+\emph{Lattice.} $M^-$ and $Z$ have meets, so $M^-\times Z$ has componentwise meets. The set $L\setminus\{\one\}$ is a down-set of it, hence closed under
+meets. A finite poset with a maximum in which every pair has a meet is a lattice.
+
+\emph{Grading.} $M^-\times Z$ is graded by $\rk(f,z)=\rk f+|z|$ with minimum $(\zero,\emptyset)$, and $L\setminus\{\one\}$ is a down-set. If $(f,z)$ has rank less than $d$, then
+$|z|<d$, so $z$ can be extended by one value and $(f,z)$ is not maximal in $L\setminus\{\one\}$. Thus every maximal element of $L\setminus\{\one\}$ has rank $d$, and $L$ is
+graded of rank $d+1$.
+
+\emph{Unconditional.} The maps $s_i$ are commuting automorphisms of $L$ of order two. Let $I\ne\emptyset$. As $s_I\ne1$ in $G$, \ref{Z:free} shows that $(f,z)$ is fixed by $s_I$ if
+and only if $z=\emptyset$ and $s_If=f$. Every $f\in M^-$ has $\rk f\le d$, so all pairs $(f,\emptyset)$ are in $L$. Hence $\Fix(s_I)\cong\Fix_M(s_I)=M_I$ as posets. Applying this to the
+sets $\{i\}$, $i\in I$, gives $L_I=\bigcap_{i\in I}\Fix(s_i)=\Fix(s_I)\cong M_I$, which is graded of rank $d+1-|I|$ by Lemma~\ref{lem:M}. For $I=\emptyset$ this is the grading of $L$.
+
+\emph{Supports.} The support of $(f,\emptyset)$ is that of $f$. If $z\ne\emptyset$, then every $s_i$ moves $z$, so $(f,z)$ has support $[d]$.
+
+\emph{Cohen--Macaulay.} Let $Q=M^-\times Z$, let $q=(f,z)\in L\setminus\{\one\}$ and $r=\rk q$.
+
+(a) \emph{If $q<q'$ in $Q$, the open interval $(q,q')$ of $Q$ is spherical of dimension $\rk q'-r-2$.} Here $q'=(f',z')$ need not be in $L$. The closed interval is
+$[f,f']\times[z,z']$. As $f'\ne\one$, the interval $(f,f')$ is spherical of dimension $\rk f'-\rk f-2$ by Lemma~\ref{lem:Mtop}, if $f\ne f'$; and $(z,z')$ is
+spherical of dimension $|z'|-|z|-2$ by \ref{Z:int}, if $z\ne z'$. If both inequalities hold, use Corollary~\ref{cor:prod}. If $f=f'$ or $z=z'$, the
+product is one of the factors. If $q'\in L$, then $(q,q')$ is also the interval in $L$, so the CM condition holds for all intervals of $L$ with upper end below $\one$.
+
+(b) \emph{$\Hr_j(Q_{>q})=0$ for all $j<d-r-1$.} By Lemma~\ref{lem:prod}(i), $Q_{>q}$ has the homology of $M^-_{>f}\oplus Z_{>z}$. The poset $Z_{>z}$ is
+$(d-|z|-1)$-spherical. If $f\ne\zero$, then $M^-_{>f}$ is the interval $(f,\one)$ of $M$, which is $(d-\rk f-1)$-spherical. So by \ref{T:join} the homology of $Q_{>q}$ is in the single
+degree $2d-r-1\ge d-r-1$. If $f=\zero$, then $r=|z|$, and the homology of $M^-_{>f}=(\zero,\one)$ is in degree $0$ only. By \eqref{eq:join} the homology of $Q_{>q}$ is
+in the single degree $0+(d-|z|-1)+1=d-r$.
+
+(c) \emph{The open interval $(q,\one)$ of $L$ satisfies $\Hr_j=0$ for $j<d-r-1$.} It is the set $Y_0$ of all $q'\in Q$ with $q'>q$ and $\rk q'\le d$. Add to $Y_0$ the elements of
+$Q_{>q}$ of rank greater than $d$ one at a time, in order of increasing rank. Suppose $q'$ is added to $Y$, giving $Y'=Y\cup\{q'\}$. The elements of $Y$ comparable to
+$q'$ are those below $q'$: no element of larger rank is present, and elements of equal rank are incomparable. All elements of $(q,q')$ are present. So
+$\Delta(Y')$ is $\Delta(Y)$ with a cone over $\Delta((q,q'))$ attached, and there is an exact sequence
+\[\Hr_j((q,q'))\to\Hr_j(Y)\to\Hr_j(Y').\]
+By (a), $(q,q')$ is spherical of dimension $\rk q'-r-2\ge d-r-1$, so its homology vanishes in degrees $j<d-r-1$, and for these $j$ the map $\Hr_j(Y)\to\Hr_j(Y')$ is
+injective. The process ends with $Q_{>q}$. Hence $\Hr_j(Y_0)$ embeds in $\Hr_j(Q_{>q})$, which is $0$ by (b).
+
+Since $\Delta((q,\one))$ has dimension $d-r-1=\rk\one-\rk q-2$, (c) says that its homology is concentrated in that degree. Together with (a) this is the CM condition. The field was
+arbitrary.
+\end{proof}
+
+\begin{remark}
+More sets can be missing. Choose the partitions with $|A_i|,|B_i|\le\lceil(d-1)/2\rceil$ for all $i$. By Lemma~\ref{lem:miss} and Proposition~\ref{prop:L}, no set $I\ne[d]$ with
+$|I|>1+\lceil(d-1)/2\rceil$ is a support in $L$. On the other hand, $\{i\}\cup T$ is a support for every $i$ and every $T\subseteq A_i$ or $T\subseteq B_i$, so for every choice of the
+partitions there are supports of all sizes up to $1+\lceil(d-1)/2\rceil$.
+\end{remark}
+
+\begin{remark}[relation to \cite{repo}]\label{rem:same}
+For $d=4$ and all $|A_i|=1$ the lattice $M$ has $90$ elements, and $L$ has rank numbers $1,80,2568,41504,342048,1$, in total 386,202 elements. The lattice of \cite{repo}
+consists of sets of at most four symbols, some ``special'' and some ``free''. Its free symbols are the pairs $(k,g)\in[4]\times G$, which form our $z$. Its sets of special symbols
+correspond to our $f$ with $A_i=\{j(i)\}$: one of the two ``base symbols'' of a pair $(i,\sigma)$ is an atom $\pm$ in $C(A_i)$, both together are
+$m_{i,\sigma}$, and further symbols give an element of $C(B_i)$. This is an isomorphism that respects the automorphisms, for $A_1=\{2\}$ and
+$A_2=A_3=A_4=\{1\}$. By Lemma~\ref{lem:miss} exactly $\{1,2,3\}$ and $\{1,2,4\}$ are missing for that choice, in agreement with \cite{repo}. With
+$A_1=\{2\}$, $A_2=\{3\}$, $A_3=\{1\}$, $A_4=\{1\}$, only $\{1,2,3\}$ is missing.
+\end{remark}
+
+\begin{remark}[the choice of the automorphisms]\label{rem:action}
+As a poset, $L$ depends only on $d$ and on the numbers $|A_i|$. For $d=4$ and $|A_i|=1$ the choice $A_1=\{4\}$, $A_2=\{3\}$, $A_3=\{2\}$, $A_4=\{1\}$ gives the same lattice
+with other automorphisms $s_i$, and then every nonempty subset of $[4]$ is a support: the triples $\{1,2,3\},\{1,2,4\},\{1,3,4\},\{2,3,4\}$ arise
+from $B_1,B_2,B_3,B_4$. That this lattice admits a second action with all supports was observed in \cite{repo}. So these examples answer Question~\ref{q} for given
+automorphisms, which is how we read it. They do not answer the variant that asks whether \emph{some} admissible choice of automorphisms realises all supports. We have not studied that variant for $d\ge5$ or for
+the lattices of Section~\ref{sec:small}.
+\end{remark}
+
+\begin{remark}
+Question 7.1 of \cite{sanyal} asks whether $|L|\ge3^d+1$ for every unconditional lattice of rank $d+1$ that is Cohen--Macaulay over some field. A positive answer to
+Question~\ref{q} would have implied this. All lattices in this paper have far more than $3^d+1$ elements, so Question 7.1 stays open here.
+\end{remark}
+
+\section{Two smaller examples for \texorpdfstring{$d=4$}{d=4}}\label{sec:small}
+
+These use the same idea with less symmetry in the second factor. Their properties were verified by computer, not by hand. The description
+below is complete, so that a reader can rebuild both lattices; the cover relations and the four permutations are also in the files \lean{L1402.txt} and \lean{L1210.txt}
+(Section~\ref{sec:comp}).
+
+\paragraph{The first factor.} Let $M$ be the lattice of Section~\ref{sec:M} for $d=3$ with
+\[(A_1,B_1)=(\{2\},\{3\}),\quad(A_2,B_2)=(\{3\},\{1\}),\quad(A_3,B_3)=(\{1\},\{2\}).\]
+It has 32 elements. Let $s_4$ act trivially on it. Give each $f\in M^-$ a set of colours $T(f)\subseteq\{1,2,3\}$ with $|T(f)|=\rk f$:
+\[T(\zero)=\emptyset;\qquad T(f)=A_i,\ \ A_i\cup\{i\},\ \ \{1,2,3\}\quad\text{for $f$ in }C(A_i),\ \{m_{i,\varepsilon}\},\ C(B_i)\text{ respectively.}\]
+
+\paragraph{The second factor.} Let $V_k=\{+,-\}^2$ for $k=1,2,3$, with elements written $(e_k,h_k)$, and $V_4=\{+,-\}$, with elements $h_4$. For $k\le3$, $s_k$ changes the sign of $e_k$ in
+$V_k$ and acts trivially on the other $V_l$; $s_4$ changes the sign of $h_k$ in all four sets. Let $Z'$ be the set of partial functions $z$ on $\{1,2,3,4\}$ with $z(k)\in V_k$, ordered by extension,
+and let $\operatorname{dom}z$ be the domain of $z$.
+
+\paragraph{The lattice $L_{1402}$} is
+\[\{(f,z)\in M^-\times Z':\ T(f)\cap\operatorname{dom}z=\emptyset\}\cup\{\one\}\]
+with the componentwise order and the diagonal action. Its rank function is $|T(f)|+|\operatorname{dom}z|$ below $\one$. Its size is
+\[1\cdot5^3\cdot3+12\cdot5^2\cdot3+6\cdot5\cdot3+12\cdot3+1=1402,\]
+where the summands count $f=\zero$, the elements of the $C(A_i)$, the $m_{i,\varepsilon}$, the elements of the $C(B_i)$, and $\one$.
+
+\paragraph{The lattice $L_{1210}$} is obtained from $L_{1402}$ by deleting 64 elements of rank 3 and the 128 elements of rank 4 above them. The 64 elements are the pairs
+$(f,z)$ in Table~\ref{tab:del}, where $f$ is $\zero$ or lies in $C(A_i)$ inside the piece $P(i,\varepsilon)$. Each row is one orbit of $G$, with 16 elements. The remaining
+elements form a set stable under $G$.
+
+\begin{table}[ht]\centering
+\begin{tabular}{llll}\toprule
+$f$ & $\operatorname{dom}z$ & condition on $z$ & free signs\\\midrule
+$\zero$ & $\{1,2,3\}$ & $h_1=h_2=h_3$ & $e_1,e_2,e_3,h_1$\\
+in $C(A_1)$ & $\{1,3\}$ & $e_1=\varepsilon$ and $h_1=h_3$ & $\varepsilon,\,f,\,e_3,h_1$\\
+in $C(A_2)$ & $\{1,2\}$ & $e_2=-\varepsilon$ and $h_1\ne h_2$ & $\varepsilon,\,f,\,e_1,h_1$\\
+in $C(A_3)$ & $\{2,3\}$ & $e_3=-\varepsilon$ and $h_2\ne h_3$ & $\varepsilon,\,f,\,e_2,h_2$\\\bottomrule
+\end{tabular}
+\caption{The 64 elements of rank 3 deleted from $L_{1402}$. Here ``$f$'' among the free signs means the sign of the one coordinate of $f\in C(A_i)$.}\label{tab:del}
+\end{table}
+
+\begin{proposition}[verified by computer]\label{prop:small}
+$L_{1402}$ and $L_{1210}$ are unconditional lattices of rank $5$ with respect to $s_1,\dots,s_4$. They are Cohen--Macaulay over every field of characteristic
+$0$, $2$, $3$, $5$ or $7$. In both, $\{1,2,3\}$ is the only nonempty subset of $\{1,2,3,4\}$ that is not a support.
+\end{proposition}
+
+The programs compute over prime fields. Vanishing of $\Hr_j(\,\cdot\,;\mathbb F_p)$ implies vanishing of $\Hr_j(\,\cdot\,;\mathbb Q)$ by the universal coefficient theorem, and homology
+over a field depends only on its characteristic, up to extension of scalars. Table~\ref{tab:data} gives data that a reader can compare.
+
+\begin{table}[ht]\centering
+\begin{tabular}{lrr}\toprule & $L_{1402}$ & $L_{1210}$\\\midrule
+rank numbers & $1,26,198,592,584,1$ & $1,26,198,528,456,1$\\
+cover relations & 5046 & 4214\\
+pairs $x<y$ & 14745 & 12185\\
+top Betti number of $(\zero,\one)$ & 153 & 89\\
+elements with support $\{i\}$, each $i\le4$ & 2 & 2\\
+\quad $\{1,2\}$, $\{1,3\}$, $\{2,3\}$, each & 8 & 8\\
+\quad $\{i,4\}$, each $i\le3$ & 16 & 16\\
+\quad $\{1,2,4\}$, $\{1,3,4\}$, $\{2,3,4\}$, each & 136 & 136\\
+\quad $\{1,2,3\}$ & 0 & 0\\
+\quad $\{1,2,3,4\}$ & 912 & 720\\\bottomrule
+\end{tabular}
+\caption{Data of the two lattices. The bounds have empty support.}\label{tab:data}
+\end{table}
+
+$L_{1210}$ was found by a greedy search: orbits were removed from $L_{1402}$ one at a time as long as all properties survived (over $\mathbb F_2$; other
+primes were tested afterwards). We do not claim that it is the smallest example.
+
+\section{Computer checks}\label{sec:comp}
+
+File names beginning with \lean{code/} refer to the folder \lean{not-first/unconditional-lattices/}, and those beginning with \lean{papers/} to the top folder, of the repository
+\url{https://github.com/ajshedivy/math-problems}.
+\begin{itemize}[leftmargin=*]
+\item \lean{code/referee/refcheck.cpp} and \lean{code/verify.cpp} are two programs written in separate sessions of the same AI. Each reads only the cover relations and the four permutations, and
+tests by brute force: joins and meets of all pairs, Definition~\ref{def:unc} for all 16 sets $I$, the supports, and the homology of every open interval. For this paper both were run again on both
+lattices: \lean{refcheck.cpp} over $\mathbb F_2,\mathbb F_3,\mathbb F_5$; \lean{verify.cpp} over $\mathbb F_7$ on both, over $\mathbb F_2$ and $\mathbb F_{1000003}$ on $L_{1402}$, and over
+$\mathbb F_3$ on $L_{1210}$. All tests passed.
+\item \lean{papers/unconditional-lattices/code/rebuild.py} constructs both lattices from the text of Section~\ref{sec:small} and compares the result with the files \lean{code/L1402.txt} and \lean{code/referee/L1210.txt}. They are
+identical, with the four permutations.
+\item The general construction was tested in small cases. For $d=3,4,5$, $M$ is an unconditional lattice whose only interval that is not CM is $(\zero,\one)$, as
+Lemma~\ref{lem:Mtop} says. For $d=3$, $L$ has 3,496 elements and is unconditional and CM over $\mathbb F_2$ and $\mathbb F_3$. For $d=4$ we computed only the size, the rank numbers and the
+supports of $L$ from the formulas (\lean{papers/unconditional-lattices/code/generalcheck.py}); the full lattice was not tested by our programs.
+\item The session that read this paper wrote its own program from the text alone (\lean{papers/unconditional-lattices/check/lattices.py}). It confirmed Table~\ref{tab:data}, Definition~\ref{def:unc}, the
+lattice property and the CM condition for both small lattices over $\mathbb F_2,\mathbb F_3,\mathbb F_5,\mathbb F_7$, and Lemmas~\ref{lem:M} and~\ref{lem:Mtop} and Proposition~\ref{prop:L} for several choices of the
+partitions ($M$ for $d=3,4$; $L$ for $d=3$) over $\mathbb F_2,\mathbb F_3$. Homology was computed for all intervals $(x,y)$ with $x$ in a set of representatives of the orbits of $G$. A second program (\lean{check/large.py} in the same folder) tested over $\mathbb F_2$,
+for $d=4$, a sample of the intervals $(q,\one)$ of $L$ with $\rk q\in\{2,3\}$, with every $f$ of rank at most $3$. All tests passed.
+\end{itemize}
+
+\section{Related work and limits}
+
+The question and all definitions are from \cite{sanyal}. The first public answer that we know of is \cite{repo}. The idea of restoring the CM property by a
+factor on which the group acts freely is in both constructions. The topological facts are standard, see \cite{quillen,walker,bww}.
+
+The wording of Question~\ref{q} and the definitions were read through a program that extracts text from the PDF of arXiv:2612.45590v1; a reader should compare them with the PDF, in particular
+Definition~1.3 and the CM condition. A separate session of the same AI checked an earlier, shorter version of the proof of Theorem~\ref{thm:main} line by line and tested the data files. The expanded
+proofs, Remarks~\ref{rem:same} and~\ref{rem:action}, and the explicit description of $L_{1210}$ were written for this paper; they were read once more by a separate session of the same AI. The variant in Remark~\ref{rem:action}, Question 7.1 and the least size of a
+counterexample are open as far as we know.
+
+\begin{thebibliography}{9}
+\bibitem{sanyal} R.~Sanyal, \emph{Unconditional Lattices}, arXiv:2612.45590v1, 28 December 2026. \url{https://arxiv.org/abs/2612.45590}. Source of the question and the definitions.
+\bibitem{repo} GitHub repository \emph{sanyal-cm-supports-counterexample-lean4} of the account 2217173240, commit \texttt{94fe64f}, 30 December 2026, 05:01 UTC; contains the paper
+\emph{Missing supports in a Cohen--Macaulay unconditional lattice} and \lean{Solution_Full.lean}. \url{https://github.com/2217173240/sanyal-cm-supports-counterexample-lean4}. The earlier answer for $d=4$.
+\bibitem{quillen} D.~Quillen, Homotopy properties of the poset of nontrivial $p$-subgroups of a group, \emph{Adv.\ Math.} \textbf{28} (1978), 101--128.
+\href{https://doi.org/10.1016/0001-8708(78)90058-0}{doi:10.1016/0001-8708(78)90058-0}. Homotopy of comparable poset maps; products and joins. Cited from bibliographic records and from \cite{bww}; the article itself was not read.
+\bibitem{walker} J.~W.~Walker, Canonical homeomorphisms of posets, \emph{European J.\ Combin.} \textbf{9} (1988), 97--107.
+\href{https://doi.org/10.1016/S0195-6698(88)80033-7}{doi:10.1016/S0195-6698(88)80033-7}. The homeomorphisms behind Lemma~\ref{lem:prod}. The theorem number is taken from \cite{bww}; the article itself was not read.
+\bibitem{bww} A.~Bj\"orner, M.~Wachs and V.~Welker, \emph{On sequentially Cohen--Macaulay complexes and posets}, arXiv:math/0702788. \url{https://arxiv.org/abs/math/0702788}. States the results of
+Quillen and Walker on products (Corollary~3.7 and its proof).
+\end{thebibliography}
+\end{document}

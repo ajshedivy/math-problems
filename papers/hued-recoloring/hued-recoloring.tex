@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\K}{\mathcal K}
+\usetikzlibrary{calc}
+\title{Hued recolouring of $K_4$-minor-free graphs for odd $r$:\\ a Lean formalisation of a known counterexample}
+\begin{document}
+\maketitle
+\begin{abstract}
+Liu and Wu asked whether, for every odd $r\ge5$, one colour more than the sharp $r$-hued chromatic number, that is $\lfloor 3r/2\rfloor+2$ colours, always suffices to connect the $r$-hued colourings of a $K_4$-minor-free graph by single-vertex recolourings.
+The answer is known to be no for every such $r$. It was published on 30 December 2026 in the repository \texttt{blakestone-x/math}, with the exact threshold $\lfloor 3r/2\rfloor+3$ (\url{https://github.com/blakestone-x/math}, folder given in \cite{BS}).
+We give the same graph and the same frozen colouring, with a slightly different write-up of the proof. What we add is a proof in Lean 4 of the lower bound, and so of the answer ``no''. The upper bound is a theorem of Liu and Wu, which we neither checked nor formalised.
+\end{abstract}
+\aistatement
+
+\section{The question}
+Graphs are finite and simple, with non-empty vertex set. We write $N(v)$ for the neighbourhood of $v$, $N[v]=N(v)\cup\{v\}$ and $d(v)=|N(v)|$.
+
+\begin{definition}[Liu and Wu \cite{LW}]
+Let $k,r\ge1$. A \emph{$(k,r)$-colouring} of $G$ is a map $c:V(G)\to\{1,\dots,k\}$ such that
+\begin{enumerate}[label=\textup{(C\arabic*)},leftmargin=3em]
+\item $c(u)\ne c(v)$ for every edge $uv$, and
+\item $|c(N(v))|\ge\min\{d(v),r\}$ for every vertex $v$.
+\end{enumerate}
+The \emph{reconfiguration graph} $R^r_k(G)$ has the $(k,r)$-colourings of $G$ as vertices. Two of them are adjacent if they differ at exactly one vertex of $G$. Let $m_r(G)$ be the least positive integer $K$ such that $R^r_k(G)$ is non-empty and connected for all $k\ge K$. For a non-empty class $\mathcal F$ of graphs, $m_r(\mathcal F)=\sup_{G\in\mathcal F}m_r(G)$. The $r$-hued chromatic number $\chi_r(G)$ is the least $k$ for which $G$ has a $(k,r)$-colouring, and $\chi_r(\mathcal F)$ is again the supremum.
+\end{definition}
+
+Let $\K$ be the class of $K_4$-minor-free graphs. Theorem 1.5 of \cite{LW} contains the following for every odd $r\ge5$:
+\begin{equation}\label{LW}
+\chi_r(\K)+1=\fl{\tfrac{3r}2}+2\ \le\ m_r(\K)\ \le\ \fl{\tfrac{3r}2}+3=\chi_r(\K)+2 .
+\end{equation}
+For $r\in\{2,3\}$ and for even $r\ge4$ the same theorem says $m_r(\K)=\chi_r(\K)+1$. This leaves a gap of one colour, and Section 5 of \cite{LW} asks:
+
+\begin{question}[{\cite[Section 5, problem (1)]{LW}}]\label{q}
+``Does $m_r(\K)=\chi_r(\K)+1=\lfloor 3r/2\rfloor+2$ hold for every odd $r\ge5$?''
+\end{question}
+
+The published problem (1) goes on to ask about the coefficient of $r$ for planar graphs and for graphs of bounded treewidth. We say nothing about that part.
+
+\begin{theorem}[published first in \cite{BS}]\label{thm}
+Let $r\ge5$ be odd and $k=\fl{3r/2}+2$. There is a connected $K_4$-minor-free graph $G$ with $2k$ vertices and maximum degree $r$ such that $R^r_k(G)$ has at least $k!$ isolated vertices. Hence
+\[ m_r(\K)\ge\fl{\tfrac{3r}2}+3 , \]
+and the answer to Question~\ref{q} is no for every odd $r\ge5$.
+\end{theorem}
+
+\begin{corollary}[published first in \cite{BS}; uses {\cite[Theorem 1.5]{LW}}]\label{cor}
+If the upper bound in \eqref{LW} is correct, then $m_r(\K)=\fl{3r/2}+3$ for every odd $r\ge5$.
+\end{corollary}
+
+\section{Proof}
+\subsection{The graph and the colouring}
+Write $r=2n+1$ with $n\ge2$. Then $k=\fl{3r/2}+2=3n+3$. All indices of $u$ and $X$ below are taken modulo $6$; as $6$ is even, the parity of an index is well defined.
+
+Take six \emph{hubs} $u_0,\dots,u_5$ and, for each $j$, a set of further vertices of degree two, each joined to $u_j$ and $u_{j+1}$ only:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item for even $j$, there are $n-1$ of them, and in addition $u_ju_{j+1}$ is an edge. Let $X_j$ consist of $u_j$, $u_{j+1}$ and these $n-1$ vertices.
+\item for odd $j$, there are $n+1$ of them, and $u_ju_{j+1}$ is not an edge. Let $X_j$ consist of these $n+1$ vertices.
+\end{itemize}
+There are no other edges. Call the graph $G$ (Figure~\ref{fig}). Each hub $u_i$ lies in exactly one block $X_j$ with $j$ even. So $X_0,\dots,X_5$ partition $V(G)$, each block has $n+1$ vertices, and $|V(G)|=6n+6=2k$. Clearly $G$ is connected.
+
+Split the $k=3(n+1)$ colours into three disjoint sets $C_0,C_1,C_2$ of size $n+1$. Let $c$ map each block $X_j$ bijectively onto $C_{j\bmod 3}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0,hub/.style={circle,fill=black,inner sep=2pt},mid/.style={circle,draw,fill=white,inner sep=1.4pt}]
+\foreach \i in {0,...,5} \coordinate (h\i) at ({120-60*\i}:2.3);
+\foreach \i/\j in {0/1,2/3,4/5}{
+  \draw (h\i)--(h\j);
+  \coordinate (c) at ($(h\i)!0.5!(h\j)$);
+  \node[mid] (m) at ($(c)!-0.22!(0,0)$) {};
+  \draw (h\i)--(m)--(h\j);}
+\foreach \i/\j in {1/2,3/4,5/0}{
+  \coordinate (c) at ($(h\i)!0.5!(h\j)$);
+  \foreach \t in {-0.27,0,0.27}{
+    \node[mid] (m) at ($(c)!\t!(0,0)$) {};
+    \draw (h\i)--(m)--(h\j);}}
+\foreach \i in {0,...,5} {\node[hub] at (h\i) {}; \node at ({120-60*\i}:2.72) {$u_{\i}$};}
+\foreach \i/\c in {0/0,1/1,2/2,3/0,4/1,5/2} \node at ({90-60*\i}:3.45) {$X_{\i}$: $C_{\c}$};
+\end{tikzpicture}
+\caption{The graph for $r=5$ ($n=2$, $k=9$, $18$ vertices). Each block $X_j$ has three vertices and receives the three colours of the set shown. For even $j$ the block contains its two hubs.}\label{fig}
+\end{figure}
+
+\subsection{Neighbourhoods}
+\begin{lemma}\label{lem:nbh}
+$N[u_j]=X_{j-1}\cup X_j$ for every $j$. In particular every hub has degree $2(n+1)-1=r$, and the maximum degree of $G$ is $r$.
+\end{lemma}
+\begin{proof}
+The neighbours of $u_j$ are the vertices of degree two between $u_{j-1}$ and $u_j$ and those between $u_j$ and $u_{j+1}$, and one hub: $u_{j+1}$ if $j$ is even, $u_{j-1}$ if $j$ is odd. If $j$ is even, then $X_j$ consists of $u_j$, $u_{j+1}$ and the vertices between them, and $X_{j-1}$ of the vertices between $u_{j-1}$ and $u_j$. If $j$ is odd, then $X_{j-1}$ contains $u_{j-1}$, $u_j$ and the vertices between them, and $X_j$ consists of the vertices between $u_j$ and $u_{j+1}$. In both cases the claim follows. The other vertices have degree $2<r$.
+\end{proof}
+
+\begin{lemma}\label{lem:square}
+Two distinct vertices of $G$ at distance at most $2$ have different colours under $c$.
+\end{lemma}
+\begin{proof}
+Let $x\ne y$ be at distance at most $2$. Then $x,y\in N[z]$ for some vertex $z$ (an end of the edge $xy$, or a common neighbour).
+
+If $x,y\in N[u_j]$ for some $j$, they lie in $X_{j-1}\cup X_j$. On this set $c$ is injective, since the two blocks receive disjoint colour sets, each bijectively.
+
+Otherwise $z$ is a vertex of degree two, with $N[z]=\{z,u_j,u_{j+1}\}$ for some $j$. As $z,u_j\in N[u_j]$ and $z,u_{j+1}\in N[u_{j+1}]$, only the pair $\{x,y\}=\{u_j,u_{j+1}\}$ remains. If $j$ is even, both are in $N[u_j]$, which was treated. If $j$ is odd, then $u_j\in X_{j-1}$ and $u_{j+1}\in X_{j+1}$, and the colour sets of these blocks are disjoint because $j-1\not\equiv j+1\pmod 3$.
+\end{proof}
+
+\subsection{The colouring is valid and frozen}
+Let $c'$ be any map $V(G)\to\{1,\dots,k\}$. As $r$ is the maximum degree, condition (C2) says $|c'(N(v))|\ge d(v)$, that is, $c'$ is injective on $N(v)$, for all $v$. Together with (C1) this gives:
+\begin{equation}\label{sq}
+c'\text{ is a $(k,r)$-colouring of $G$}\iff c'(x)\ne c'(y)\text{ for all $x\ne y$ at distance}\le2 .
+\end{equation}
+(This equivalence is noted in \cite{LW} for all $r\ge\Delta(G)$.) By Lemma~\ref{lem:square}, $c$ is a $(k,r)$-colouring.
+
+Let $x$ be any vertex, say $x\in X_j$. By Lemma~\ref{lem:nbh}, $x\in N[u_j]$ and $x\in N[u_{j+1}]$. Hence every vertex of
+\[ N[u_j]\cup N[u_{j+1}]=X_{j-1}\cup X_j\cup X_{j+1} \]
+is at distance at most $2$ from $x$. These three consecutive blocks carry the three colour sets $C_0,C_1,C_2$, so each of the $k$ colours occurs on them. Now suppose that a $(k,r)$-colouring $c'$ differs from $c$ exactly at $x$. The colour $c'(x)\ne c(x)$ is the colour $c(y)=c'(y)$ of some $y\ne x$ at distance at most $2$ from $x$. This contradicts \eqref{sq}. So $c$ has no neighbour in $R^r_k(G)$.
+
+The argument applies to $\pi\circ c$ for each of the $k!$ permutations $\pi$ of the colours. These colourings are pairwise distinct, because $c$ uses all colours. So $R^r_k(G)$ has at least $k!\ge2$ isolated vertices and is not connected.
+
+\subsection{There is no \texorpdfstring{$K_4$}{K4}-minor}
+We use a standard reduction.
+\begin{lemma}
+Let $v$ be a vertex of degree two of a graph $H$, with neighbours $a,b$. Let $H'$ be obtained from $H$ by deleting $v$ and adding the edge $ab$ if it is not present. If $H$ has a $K_4$-minor, so has $H'$.
+\end{lemma}
+\begin{proof}
+Let $B_1,\dots,B_4$ be disjoint connected vertex sets of $H$, any two joined by an edge. If $v$ is in none of them, they work in $H'$. Let $v\in B_1$. Since $v$ has only two neighbours, $\{v\}$ is not joined to three other sets, so $B_1\ne\{v\}$. As $B_1$ is connected, it contains a neighbour of $v$, say $a$. We claim that $B_1\setminus\{v\},B_2,B_3,B_4$ work in $H'$. If $b\in B_1$, then in a path through $v$ inside $B_1$ the part $a,v,b$ can be replaced by the edge $ab$, and $v$ has no neighbour outside $B_1$. If $b\notin B_1$, then $v$ has only the neighbour $a$ in $B_1$, so $B_1\setminus\{v\}$ is still connected; and if the edge $vb$ joined $B_1$ to $B_i$, the edge $ab$ of $H'$ now does.
+\end{proof}
+Apply the lemma to all vertices of $G$ that are not hubs, one after the other. What remains is the $6$-cycle $u_0u_1\cdots u_5$. Three further applications leave a triangle, which has no $K_4$-minor. So $G$ is $K_4$-minor-free.
+
+\begin{proof}[Proof of Theorem~\ref{thm} and Corollary~\ref{cor}]
+The graph $G$ is in $\K$, and $R^r_k(G)$ is not connected for $k=\fl{3r/2}+2$. So no $K\le k$ has the property in the definition of $m_r(G)$, and $m_r(\K)\ge m_r(G)\ge k+1$. With the upper bound in \eqref{LW} this gives equality.
+\end{proof}
+
+\begin{remark}
+The proof also works for $n=1$, that is $r=3$ and $k=6$. It gives $m_3(\K)\ge7$, in agreement with the value $m_3(\K)=7$ in \cite[Theorem 1.5]{LW}.
+\end{remark}
+
+\section{The earlier publication, and what we add}\label{sec:prior}
+We read the source of the manuscript \cite{BS}, its README and its verification note. We did not run its programs.
+
+\paragraph{What it proves.} Its theorem is Theorem~\ref{thm} together with Corollary~\ref{cor}: the exact value $\fl{3r/2}+3$ for every odd $r\ge5$, a graph on $2k$ vertices, and at least $k!$ isolated colourings. The upper bound is taken from \cite{LW}, as it is here.
+
+\paragraph{Comparison of the proofs.} The graph is the same: with $\nu=n$, the hubs $u_0,v_0,u_1,v_1,u_2,v_2$ there are our $u_0,\dots,u_5$, a ``light'' bundle together with its two hubs is one of our even blocks, and the ``heavy'' bundles are our odd blocks. The colouring is the same too, up to the names of the colour sets. The reason why it is frozen is the same: in the square of $G$ every closed neighbourhood contains all $k$ colours. The differences are small. We deduce everything from the identity $N[u_j]=X_{j-1}\cup X_j$, while \cite{BS} computes the closed neighbourhoods in the square of the vertices of degree two and then compares the hubs with them. We exclude a $K_4$-minor by removing vertices of degree two, while \cite{BS} describes a tree decomposition of width two.
+
+\paragraph{What this paper adds.} The Lean proof of the lower bound, described in the next section. The verification note of \cite{BS} states that it makes no claim of a formalisation. The mathematical result, with its proof, is theirs.
+
+\section{What is proved in Lean}
+Two files are in the folder \texttt{lean/NotFirst/} of \url{https://github.com/ajshedivy/math-problems}.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.45\textwidth}p{0.35\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Statement & File and theorem & In Lean\\\midrule
+$G$ has no $K_4$-minor & \texttt{Hued.lean}: \lean{Hued.minorFree} & in full\\
+$c$ (up to renaming colours) has no neighbour in $R^r_k(G)$ & \texttt{Hued.lean}: \lean{Hued.frozen} & in full\\
+$R^r_k(G)$ is not connected & \texttt{Hued.lean}: \lean{Hued.not_connected} & in full\\
+If $K$ is such that $R^r_k(H)$ is non-empty and connected for all $H\in\K$ and $k\ge K$, then $K\ge\fl{3r/2}+3$ & \texttt{Hued.lean}: \lean{Hued.lower_bound} & in full\\
+$m_r(\K)\ge\fl{3r/2}+3$ & \texttt{HuedAudit.lean}: \lean{Audit.lower} & in full\\
+$m_r(\K)\ne\fl{3r/2}+2$ (the answer ``no'') & \texttt{HuedAudit.lean}: \lean{Audit.answer_no} & in full\\
+At least $k!$ isolated colourings, $|V(G)|=2k$, $G$ connected & --- & not stated\\
+Upper bound in \eqref{LW}, hence Corollary~\ref{cor} & --- & not at all\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last three theorems in the table hold for all odd $r\ge5$. The first three are stated for $r=2m+5$, $k=3(m+3)$ with $m\ge0$, so $m=n-2$.
+
+\texttt{HuedAudit.lean} was written in a separate session of the same AI, to state the result in the terms of \cite{LW}: $R^r_k(G)$ is defined there as a graph on the $(k,r)$-colourings, $m_r(G)$ as the least positive $K$ with the required property (infinite if there is none), and $m_r(\K)$ as the supremum over all $K_4$-minor-free graphs with a finite, non-empty vertex set. A $K_4$-minor is given by four disjoint connected vertex sets, any two of them joined by an edge. In Lean the proof that there is no such minor is different from the one above: it shows that each of the four sets contains a hub and that two sets joined by an edge contain consecutive hubs, and then checks by a finite computation that six labels around a cycle cannot realise all six pairs.
+
+Both files compile with Lean 4.38.0 (commit \texttt{f0762da}, tagged v4.38.0-rc2) and Mathlib commit \texttt{0d82bbd2}. They contain no \lean{sorry}. Lean reports that \lean{Hued.lower_bound}, \lean{Audit.lower} and \lean{Audit.answer_no} depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\section{Computer checks}
+The proof does not need them. The programs are in \texttt{not-first/hued-recoloring/}. All of them build the graph and test conditions (C1) and (C2) directly, without passing to the square.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \texttt{check/hued\_check.py}, written in a separate session of the same AI, treats all odd $r$ from $3$ to $51$. In each case the graph has maximum degree $r$ and no $K_4$-minor, the colouring is valid and uses $k$ colours, and no change of one vertex gives a valid colouring. With one more colour such changes exist.
+\item \texttt{code/ver1.py} does the same for odd $r$ from $5$ to $31$, and \texttt{code/ver2.cpp} for $r=5$ from an explicit list of edges ($144$ possible changes, none valid).
+\end{itemize}
+
+\section{How we searched, and limits}
+An early search of the web and of GitHub for the arXiv number and for the statement found no answer. Later sweeps by separate sessions of the same AI found \cite{BS} on GitHub. They found no other answer. OpenAlex did not list \cite{LW} itself at that time, so other very recent work may be missing from it. The nearest related paper we saw is \emph{Distance Recoloring} \cite{BEH}; most of its text was read through a tool, and it has nothing on lower bounds for $K_4$-minor-free graphs.
+
+\textbf{What a reader should compare with the published paper.} We did not look at the PDF of \cite{LW}. The definitions, Theorem 1.5 and Question~\ref{q} are taken from text extracted from the PDF of version 1; the formulas should be compared with the original.
+
+\textbf{What we did not check.} We did not read the proof of the upper bound in \eqref{LW}. The answer ``no'' does not depend on it, but the exact value does. By \cite{BS}, the bound comes from Lemma 4.2 and Proposition 2.3 of \cite{LW}.
+
+\textbf{Checking.} A separate session of the same AI read an earlier, shorter write-up of the proof and found no gap. The proofs of Lemma~\ref{lem:square} and of the absence of a $K_4$-minor, the remark on $r=3$ and the comparison in Section~\ref{sec:prior} were written for this paper and then read once more by a separate session of the same AI. That session also tested the statements on the graph and the colouring with its own program for odd $r$ from $3$ to $27$; nothing failed.
+
+\textbf{Open.} The remaining questions of \cite[Section 5]{LW}, among them the rest of problem (1), are not treated here. Neither we nor \cite{BS} claim that $2k$ is the least possible number of vertices.
+
+\begin{thebibliography}{9}\small
+\bibitem{BEH} N. Banerjee, C. Engels, D. A. Hoang, \emph{Distance Recoloring}, \href{https://arxiv.org/abs/2402.12705}{arXiv:2402.12705} (2024). [Checked as related work.]
+\bibitem{BS} Stone mathematical research program, \emph{The sharp odd-parameter $r$-hued recoloring threshold for $K_4$-minor-free graphs}, 30 December 2026, repository \url{https://github.com/blakestone-x/math}, folder \nolinkurl{Graph-Theory/Kelvin-LiuWu-Odd-R-Hued-K4-Minor-Free-Reconfiguration-Threshold-20261230}, commit \texttt{e2b04ed} of 30 December 2026, 11:47 UTC. [The earlier publication of Theorem~\ref{thm} and Corollary~\ref{cor}. The author line is quoted as printed.]
+\bibitem{LW} L. Liu, B. Wu, \emph{$r$-Hued Coloring Reconfiguration Graphs for Sparse Graph Classes}, \href{https://arxiv.org/abs/2612.46373v1}{arXiv:2612.46373v1}, 29 December 2026. [Source of the question, of the definitions and of the upper bound. The arXiv page could not be opened while this paper was written. Title and authors are given as in the reference list of \cite{BS}; the date, the corresponding author B.~Wu and the quoted passages are in the extracted text of the PDF.]
+\end{thebibliography}
+\end{document}

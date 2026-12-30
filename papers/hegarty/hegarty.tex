@@ -1,0 +1,350 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+The density proof (Section~\ref{sec:density}), which is not in Lean, and the comparison with the earlier preprint were read once more by a separate session of the same AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\N}{N_0}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\hypersetup{pdftitle={Hegarty's conjecture on x+by=b^2z: a second proof, without computation, and a Lean formalisation}}
+\title{Hegarty's conjecture on $x+by=b^2z$:\\ a second proof, without computation,\\ and a Lean formalisation}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hegarty (2007) conjectured that for all $b\ge2$ and $n\ge1$ the numbers in $\{1,\dots,n\}$ whose exact power of $b$ has exponent divisible by $3$ form a largest subset without a solution of $x+by=b^2z$; he proved it for $b=2,3$. The remaining cases $b\ge4$ are known: they were settled in a preprint by OpenAI Codex (GPT-6), communicated by L.~M\"uller, filed on 15 December 2026 (\url{https://isitsolved.com/journal/fbe6320646de}), which proves considerably more. We give a different proof for $b\ge4$. What it adds is that no step needs a computer, whereas a finite computation is part of the earlier proof, and that the theorem for $b\ge4$ is formalised in Lean~4. We also write out the short deduction of the density statement in the conjecture, which is contained in the earlier preprint and is not formalised here.
+\end{abstract}
+\aistatement
+
+\section{The conjecture and what is known}
+Fix an integer $b\ge2$. A set $S$ of positive integers \emph{avoids} $\mathcal L_b$ if there are no $x,y,z\in S$ with
+\begin{equation}\label{eq:L}
+x+by=b^2z .
+\end{equation}
+Here $x,y,z$ need not be different. (A triple $x=y=z$ is never a solution, since $1+b\ne b^2$.) Let
+\[A_b=\{u\,b^{3i}:\ u>0,\ i\ge0,\ b\nmid u\}.\]
+Let $r_b(n)$ be the largest size of a subset of $[1,n]=\{1,\dots,n\}$ that avoids $\mathcal L_b$, and $\lambda_{0,\mathcal L_b}=\limsup_{n\to\infty}r_b(n)/n$. For $m\ge1$ let $\rho_m m$ be the largest size of a subset of $[1,m]$ without a solution of \eqref{eq:L} modulo $m$, and $\rho_{\mathcal L_b}=\sup_m\rho_m$. Hegarty \cite{H} conjectured:
+
+\begin{quote}
+\textbf{Conjecture 2.7.} ``For every $n>0$ and every $b\ge2$ the set $A_b\cap[1,n]$ is an $\mathcal L_b$-avoiding subset of $[1,n]$ of maximum size. In particular $\lambda_{0,\mathcal L_b}=\rho_{\mathcal L_b}=b^2/(b^2+b+1)$.''
+\end{quote}
+His Theorem~2.8 is the conjecture for $b=2$ and $b=3$.
+
+\begin{remark}
+The paper does not say in so many words that repeated entries count. Its proof for $b=2$ uses the solutions $(x,y,z)=(2y,y,y)$, $(4y,4y,3y)$ and $(4z,6z,4z)$, so they do. With pairwise different $x,y,z$ the statement would be false: for $b=4$, $n=12$ an exact computation gives $10$ numbers instead of $9$.
+\end{remark}
+
+\begin{theorem}\label{thm:main}
+Let $b\ge4$ and $n\ge1$. Then $A_b\cap[1,n]$ avoids $\mathcal L_b$, and every $S\subseteq[1,n]$ that avoids $\mathcal L_b$ satisfies $|S|\le|A_b\cap[1,n]|$.
+\end{theorem}
+
+\begin{theorem}\label{thm:density}
+For every $b\ge4$ we have $\lambda_{0,\mathcal L_b}=\rho_{\mathcal L_b}=b^2/(b^2+b+1)$, and the $\limsup$ is a limit.
+\end{theorem}
+
+With Hegarty's Theorem~2.8 for $b=2,3$, which we do not re-prove, this is all of Conjecture~2.7.
+
+\paragraph{The earlier preprint.} Both theorems are contained in \cite{Codex}, dated 15 December 2026. Its Lemma~3 is our Lemma~\ref{lem:local}, and its Theorem~1 contains Theorem~\ref{thm:main}; its Section~7 gives the density statement with the argument of our Section~\ref{sec:density}. It proves much more: a recursive description of all extremal sets for every $b\ge2$, the sharp bound $\max(4,b)$ on their number, a linear stability estimate, and a recurrence for the number of all avoiding sets. None of that is treated here.
+
+The two proofs of Lemma~\ref{lem:local} differ. The earlier one is an induction on $n$ that estimates the possible sizes for large parameters and leaves the ranges $4\le b<32$, $1\le\fl{n/b^2}<100$ and $32\le b<48$, $1\le\fl{n/b^2}<6$ to a program (``This finite check is part of the proof''). Ours uses no induction inside the lemma and treats all parameters by hand; but it gives only the bound, not strictness or the extremal sets. The preprint states that it ``has not undergone independent human peer review or formal verification''. Our notes were written after web searches had found no proof for $b\ge4$, so without knowledge of \cite{Codex}; only the dates in the public record can be checked, and by these \cite{Codex} is earlier.
+
+\section{Reduction to three layers}
+From now on $b\ge4$. For a positive integer $x$ let $v(x)$ be the largest $k$ with $b^k\mid x$. If $x=ub^j$ with $b\nmid u$, then $v(x)=j$, also when $b$ is not prime. So $A_b$ is the set of all $x$ with $v(x)\equiv0\pmod3$.
+
+\begin{lemma}\label{lem:avoid}
+$A_b$ avoids $\mathcal L_b$.
+\end{lemma}
+\begin{proof}
+Let $x=ub^{3i}$, $y=u'b^{3j}$, $z=u''b^{3k}$ with $u,u',u''$ not divisible by $b$, and suppose $x+by=b^2z$. The three terms are $ub^{3i}$, $u'b^{3j+1}$, $u''b^{3k+2}$, and their exponents are different modulo $3$. Divide the equation by the power of $b$ with the smallest exponent. Then exactly one term is not divisible by $b$, which is impossible.
+\end{proof}
+
+Let $\N$ be the set of positive integers not divisible by $b$, and $f(x)=|\N\cap[1,x]|=x-\fl{x/b}$ for integers $x\ge0$.
+
+\begin{lemma}\label{lem:f} Let $x,y,q\ge0$ be integers.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $x\le y$, then $0\le f(y)-f(x)\le y-x$.
+\item $f(bx+y)=(b-1)x+f(y)$, and $f(y)=y$ if $y<b$.
+\item $f(x+y)=f(x)+f(y)-\epsilon$, where $\epsilon=1$ if $(x\bmod b)+(y\bmod b)\ge b$, and $\epsilon=0$ otherwise.
+\item At least $q+1$ consecutive positive integers contain at least $f(q)$ elements of $\N$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a)--(c) are immediate. For (d) it suffices to treat exactly $q+1$ integers. They contain at most $\lceil(q+1)/b\rceil=\fl{q/b}+1$ multiples of $b$, and $q+1-\fl{q/b}-1=f(q)$.
+\end{proof}
+
+\begin{lemma}\label{lem:local}
+Let $b\ge4$, $n\ge1$, and let $S\subseteq[1,n]$ avoid $\mathcal L_b$ and contain no multiple of $b^3$. Then $|S|\le f(n)$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Lemma~\ref{lem:local}]
+Let $S\subseteq[1,n]$ avoid $\mathcal L_b$. For $i\ge0$ let
+\[S_i=\{s/b^{3i}:\ s\in S,\ 3i\le v(s)\le3i+2\}\subseteq[1,\fl{n/b^{3i}}].\]
+Since \eqref{eq:L} is homogeneous, $S_i$ avoids $\mathcal L_b$, and it contains no multiple of $b^3$. By Lemma~\ref{lem:local}, $|S_i|\le f(\fl{n/b^{3i}})$. The right side is the number of $u\in\N$ with $ub^{3i}\le n$, that is, the number of $x\le n$ with $v(x)=3i$. Summing over $i$ gives $|S|\le|A_b\cap[1,n]|$. Together with Lemma~\ref{lem:avoid} this proves the theorem.
+\end{proof}
+
+We record the resulting formula
+\begin{equation}\label{eq:count}
+r_b(n)=|A_b\cap[1,n]|=\sum_{i\ge0}f\!\left(\fl{n/b^{3i}}\right).
+\end{equation}
+
+\section{Set-up for Lemma~\ref{lem:local}}
+Let $S$ be as in the lemma. Write
+\[n=bm+r,\qquad m=bq+t,\qquad 0\le r,t\le b-1,\]
+so $m=\fl{n/b}$ and $q=\fl{n/b^2}$. Define
+\[S_1=\{u\in\N: bu\in S\}\subseteq[1,m],\quad Q=\{s\in\N:b^2s\in S\}\subseteq[1,q],\quad T=(\N\cap[1,n])\setminus S.\]
+Then $|S|=f(n)-|T|+|S_1|+|Q|$, and the lemma is equivalent to
+\begin{equation}\label{eq:star}
+|T|\ge|S_1|+|Q| .
+\end{equation}
+
+\begin{lemma}\label{lem:R}
+\begin{enumerate}[label=(R\arabic*),nosep]
+\item If $z\in S\cap\N$, $u\in S_1$ and $1\le bz-u\le n$, then $bz-u\in T$.
+\item If $z\in S\cap\N$, then $(b-1)z\notin S_1$.
+\item If $s\in Q$, then $(b+1)s\in T$.
+\item If $q\ge1$, then $1\in Q$, $2\in S_1$ and $2b-1\in S_1$ do not all hold.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In each case we exhibit a solution of \eqref{eq:L}.
+(R1) $x=bu$, $y=bz-u$: indeed $bu+b(bz-u)=b^2z$. As $b\nmid u$, we have $y\in\N$; since $x,z\in S$, $y\notin S$.
+(R2) $x=b(b-1)z$, $y=z$: indeed $b(b-1)z+bz=b^2z$.
+(R3) $x=y=b^2s$ with $(b+1)s$ in the place of $z$. The number $(b+1)s$ is not divisible by $b$, and $(b+1)s\le(b+1)q\le b^2q\le n$.
+(R4) $x=b^2$, $y=b(2b-1)$, and $2b$ in the place of $z$: indeed $b^2+b^2(2b-1)=b^2\cdot2b$. All three numbers would be in $S$.
+\end{proof}
+
+\paragraph{The case $q=0$.} Then $Q=\emptyset$ and $m<b$. If there is $Z\in S\cap[1,m]$, then $Z\in\N$, and for $u\in S_1$ we have $1\le u\le m<b$, so $1\le bZ-u\le bm\le n$. By (R1) the map $u\mapsto bZ-u$ is an injection from $S_1$ to $T$. If there is no such $Z$, then $[1,m]\subseteq T$ and $|T|\ge m\ge|S_1|$. So \eqref{eq:star} holds.
+
+\medskip
+\textbf{From now on $q\ge1$.} Let $Z$ be the largest element of $S\cap\N\cap[1,m]$, or $Z=0$ if this set is empty. Let $z'$ be the smallest element of $S\cap\N\cap[m+1,n]$, or $z'=n+1$ if this set is empty. Then
+\begin{equation}\label{eq:gap}
+\N\cap(Z,z')\subseteq T .
+\end{equation}
+Put
+\[\delta=z'-m\ge1,\qquad C=\min(bz'-n-1,\,m)=\min(b\delta-r-1,\,m).\]
+We have $C\ge0$ because $b\delta-r-1\ge b-1-r\ge0$. If $z'=n+1$, then $bz'-n-1=(b-1)(n+1)\ge m$ and $C=m$.
+
+\emph{High images.} Let $u\in S_1$ with $u>C$. Then $C<m$, so $C=bz'-n-1$ and $z'\in S$. Moreover $bz'-u\le bz'-(bz'-n)=n$ and $bz'-u\ge bz'-m>z'$, because $(b-1)z'>m$. So by (R1)
+\begin{equation}\label{eq:high}
+bz'-u\in T,\qquad bz'-u\ge bz'-m>z'\qquad(u\in S_1,\ u>C).
+\end{equation}
+
+We distinguish three cases, which cover all possibilities:
+\begin{enumerate}[nosep]
+\item[] Case 1: $bZ>m+(b+1)q$.
+\item[] Case 2: $Z\le q$ or $(b-1)Z\le C$.
+\item[] Case 3: $Z>q$, $(b-1)Z>C$ and $bZ\le m+(b+1)q$.
+\end{enumerate}
+
+\section{Cases 1 and 2}
+\paragraph{Case 1.} Here $Z>0$, so $Z\in S$. The numbers $bZ-u$, $u\in S_1$, are different and lie in $[bZ-m,bZ-1]\subseteq[1,n]$; by (R1) they are in $T$. The numbers $(b+1)s$, $s\in Q$, are different, are in $T$ by (R3), and are at most $(b+1)q<bZ-m$. So $|T|\ge|S_1|+|Q|$.
+
+\paragraph{Case 2: the counting bound.} Let $w=\min\bigl(Z,\fl{C/(b-1)}\bigr)$ and $W=\N\cap[1,w]$. For $z\in W\cap S$ the number $(b-1)z$ is at most $C$, is in $\N$, and is not in $S_1$ by (R2). Hence
+\begin{equation}\label{eq:S1C}
+|S_1\cap[1,C]|\le f(C)-|W\cap S| .
+\end{equation}
+The set $T$ contains the following pairwise disjoint sets: $W\setminus S\subseteq[1,Z]$; the set $\N\cap(Z,z')$; and the high images, which are larger than $z'$. Their sizes are $f(w)-|W\cap S|$, $f(z'-1)-f(Z)$ and $|S_1|-|S_1\cap[1,C]|$. With \eqref{eq:S1C} and $|Q|\le f(q)$ we get
+\begin{equation}\label{eq:D}
+|T|-|S_1|-|Q|\ \ge\ D:=f(m+\delta-1)-f(Z)+f(w)-f(C)-f(q).
+\end{equation}
+In two situations this can be improved by $1$.
+\begin{enumerate}[label=(E\arabic*),nosep]
+\item \emph{If $C\ge2b-1$, then $|T|-|S_1|-|Q|\ge D+1$.} By (R4), $1\notin Q$, or $2\notin S_1$, or $2b-1\notin S_1$. In the first case $|Q|\le f(q)-1$. In the other two cases an element of $\N\cap[1,C]$ is missing from $S_1$ that is not a multiple of $b-1$, because $2<b-1$ and $2b-1=2(b-1)+1$. It was not counted in \eqref{eq:S1C}, so the right side of \eqref{eq:S1C} can be lowered by $1$.
+\item \emph{If $q=1$, $t=0$ and $\delta=1$, then $|T|-|S_1|-|Q|\ge D+1$.} Here $m=b$ and $z'=b+1\le n$, so $b+1\in S$. By (R3), $1\notin Q$. So $Q=\emptyset$, while $f(q)=1$.
+\end{enumerate}
+It remains to show that $D\ge0$, or that $D\ge-1$ and (E1) or (E2) applies.
+
+\paragraph{Case 2a: $(b-1)Z\le C$.} Then $w=Z$ and $D=f(m+\delta-1)-f(C)-f(q)$.
+
+\emph{Let $\delta\ge q+1$.} Then $f(m+\delta-1)\ge f(m+q)$, and by Lemma~\ref{lem:f}(c) $f(m+q)\ge f(m)+f(q)-1$, with equality only if $t+(q\bmod b)\ge b$. If equality fails, then $D\ge f(m)-f(C)\ge0$. Suppose that $t+(q\bmod b)\ge b$; then $D\ge f(m)-f(C)-1$ and $t\ge1$, so $m\in\N$. If $C<m$, then $f(C)\le f(m)-1$ and $D\ge0$. If $C=m$, then $D\ge-1$, and (E1) applies because $m\ge2b-1$: this is clear for $q\ge2$, and for $q=1$ we have $t=b-1$.
+
+\emph{Let $\delta\le q$,} and put $e=q-\delta\ge0$. By Lemma~\ref{lem:f}(b),
+\begin{equation}\label{eq:fC}
+f(C)\le f(b\delta-1-r)=f\bigl(b(\delta-1)+(b-1-r)\bigr)=(b-1)\delta-r .
+\end{equation}
+Also $f(m+\delta-1)=(b-1)q+(t+\delta-1)-\fl{(t+\delta-1)/b}$ and $f(q)=q-\fl{q/b}$. Hence
+\[D\ \ge\ (b-2)e+r+t-1+\fl{\frac qb}-\fl{\frac{t+\delta-1}b}.\]
+\begin{itemize}[nosep]
+\item If $e\ge1$, then $t+\delta-1\le q+b-3$, so the last floor is at most $\fl{q/b}+1$, and $D\ge(b-2)e+r+t-2\ge0$.
+\item If $e=0$ and $t\ge2$, then $t+\delta-1=q+t-1<q+b$, and in the same way $D\ge r+t-2\ge0$.
+\item If $e=0$ and $t=1$, the two floors are equal and $D\ge r\ge0$.
+\item If $e=0$ and $t=0$, then $D\ge r-1$. This suffices if $r\ge1$. If $r=0$, then $D\ge-1$ and $C=\min(bq-1,bq)=bq-1$. For $q\ge2$ we use (E1), and for $q=1$, where $\delta=1$, we use (E2).
+\end{itemize}
+
+\paragraph{Case 2b: $Z\le q$ and $(b-1)Z>C$.} Then $C<(b-1)q<m$, so $C=b\delta-r-1$ and $f(C)=(b-1)\delta-r$ as in \eqref{eq:fC}. From $C<(b-1)Z$ we get
+\begin{equation}\label{eq:2b}
+b\delta-r\le(b-1)Z\le(b-1)q .
+\end{equation}
+If $\delta\ge q+1$, the left side would be at least $b(q+1)-(b-1)>(b-1)q$; so $\delta\le q$. Put $e=q-\delta\ge0$. As $C/(b-1)<Z$, we have $w=\fl{C/(b-1)}\le q$. Now
+\[C-(b-1)(\delta-1)=\delta+b-2-r\ge0,\qquad C-(b-1)\delta=\delta-1-r,\]
+so $w\ge\delta-1$, and $w\ge\delta$ if $r\le\delta-1$. Further, $f(m+\delta-1)=(b-1)q+f(t+\delta-1)\ge(b-1)q+f(\delta-1)$ and $f(Z)\le f(q)$. Therefore
+\[D\ \ge\ (b-1)e+r-\bigl(f(q)-f(\delta-1)\bigr)-\bigl(f(q)-f(w)\bigr).\]
+By Lemma~\ref{lem:f}(a) the first bracket is at most $e+1$, and the second is at most $e+1$, and at most $e$ if $w\ge\delta$. So
+\[D\ge(b-3)e+r-2,\qquad\text{and}\qquad D\ge(b-3)e+r-1\ \text{ if }r\le\delta-1.\]
+\begin{itemize}[nosep]
+\item Let $e\ge1$. If $r=0$, the second bound applies and gives $D\ge0$. If $r\ge1$, the first bound gives $D\ge0$.
+\item Let $e=0$, so $\delta=q$. By \eqref{eq:2b}, $r\ge bq-(b-1)q=q$. If $q\ge2$, then $D\ge r-2\ge0$. If $q=1$, then $\delta=1$, $r\ge1$ and $D\ge-1$. For $t=0$ we use (E2). For $t\ge1$ we have $f(m+\delta-1)=f(b+t)=b-1+t$, while only $(b-1)q+f(\delta-1)=b-1$ was used; so $D\ge-1+t\ge0$.
+\end{itemize}
+This finishes Case~2.
+
+\section{Case 3}
+Let $Z>q$, $(b-1)Z>C$ and $bZ\le m+(b+1)q$. In particular $Z\in S$. Put
+\[c=C+1\le(b-1)Z,\qquad h=\max(0,\,bZ-z').\]
+As $z'>m\ge Z$, we have $h<(b-1)Z$. Let
+\[I_1=\N\cap\bigl[\max(c,h+1),\,(b-1)Z-1\bigr],\qquad I_2=\{z\in\N:\ h<(b-1)z<c\}.\]
+
+\begin{claim}\label{cl:A} $|T|-|S_1|\ge|I_1|+|I_2|$.\end{claim}
+\begin{proof}
+We use elements of $T$ of four types.
+\begin{itemize}[nosep]
+\item \emph{Small}: elements of $T$ in $[1,Z)$.
+\item \emph{Middle}: $bZ-u$ for all $u\in\N$ with $h<u<(b-1)Z$. These numbers are in $\N$, are larger than $Z$, and are smaller than $bZ-h\le z'$ if $h>0$, and smaller than $bZ\le z'$ if $h=0$. By \eqref{eq:gap} they are in $T$.
+\item \emph{Low}: $bZ-u$ for $u\in S_1$ with $u\le h$. If there is such a $u$, then $h>0$ and $z'=bZ-h\le bZ-u\le bZ-1\le n$. By (R1) these numbers are in $T$, and they lie in $[z',bZ-1]$.
+\item \emph{High}: $bz'-u$ for $u\in S_1$ with $u\ge c$. By \eqref{eq:high} they are in $T$ and larger than $z'$. They are also at least $bZ$, because
+\[bz'-m\ge b(m+1)-m=m+(b-2)m+b>m+(b+1)q\ge bZ,\]
+where we used $m\ge bq$ and $(b-2)b\ge b+1$.
+\end{itemize}
+So numbers of different types are different, and within one type different $u$ give different numbers.
+
+Define $\varphi:S_1\to T$ by $\varphi(u)=bZ-u$ if $u<(b-1)Z$ and $\varphi(u)=bz'-u$ if $u>(b-1)Z$. The value $u=(b-1)Z$ does not occur in $S_1$, by (R2). In the second case $u>(b-1)Z\ge c$. So the values are low, middle or high, and $\varphi$ is injective. We now find $|I_1|+|I_2|$ different elements of $T$ outside the image of $\varphi$.
+\begin{itemize}[nosep]
+\item For $u\in I_1$ we have $u\ge c$ and $h<u<(b-1)Z$. If $u\in S_1$, take the high element $bz'-u$; it is not in the image, since $u<(b-1)Z$. If $u\notin S_1$, take the middle element $bZ-u$; it is not in the image.
+\item For $z\in I_2$ let $u=(b-1)z\in\N$. Then $h<u<c\le(b-1)Z$, so $z<Z$. If $u\in S_1$, then $z\notin S$ by (R2), and we take the small element $z\in T$. If $u\notin S_1$, take the middle element $bZ-u$, which is not in the image.
+\end{itemize}
+The middle elements chosen in the two items are different, since $u\ge c$ in the first and $u<c$ in the second.
+\end{proof}
+
+\begin{claim}\label{cl:B} $|I_1|+|I_2|\ge f(q)$.\end{claim}
+Since $|Q|\le f(q)$, the two claims give \eqref{eq:star} and complete the proof of Lemma~\ref{lem:local}.
+
+\begin{proof}[Proof of Claim~\ref{cl:B}]
+\emph{(i) Let $c\le h$.} Then $h\ge1$ and $h=bZ-z'$, and $I_1$ is the set of elements of $\N$ among $(b-1)Z-1-h=z'-Z-1$ consecutive integers. From $bZ\le m+(b+1)q=(2b+1)q+t$ we get $Z\le2q+(q+t)/b$, so
+\[z'-Z-1\ \ge\ m-Z\ \ge\ bq+t-2q-\frac{q+t}b\ \ge\ \Bigl(b-2-\frac1b\Bigr)q\ \ge\ \tfrac74\,q>q .\]
+So there are at least $q+1$ integers, and $|I_1|\ge f(q)$ by Lemma~\ref{lem:f}(d).
+
+\emph{(ii) Let $c>h$.} Then $I_1=\N\cap[c,(b-1)Z-1]$. Let $L=(b-1)Z-c\ge0$ be the number of integers in this interval. If $L\ge q+1$, then $|I_1|\ge f(q)$ by Lemma~\ref{lem:f}(d). So let $L\le q$. Put
+\[\ell=\fl{\frac L{b-1}},\qquad h'=\fl{\frac h{b-1}},\qquad k=Z-q\ge1 .\]
+For an integer $z$ we have $(b-1)z>h$ if and only if $z\ge h'+1$, and $(b-1)z<c=(b-1)Z-L$ if and only if $Z-z>L/(b-1)$, that is, $z\le Z-1-\ell$. Therefore $I_2=\N\cap[h'+1,Z-1-\ell]$, and by Lemma~\ref{lem:f}(a)
+\begin{equation}\label{eq:I2}
+|I_2|\ge f(Z-1-\ell)-f(h')\ge f(q+k-1)-\ell-f(h') .
+\end{equation}
+(Here $\ell\le L\le q\le Z-1$.) For $I_1$ we claim
+\begin{equation}\label{eq:I1}
+|I_1|\ge\ell,\qquad\text{and}\qquad|I_1|\ge\ell+1\ \text{ if }L\ge2 .
+\end{equation}
+If $L<b-1$, then $\ell=0$, and two consecutive integers contain an element of $\N$. Let $L\ge b-1$. Then $L$ consecutive integers contain at most $(L+b-1)/b$ multiples of $b$, so $|I_1|\ge(b-1)(L-1)/b$. The difference
+\[\frac{(b-1)(L-1)}b-\frac L{b-1}-1\]
+increases with $L$, and at $L=b-1$ it equals $(b^2-5b+2)/b$, which is positive for $b\ge5$. For $b=4$ the difference is $\frac5{12}L-\frac74$, which is positive for $L\ge5$. For $b=4$ and $L=3$ or $4$ we have $\ell=1$, and $L$ consecutive integers contain at least $2$ elements of $\N$. This proves \eqref{eq:I1}.
+
+\emph{If $h'=0$,} then \eqref{eq:I2} gives $|I_2|\ge f(q)-\ell$, and we are done by \eqref{eq:I1}.
+
+\emph{Let $h'\ge1$.} Then $h>0$, and $h=bZ-z'=b(q+k)-(bq+t+\delta)=bk-t-\delta$. By definition $c=C+1$ is at most $m+1$ and at most $b\delta-r\le b\delta$. As $c=(b-1)(q+k)-L$, this gives
+\begin{align}
+(b-1)k&\le q+t+1+L,\tag{A}\label{eq:A}\\
+b\delta&\ge(b-1)(q+k)-L.\tag{B}\label{eq:B}
+\end{align}
+
+\emph{We have $h'\le k-1$.} Otherwise $h\ge(b-1)k$, so $k\ge t+\delta$. With \eqref{eq:B} and $L\le q$ we get $bk\ge bt+b\delta\ge bt+(b-2)q+(b-1)k$, so $k\ge bt+(b-2)q$. By \eqref{eq:A}, $(b-1)k\le2q+t+1$. Together, $(b^2-3b)q+(b^2-b-1)t\le1$, which is false because $b^2-3b\ge4$ and $q\ge1$.
+
+\emph{Let $h'\le k-2$.} The numbers $h'+1,\dots,q+k-1$ are at least $q+1$ consecutive integers. So $f(q+k-1)-f(h')\ge f(q)$ by Lemma~\ref{lem:f}(d), hence $|I_2|\ge f(q)-\ell$, and we are done by \eqref{eq:I1}.
+
+\emph{Let $h'=k-1$,} so $k\ge2$. By Lemma~\ref{lem:f}(c), $f(q+k-1)-f(k-1)=f(q)-\epsilon$ with $\epsilon\in\{0,1\}$, so $|I_2|\ge f(q)-\epsilon-\ell$. If $\epsilon=0$ or $L\ge2$, we are done by \eqref{eq:I1}. So suppose that $L\le1$, hence $\ell=0$, and that $\epsilon=1$, that is,
+\begin{equation}\label{eq:carry}
+(q\bmod b)+((k-1)\bmod b)\ge b .
+\end{equation}
+From $bk-t-\delta=h\ge(b-1)(k-1)$ we get $\delta\le k+b-1-t$. With \eqref{eq:B} and $L\le1$,
+\begin{equation}
+(b-1)q\le k+1+b(b-1-t).\tag{C}\label{eq:C}
+\end{equation}
+Multiply \eqref{eq:A}, with $L\le1$, by $b-1$ and insert \eqref{eq:C}:
+\[(b-1)^2k\le(b-1)q+(b-1)(t+2)\le k+1+b(b-1)+2(b-1)-t,\]
+that is, $(b^2-2b)k\le b^2+b-1-t$. If $k\ge3$, this gives $2b^2-7b+1\le0$, which is false for $b\ge4$. So $k=2$, and \eqref{eq:carry} says that $q\equiv b-1\pmod b$. By \eqref{eq:C}, $(b-1)q\le3+b(b-1)$, so $q\le b+1$ and hence $q=b-1$. Now \eqref{eq:C} reads $(b-1)^2\le3+b(b-1)-bt$, that is, $bt\le b+2$, so $t\le1$. Finally \eqref{eq:A} gives $2(b-1)\le b+t+L$, so $b\le2+t+L\le4$. Therefore $b=4$, $t=L=1$, $q=3$ and $Z=q+k=5$. In this one case $I_1$ consists of the elements of $\N$ in $[14,14]$, so $|I_1|=1$ and $|I_1|+|I_2|\ge1+f(q)-1=f(q)$.
+\end{proof}
+
+\section{The density statement}\label{sec:density}
+This section is not formalised in Lean. The argument is that of \cite[Section 7]{Codex}, written out.
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+Let $\kappa=\dfrac{1-b^{-1}}{1-b^{-3}}=\dfrac{b^2(b-1)}{b^3-1}=\dfrac{b^2}{b^2+b+1}$.
+
+\emph{The value of $\lambda_{0,\mathcal L_b}$.} For real $x\ge0$ we have $|f(\fl x)-(1-\frac1b)x|\le1$, because $(1-\frac1b)N\le f(N)\le(1-\frac1b)(N+1)$ for integers $N\ge0$. In \eqref{eq:count} only the terms with $b^{3i}\le n$ are non-zero; their number is $O(\log n)$. The sum of $(1-\frac1b)nb^{-3i}$ over the other $i$ is less than $2$. Hence
+\[r_b(n)=\Bigl(1-\frac1b\Bigr)n\sum_{i\ge0}b^{-3i}+O(\log n)=\kappa n+O(\log n),\]
+so $r_b(n)/n\to\kappa$ and $\lambda_{0,\mathcal L_b}=\kappa$.
+
+\emph{$\rho_{\mathcal L_b}\le\kappa$.} Let $B\subseteq[1,m]$ contain no solution of \eqref{eq:L} modulo $m$, and let $B'$ be the set of positive integers that are congruent modulo $m$ to an element of $B$. A solution of \eqref{eq:L} in $B'$ would reduce to a solution modulo $m$ in $B$. So $B'$ avoids $\mathcal L_b$, and $r_b(mN)\ge|B'\cap[1,mN]|=N|B|$ for each $N\ge1$. Dividing by $mN$ and letting $N\to\infty$ gives $|B|/m\le\kappa$.
+
+\emph{$\rho_{\mathcal L_b}\ge\kappa$.} Let $k\ge1$, $m=b^{3k}$ and $B=\{x\in[1,m]:v(x)\in\{0,3,\dots,3k-3\}\}$. Suppose $x,y,z\in B$ and $x+by-b^2z$ is divisible by $b^{3k}$. The numbers $x$, $by$, $b^2z$ have valuations $v(x)$, $v(y)+1$, $v(z)+2$. These are different modulo $3$, and the smallest of them, $j$ say, is at most $v(x)\le3k-3$. After division of $x+by-b^2z$ by $b^j$, two of the three terms are divisible by $b$, the third is not, and the sum is divisible by $b^{3k-j}$, hence by $b$. This is impossible. So $B$ contains no solution modulo $m$, and
+\[\rho_{\mathcal L_b}\ \ge\ \rho_m\ \ge\ \frac{|B|}m=\frac1m\sum_{i=0}^{k-1}f(b^{3k-3i})=\Bigl(1-\frac1b\Bigr)\sum_{i=0}^{k-1}b^{-3i}\ \longrightarrow\ \kappa\qquad(k\to\infty).\qedhere\]
+\end{proof}
+
+\section{What Lean proves}
+The file \nolinkurl{lean/NotFirst/Hegarty.lean} in the accompanying repository compiles with Lean 4.38.0-rc2 and Mathlib \cite{mathlib} commit \lean{0d82bbd2}. It contains no \lean{sorry}, and its main theorem depends only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. We recompiled it for this paper. The main statement is
+\begin{verbatim}
+theorem hegarty {b : N} (hb : 4 <= b) (n : N) :
+  Avoids b ((Icc 1 n).filter (. in A b) : Finset N) /\
+  forall S <= Icc 1 n, Avoids b (S : Set N) ->
+    S.card <= ((Icc 1 n).filter (. in A b)).card
+\end{verbatim}
+(symbols transcribed to ASCII; \lean{S <= Icc 1 n} is the subset relation). Here \lean{Avoids b S} says that $x+by\ne b^2z$ for all $x,y,z\in S$, with repetitions allowed, and \lean{A b} is $\{ub^{3i}:u>0,\ b\nmid u\}$. All names are in the namespace \lean{Hegarty}; the file writes $b=p+1$ with $p\ge3$.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5cm}@{}}
+\toprule
+Result & Lean name & Status\\ \midrule
+Theorem~\ref{thm:main} & \lean{hegarty} & in full, for all $b\ge4$ and all $n$\\
+Lemma~\ref{lem:avoid} & \lean{A_avoids} & in full (there for all $b\ge1$)\\
+Lemma~\ref{lem:f} & \lean{f_mono}, \lean{f_lip}, \lean{f_mul_add}, \lean{f_small}, \lean{f_add}, \lean{factF} & in full\\
+Lemma~\ref{lem:local} & \lean{local_lemma} & in full\\
+Inequality \eqref{eq:star} & \lean{core} & in full, from (R1), (R3), (R4) as hypotheses, which \lean{local_lemma} supplies\\
+Counting in Cases 2 and 3 & \lean{master} & one common counting lemma\\
+Inequalities of Case 2; of Case 3 & \lean{num2}; \lean{num3}, \lean{elim_k} & in full\\
+Theorem~\ref{thm:density} & --- & not at all\\
+$b=2$ and $b=3$ & --- & not at all; Hegarty's Theorem 2.8\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean proof follows Sections 3--5, with two differences in form: it passes from the lemma to the theorem by induction on $n$, not by a sum, and it organises the counting of Case~3 differently. A second file, \nolinkurl{lean/NotFirst/HegartyBridge.lean}, written by a separate session of the same AI, restates the theorem from the definitions in \cite{H}, with the equation over the integers and the maximum as the greatest element of the set of possible sizes, and derives this form (\lean{conj_2_7}) from \lean{hegarty}. It depends on the same three axioms.
+
+\section{Checks by computer}
+None of these is part of the proof. The programs are in the folder \nolinkurl{not-first/hegarty} of the accompanying repository.
+\begin{itemize}[nosep]
+\item \nolinkurl{code/check_heg.py} tests the numerical inequalities of Cases 1--3 for $b=4,5,6$ and all parameters with $q\le12$, and the counting statements on random maximal avoiding sets.
+\item \nolinkurl{check/exact.py}, written by a separate session of the same AI, computes $r_b(n)$ exactly with a constraint solver. The value was $|A_b\cap[1,n]|$ in all cases solved: every $n$ up to $101$, $106$, $121$, $128$, $135$ for $b=2,3,4,5,6$, and $n=1,4,7,\dots,172$ for $b=7$.
+\end{itemize}
+
+\section{How earlier work was searched for, and limits}
+\paragraph{Search.} The preprint \cite{Codex} was found by a web search made to check this result. We also went through the works that OpenAlex lists as citing \cite{H}. Those that could be read, among them \cite{HT}, cite it for other results or in passing. Hancock's thesis (2019) and a recent Zenodo item on the equation $x+y=kz$ over the reals could not be read. We found no other proof of the conjecture for $b\ge4$ and no other formalisation, but \cite{Codex} itself is absent from that list, so such searches miss work of this kind.
+
+\paragraph{How the earlier proof was compared.} We read the PDF of \cite{Codex} in full. A separate session of the same AI read the proof of its Lemma~3 and found no error. It repeated the finite computation with its own program, written from the text, and obtained the same three counts of cases that the preprint reports. Its further results were not checked.
+
+\paragraph{Limits.} The paper \cite{H} was read through a text-extraction tool. The quotation of Conjecture~2.7 and the definitions of $A_b$, $\lambda_0$ and $\rho$ should be compared with the published PDF. Theorem~2.8 of \cite{H} was not re-proved. Several steps above use $b\ge4$, and the method does not cover $b=3$.
+
+\begin{thebibliography}{9}\small
+\bibitem{H} P. Hegarty, Extremal subsets of $\{1,\dots,n\}$ avoiding solutions to linear equations in three variables, \emph{Electron. J. Combin.} \textbf{14} (2007), \#R74, \url{https://doi.org/10.37236/992}; \url{https://arxiv.org/abs/0706.2782}. Source of the conjecture and of the cases $b=2,3$.
+\bibitem{Codex} OpenAI Codex (GPT-6), communicated by L. M\"uller, Hegarty's conjecture on sets avoiding $x+by=b^2z$, preprint iis:2612.01529, 15 December 2026, \url{https://isitsolved.com/journal/fbe6320646de}. The earlier proof. Read in the copy at \url{https://github.com/isitsolved/journal}.
+\bibitem{HT} R. Hancock and A. Treglown, On solution-free sets of integers, \emph{European J. Combin.} \textbf{66} (2017), 110--128, \url{https://doi.org/10.1016/j.ejc.2017.06.018}; \url{https://arxiv.org/abs/1607.08399}. Cites \cite{H}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381, \url{https://doi.org/10.1145/3372885.3373824}. The library used by the Lean files.
+\end{thebibliography}
+\end{document}

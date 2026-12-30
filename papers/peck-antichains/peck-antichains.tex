@@ -1,0 +1,132 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\path{#1}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic). The examples were checked by
+program, and the proof and the text were read once more by a separate session of the same AI. No human mathematician has reviewed them. Nothing here is checked by a proof assistant.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\title{Antichain polynomials of Peck posets:\\ distributive counterexamples to a conjecture already disproved}
+\begin{document}
+\maketitle
+\begin{abstract}
+Conjecture~C of J.~Ding and C.-P.~Dong (arXiv:1905.06692) says that the antichain polynomial of a connected finite Peck poset is log-concave, hence unimodal. It is known to be
+false: X.~Chen, Y.~Dong and S.~Tang (\href{https://arxiv.org/abs/2609.28983}{arXiv:2609.28983}, 24 September 2026, Section~5) gave infinitely many Peck posets whose antichain polynomials are not unimodal. This note uses the
+same idea, adding chains at the bottom and top of a poset, and adds little: we record that the conjecture also fails for finite distributive lattices, with examples on 42 elements (not log-concave)
+and 56 elements (not unimodal), and that log-concavity already fails for a member of their family with 10 elements.
+\end{abstract}
+\aistatement
+
+\section{The conjecture and the earlier disproof}
+
+Posets are finite. For a poset $Q$ let $\mathcal N_Q(x)=\sum_A x^{|A|}$, where $A$ runs over all antichains of $Q$, the empty one included. A poset is \emph{graded} if all its maximal
+chains have the same length; its elements of rank $i$ form the \emph{$i$-th rank}. A graded poset is \emph{strongly Sperner} if for every $k\ge1$ no union of $k$ antichains is larger than the union of
+the $k$ largest ranks. It is \emph{Peck} if it is strongly Sperner, rank symmetric and rank unimodal.
+
+\begin{conjecture}[{Ding and Dong \cite[Conjecture C]{dd}}]
+``Let $Q$ be a connected finite Peck poset. The polynomial $\mathcal N_Q(x)$ is log-concave (hence unimodal).''
+\end{conjecture}
+
+Write $\oplus$ for the ordinal sum (everything in the first poset below everything in the second), $[r]$ for a chain with $r$ elements and $A_s$ for an antichain with $s$ elements.
+Chen, Dong and Tang prove in \cite[Proposition 5.2]{cdt}: for all $r,s\ge1$ the poset $P_{r,s}=[r]\oplus A_s\oplus[r]$ is a connected Peck poset with
+\begin{equation}\label{eq:prs}\mathcal N_{P_{r,s}}(x)=(1+x)^s+2rx,\end{equation}
+and this polynomial is not unimodal if $s\ge6$ and $r>s(s-3)/4$. The smallest case of this is $P_{5,6}$, with 16 elements and antichain polynomial
+$1+16x+15x^2+20x^3+15x^4+6x^5+x^6$. This settles the conjecture. The credit for the disproof is theirs. Their proof of the Peck property uses the
+normalized matching property.
+
+\paragraph{What this note adds.} Theorem~\ref{thm} replaces $A_s$ by other posets, in particular by Boolean lattices, which gives distributive lattices. In the part of
+\cite{cdt} about this conjecture that we could read we saw no mention of distributive lattices, nor of the failure of log-concavity alone. Both are short steps from their proposition.
+
+\section{Adding chains to a poset with a symmetric chain decomposition}
+
+Let $P$ be a graded poset whose maximal chains have $n+1$ elements. A \emph{symmetric chain decomposition} of $P$ is a partition of $P$ into chains, each of which meets exactly the ranks $i,i+1,\dots,n-i$
+for some $i\le n/2$, once each. For $t\ge1$ put $P[t]=[t]\oplus P\oplus[t]$. So $P_{r,s}=A_s[r]$.
+
+\begin{theorem}\label{thm}
+Let $P$ be a nonempty graded poset with a symmetric chain decomposition in which some chain meets every rank, and let $t\ge1$. Then $P[t]$ is a connected Peck poset and
+$\mathcal N_{P[t]}(x)=\mathcal N_P(x)+2tx$. If $P$ is a distributive lattice, so is $P[t]$.
+\end{theorem}
+\begin{proof}
+The new elements are comparable to all elements, so the only antichains that contain one are the $2t$ singletons. This gives the polynomial, and connectedness. The poset $P[t]$ is graded, with
+rank sizes $1,\dots,1,w_0,\dots,w_n,1,\dots,1$ ($t$ ones on each side), where $w_i$ are those of $P$. A symmetric chain decomposition gives $w_i=w_{n-i}$, and
+$w_{i}\le w_{i+1}$ for $i<n/2$. As $w_i\ge1$, the ranks of $P[t]$ are symmetric and unimodal.
+
+Let $C_1,\dots,C_m$ be the chains of the decomposition, where $C_1$ meets every rank. An antichain meets a chain in at most one element, so a union of $k$ antichains of $P[t]$ meets a chain $C$ in at most
+$\min(k,|C|)$ elements. Let $C_1'$ be $C_1$ with the $2t$ new elements; it is a chain. Then $C_1',C_2,\dots,C_m$ partition $P[t]$, and every union of $k$ antichains has at most
+\[u_k=\min(k,n+1+2t)+\sum_{j\ge2}\min(k,|C_j|)\]
+elements. We show that the $k$ largest ranks reach this number. Let $k\le n+1$, and take the $k$ consecutive ranks of $P$ that are placed most centrally: the ranks $a,\dots,a+k-1$ with
+$a=\lfloor(n+1-k)/2\rfloor$. A chain $C_j$ occupies the ranks $i,\dots,n-i$, an interval with the same centre. If $|C_j|\ge k$ then this interval contains the chosen ranks, since $i\le(n+1-k)/2$ gives $i\le a$, and
+$n-i\ge n-a\ge a+k-1$. If $|C_j|<k$ then the chosen ranks contain it, since $i>(n+1-k)/2$ gives $i\ge a+1$, and $n-i\le n-a-1\le a+k-1$. So the chosen ranks meet each $C_j$ in exactly
+$\min(k,|C_j|)$ elements, and their total size is $u_k$, since $\min(k,|C_1|)=k$. Let $n+1<k\le n+1+2t$. All ranks of $P$ and $k-n-1$ of the new ranks have total size $|P|+k-n-1=u_k$. For larger $k$ all of $P[t]$
+is a union of $k$ antichains. Since the $k$ largest ranks are at least as large as the ranks we chose, and no larger than $u_k$, $P[t]$ is strongly Sperner.
+
+Let $P$ be a distributive lattice. By Birkhoff's theorem $P$ is the lattice $J(Q)$ of order ideals of a finite poset $Q$. The order ideals of $[t]\oplus Q\oplus[t]$ are the $t$ ideals with fewer
+than $t$ elements, the ideals $[t]\cup I$ with $I\in J(Q)$, and the $t$ larger ones. So $J([t]\oplus Q\oplus[t])\cong[t]\oplus J(Q)\oplus[t]=P[t]$, and this is a distributive lattice.
+\end{proof}
+
+Write $\mathcal N_P(x)=\sum a_ix^i$. In $P[t]$ only $a_1$ changes, to $a_1+2t$. So if $a_3>0$, then $P[t]$ fails $a_2^2\ge a_1a_3$ for all large $t$; if moreover $a_3>a_2$, then $P[t]$ is not unimodal for
+all large $t$.
+
+\section{Examples}
+
+\paragraph{Antichains.} For $P=A_s$ the theorem gives $P_{r,s}$ and \eqref{eq:prs}. For $s=4$, $r=3$ the poset has 10 elements, ranks $1,1,1,4,1,1,1$, and
+\[\mathcal N(x)=1+10x+6x^2+4x^3+x^4,\qquad 6^2=36<40=10\cdot4 .\]
+So it is not log-concave, although it is unimodal. No $P_{r,s}$ with fewer elements fails to be log-concave: failure at $x^2$ means $\binom s2^2<(s+2r)\binom s3$, that is, $s+2r>\frac{3s(s-1)}{2(s-2)}$ with $s\ge3$. The right-hand
+side is $9$ for $s=3$ and $s=4$, and at least $10$ for $s\ge5$. At other places the coefficients are binomial coefficients, or $a_0a_2\le a_1^2$, and nothing fails. We do not know whether a Peck poset outside this
+family with fewer than 10 elements fails.
+
+\paragraph{Boolean lattices.} The Boolean lattice $B_n$ is distributive. For $n=3,4$, a symmetric chain decomposition is
+\begin{align*}
+B_3:&\quad \emptyset,1,12,123;\quad 2,23;\quad 3,13;\\
+B_4:&\quad \emptyset,1,12,123,1234;\quad 2,23,234;\quad 3,34,134;\quad 4,14,124;\quad 13;\quad 24,
+\end{align*}
+where $134$ means $\{1,3,4\}$. The antichain polynomials are $1+8x+9x^2+2x^3$ and $1+16x+55x^2+64x^3+25x^4+6x^5+x^6$.
+
+\begin{corollary}
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $B_3[17]$ is a distributive lattice and a connected Peck poset with 42 elements. Its antichain polynomial $1+42x+9x^2+2x^3$ is not log-concave: $81<84$.
+\item $B_4[20]$ is a distributive lattice and a connected Peck poset with 56 elements. Its antichain polynomial $1+56x+55x^2+64x^3+25x^4+6x^5+x^6$ is not unimodal: $56>55<64$.
+\end{enumerate}
+\end{corollary}
+
+The numbers $17$ and $20$ are the least possible for these two constructions: $B_3[16]$ gives $81\ge80$, and $B_4[19]$ gives $54\le55$. (For $B_4$, log-concavity fails from $t=16$ on, with 48 elements.) We do not claim that these are the smallest distributive
+examples.
+
+\section{Computer checks, sources and limits}
+
+The program \lean{papers/peck-antichains/code/check_peck.py} builds $P_{2,4}$, $P_{3,4}$, $P_{4,6}$, $P_{5,6}$, $B_3[16]$, $B_3[17]$ and $B_4[t]$ for $t=15,16,19,20$ from their cover relations and checks: gradedness; symmetric and unimodal
+ranks; that the chains above partition the poset; that for every $k$ the $k$ largest ranks have size $\sum_C\min(k,|C|)$; the antichain polynomial, by a recursion over all elements; and, for the $B_n[t]$, all joins,
+meets and the distributive law for all triples. All statements about these posets above were confirmed. An older program, \lean{not-first/peck-posets/code/check.py}, computes for four of them the largest union of $k$
+antichains by a matching algorithm, for all $k$ on the 10- and 16-element posets and for $k\le7$ on the two lattices of the corollary, with the same outcome. The session that read this note wrote its own program, \lean{papers/peck-antichains/check/peck.py}. It confirmed the Peck property of $P_{3,4}$ and $P_{5,6}$
+by running through all subsets, the polynomials and inequalities of all examples, the distributive law for the two lattices of the corollary, and, by counting antichains in all $P_{r,s}$ with at most 17 elements, that 10 and 16
+are the least sizes in the family. Nothing here is proved in Lean. The
+file paths are those of the repository \url{https://github.com/ajshedivy/math-problems}.
+
+The text of \cite{dd} and \cite{cdt} was read through a program that extracts text from the PDF files, and it was cut off inside an appendix of \cite{cdt}; a reader should compare the quoted conjecture and
+Proposition~5.2 with the PDF files. The examples say nothing about the products $[k]\times P$ with $P$ minuscule, for which Ding and Dong collected evidence. Chen, Dong and Tang study those products and
+prove further results, among them a conjecture of Ding and Dong on $\gamma$-positivity.
+
+\begin{thebibliography}{9}
+\bibitem{dd} J.~Ding and C.-P.~Dong, \emph{Antichain generating polynomials of posets}, arXiv:1905.06692v1, 16 May 2019. \url{https://arxiv.org/abs/1905.06692}. Source of the conjecture and the definitions.
+\bibitem{cdt} X.~Chen, Y.~Dong and S.~Tang, \emph{Antichain polynomials of products of chains and minuscule posets}, arXiv:2609.28983v1, 24 September 2026. \url{https://arxiv.org/abs/2609.28983}. The earlier disproof (Section~5, Proposition~5.2).
+\end{thebibliography}
+\end{document}

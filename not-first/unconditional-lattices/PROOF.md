@@ -1,5 +1,7 @@
 # Question 7.2 of R. Sanyal, "Unconditional Lattices" (arXiv:2612.45590v1, 28 Dec 2026): answer NO for every d >= 4
 
+**Scope.** This reads the question for given involutions. Whether some other choice of automorphisms always works is not settled here. Others published the answer for d = 4 first; see [../README.md](../README.md).
+
 Quoted: "Question 7.2. Let L be an unconditional lattice of rank d+1 that is Cohen-Macaulay over some field.
 Does every nonempty subset of [d] occur as the support of an element of L?"  (The paper proves yes for d <= 3.)
 

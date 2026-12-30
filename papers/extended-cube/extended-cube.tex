@@ -1,0 +1,147 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. No human mathematician has reviewed them. The Lean proofs described below are
+checked by the Lean kernel, but whether the Lean statements say what the published statements say was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\Z}{\mathbb{Z}}\DeclareMathOperator{\lcm}{lcm}
+\setlist{itemsep=2pt,topsep=3pt}
+\hypersetup{pdftitle={The independence number of the extended cube}}
+\title{The independence number of the extended cube}
+\begin{document}
+\maketitle
+\begin{abstract}
+The extended cube $EC(n)$ has as vertices the words of length $n$ over $\{0,1,\infty\}$ other than $\infty^n$; two words are adjacent if there is exactly one coordinate in which one of them has $0$ and the other has $1$. We prove that its independence number is $2^n-1$ and that every independent set of this size is support-dominated by a full-rank vertex. Both statements were conjectured by Gao, McKay, Naserasr and Stevens (2016), who verified them for $n\le5$. The proof is a short induction. Both statements are also proved in Lean~4.
+\end{abstract}
+\aistatement
+
+\section{Introduction}
+Gao, McKay, Naserasr and Stevens~\cite{GMNS} introduced the extended cube in their study of partitions of the edges of a graph into complete bipartite graphs. They conjectured the value of its independence number and the structure of the largest independent sets, and noted a consequence for its chromatic number. Section~2 quotes the conjecture and states our result, which confirms both parts. Section~3 gives the proof: we add the word $\infty^n$, which is adjacent to nothing, and slice a set of words by the last letter. The later sections say what was checked by machine, and what we know of related work.
+
+The result is small. It settles a stated conjecture and a listed problem, but by an induction of one page.
+
+\section{The published statement}
+Let $M=\{0,1,\infty\}$. Gao, McKay, Naserasr and Stevens~\cite{GMNS} define the \emph{extended cube} $EC(n)$ as the graph whose vertices are the words in $M^n$ other than $\infty^n=(\infty,\dots,\infty)$. The Hamming distance is extended by letting the distance between $\infty$ and anything be $0$, and two vertices are adjacent when their distance is exactly $1$. In other words, say that $x,y\in M^n$ \emph{clash} in coordinate $i$ if $\{x_i,y_i\}=\{0,1\}$; then $x$ and $y$ are adjacent if and only if they clash in exactly one coordinate. A vertex with no coordinate $\infty$ is a \emph{full-rank vertex}, and $x$ is \emph{support-dominated} by $y$ if $x_i=0$ implies $y_i=0$ and $x_i=1$ implies $y_i=1$.
+
+In Section~3 of~\cite{GMNS} we read (exponents restored):
+\begin{quote}
+``We conjecture that the independence number of $EC(N)$, $\alpha(EC(N))$, is $2^n-1$ and that each independent set of size $2^n-1$ is support-dominated by a full-rank vertex.''
+\end{quote}
+The authors verified this for $n\le5$. Problem~7.2 repeats the first part: ``What is $\alpha(EC(n))$?'', followed by ``We believe that it is $2^n-1$.''
+
+\begin{theorem}\label{thm:cube}
+For every $n\ge1$ we have $\alpha(EC(n))=2^n-1$. The independent sets of size $2^n-1$ are exactly the $2^n$ sets $D(y)\setminus\{\infty^n\}$ with $y\in\{0,1\}^n$, where $D(y)=\{x\in M^n: x_i\in\{y_i,\infty\}\text{ for all }i\}$. In particular each of them is support-dominated by a full-rank vertex.
+\end{theorem}
+
+\section{Proof}
+Call $F\subseteq M^n$ \emph{good} if no two members of $F$ clash in exactly one coordinate. We allow $n=0$, where $M^0$ consists of the empty word, and we allow $\infty^n\in F$.
+
+For $n\ge1$ and $c\in M$ put $F_c=\{u\in M^{n-1}:uc\in F\}$, where $uc$ is the word $u$ followed by $c$. Then $|F|=|F_0|+|F_1|+|F_\infty|$. Put
+\[A=F_0\cup F_\infty,\qquad B=F_1\cup F_\infty .\]
+
+\begin{lemma}\label{lem:slice}
+Let $n\ge1$ and let $F\subseteq M^n$ be good. Then
+\begin{enumerate}[label=(\alph*)]
+\item $A$ and $B$ are good subsets of $M^{n-1}$;
+\item $F_0\cap F_1=\emptyset$;
+\item $|A|+|B|=|F|+|F_\infty\setminus(F_0\cup F_1)|$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Two members $u,v$ of $A$ are obtained by deleting the last letter of two members of $F$ whose last letters lie in $\{0,\infty\}$. These last letters do not clash, so $u$ and $v$ clash in as many coordinates as the two members of $F$, and this number is not $1$. The same argument applies to $B$.
+
+(b) If $u\in F_0\cap F_1$, then $u0$ and $u1$ are members of $F$ that clash in exactly one coordinate.
+
+(c) By inclusion and exclusion,
+$|A|+|B|=|F_0|+|F_1|+2|F_\infty|-|F_0\cap F_\infty|-|F_1\cap F_\infty|$. By (b) the sets $F_0\cap F_\infty$ and $F_1\cap F_\infty$ are disjoint, and their union is $F_\infty\cap(F_0\cup F_1)$. Hence the right-hand side is $|F|+|F_\infty|-|F_\infty\cap(F_0\cup F_1)|$.
+\end{proof}
+
+\begin{proposition}\label{prop:good}
+If $F\subseteq M^n$ is good, then $|F|\le2^n$. If $|F|=2^n$, then $F=D(y)$ for some $y\in\{0,1\}^n$.
+\end{proposition}
+\begin{proof}
+We use induction on $n$. For $n=0$ both statements are clear, since $M^0=D(y)$ for the empty word $y$. Let $n\ge1$. By Lemma~\ref{lem:slice} and the induction hypothesis,
+\[|F|\le|A|+|B|\le2^{n-1}+2^{n-1}=2^n .\]
+Suppose that $|F|=2^n$. Then equality holds throughout, so $|A|=|B|=2^{n-1}$ and $F_\infty\subseteq F_0\cup F_1$. By induction $A=D(y')$ and $B=D(z')$ for some $y',z'\in\{0,1\}^{n-1}$. In particular the word $w=\infty^{n-1}$ lies in both $A$ and $B$. If $w\notin F_\infty$, then $w\in F_0\cap F_1$, contrary to Lemma~\ref{lem:slice}(b). So $w\in F_\infty\subseteq F_0\cup F_1$. By the symmetry between the letters $0$ and $1$ we may assume that $w\in F_0$. If there were some $u\in F_1$, then $w0$ and $u1$ would be members of $F$ that clash in the last coordinate and in no other, which is impossible. Hence $F_1=\emptyset$. Now $F_\infty=B$ has $2^{n-1}$ elements and is contained in $F_0$, while $F_0\subseteq A$ has at most $2^{n-1}$ elements. Therefore $F_0=F_\infty=A=D(y')$, and $F=D(y'0)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cube}]
+The word $\infty^n$ clashes with no word. So if $S$ is an independent set of $EC(n)$, then $S\cup\{\infty^n\}$ is good, and $|S|+1\le2^n$ by Proposition~\ref{prop:good}. If $|S|=2^n-1$, the proposition gives $S\cup\{\infty^n\}=D(y)$ for some $y\in\{0,1\}^n$. Conversely, no two members of $D(y)$ clash anywhere, so $D(y)\setminus\{\infty^n\}$ is an independent set, of size $2^n-1$. Different $y$ give different sets, because $y$ is the only full-rank word in $D(y)$.
+\end{proof}
+
+\begin{corollary}
+$\chi(EC(n))\ge\dfrac{3^n-1}{2^n-1}>\left(\dfrac32\right)^n$ for all $n\ge1$.
+\end{corollary}
+\begin{proof}
+The graph has $3^n-1$ vertices, and $\chi\ge|V|/\alpha$. The second inequality is equivalent to $2^n(3^n-1)>3^n(2^n-1)$, that is, to $3^n>2^n$.
+\end{proof}
+The paper~\cite{GMNS} states the bound $\chi(EC(n))>(3/2)^n$ as a consequence of the conjecture.
+
+\begin{remark}\label{rem:cnf}
+Reading a word in $M^n$ as a clause in $n$ Boolean variables ($1$: the variable occurs positively, $0$: negatively, $\infty$: not at all), Theorem~\ref{thm:cube} says that a set of non-empty clauses in which no two clash in exactly one variable has at most $2^n-1$ members, with equality only for the set of all non-empty clauses falsified by one fixed assignment. (For the set $D(y)\setminus\{\infty^n\}$ this assignment is the complement of $y$.) It is known that every such set is satisfiable~\cite[Proposition~1]{Scheder}; the source, as far as we could read it, does not state a bound on the number of clauses. The bound is easy enough that it may exist elsewhere in this language.
+\end{remark}
+
+\section{Lean and other checks}
+The Lean file is \nolinkurl{lean/ExtendedCube/EC.lean} in the repository \url{https://github.com/ajshedivy/math-problems}, written for Lean 4.38.0-rc2 and Mathlib commit \texttt{0d82bbd2}. (The Lean used is commit \texttt{f0762daa} of its repository, which carries the tag \texttt{v4.38.0-rc2}; the command \texttt{lean -{}-version} prints 4.38.0 for it.) It contains no \texttt{sorry}, and both theorems in Table~\ref{tab:lean} use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It was also compiled in a clean setup by a separate session of the same AI, with Lean 4.38.0-rc2 and the Mathlib tag for that version.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{6.2cm}p{1.8cm}p{6.2cm}@{}}\toprule
+Result & Lean & Theorem\\\midrule
+Theorem~\ref{thm:cube}, independence number & in full & \lean{ExtendedCube.independence_number}\\
+Theorem~\ref{thm:cube}, sets of maximum size are support-dominated by a full-rank vertex & in full & \lean{ExtendedCube.indep_eq}\\
+Theorem~\ref{thm:cube}, exact list of these sets & in part & \lean{ExtendedCube.good_eq}, for good sets of size $2^n$ (Proposition~\ref{prop:good})\\
+Lower bound for $\chi(EC(n))$ & not at all & \\\bottomrule
+\end{tabular}
+\caption{What is proved in Lean.}\label{tab:lean}
+\end{table}
+
+In \lean{EC.lean} a word is a function from \lean{Fin n} to \lean{Option Bool}, with \lean{none} for $\infty$. The predicate \lean{Indep S} says that the all-\lean{none} word is not in $S$ and that no two members of $S$ are at distance exactly $1$. The theorem \lean{independence_number} says that $2^n-1$ is the greatest cardinality of such a set, for every natural number $n$. The theorem \lean{indep_eq} says that a set of that cardinality is support-dominated by one word without \lean{none}. The exact description of the extremal sets is the lemma \lean{good_eq}. A separate session of the same AI restated the conjecture with Mathlib's own type of simple graphs and its independence number and derived it from these theorems (\lean{ECBridge.lean} in \nolinkurl{lean/ExtendedCube}: \lean{part1}, \lean{part2}).
+
+Independently of the proof, a SAT solver confirmed for $n=1,\dots,4$ that the maximum is $2^n-1$ and that the maximum independent sets are exactly the $2^n$ sets of Theorem~\ref{thm:cube}.
+
+\section{Related work}
+The graph $EC(n)$ was introduced in~\cite{GMNS} in connection with biclique partitions and the former Alon--Saks--Seymour conjecture. We found no earlier answer to the question on $\alpha(EC(n))$. The search for earlier work covered the web, arXiv, OpenAlex, GitHub and several public collections of machine-generated mathematics. MathSciNet, zbMATH and Google Scholar were not searched, so finding nothing is weak evidence. Remark~\ref{rem:cnf} names one other language in which the bound may be known. OpenAlex listed three works citing~\cite{GMNS}. Two of them, by Fox~\cite{Fox} and Pabbaraju~\cite{Pab}, cite it for its result on small cases of the Alon--Saks--Seymour problem; the last part of~\cite{Pab} was not read. The third concerns temporal graphs, and its journal version was not read.
+
+\section{Limits}
+\begin{itemize}
+\item No human mathematician has reviewed the proof.
+\item The source~\cite{GMNS} was read through tools that return extracted text or short quotations, not page images, and exponents lost in extraction were restored from the context. A human reader should compare the definition of $EC(n)$, the conjecture in Section~3 and Problem~7.2 with the published PDF.
+\item We do not determine $\chi(EC(n))$; only the lower bound that follows from $\alpha(EC(n))$ is given.
+\item Priority is not established.
+\end{itemize}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\newcommand{\note}[1]{\ \emph{[#1]}}
+
+\bibitem{Fox} J.~Fox, \emph{A note on the Alon--Saks--Seymour problem}, arXiv:2605.28915 (2026). \note{Cites \cite{GMNS}.}
+
+\bibitem{GMNS} Z.~Gao, B.~D. McKay, R.~Naserasr, B.~Stevens, \emph{Bipartite edge partitions and the former Alon--Saks--Seymour conjecture}, Australas. J. Combin. 66(2) (2016), 211--228, \url{https://ajc.maths.uq.edu.au/pdf/66/ajc_v66_p211.pdf}. \note{Source of the conjecture on $EC(n)$ and of Problem 7.2.}
+
+\bibitem{Pab} C.~Pabbaraju, \emph{Optimal unambiguous DNFs and Alon--Saks--Seymour}, arXiv:2608.02533 (2026). \note{Cites \cite{GMNS}.}
+
+\bibitem{Scheder} D.~Scheder, \emph{Trivial, tractable, hard. A not so sudden complexity jump in neighborhood restricted CNF formulas}, Algorithms and Computation (ISAAC 2013), Lecture Notes in Computer Science 8283, Springer, 2013, \url{https://doi.org/10.1007/978-3-642-45030-3_24}; author's copy: \url{https://basics.sjtu.edu.cn/~dominik/publications/2013-ISAAC-one-conflicts.pdf}. \note{Proposition 1: formulas without $1$-conflicts are satisfiable.}
+
+\end{thebibliography}
+\end{document}
