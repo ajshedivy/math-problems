@@ -17,6 +17,8 @@ LEAN_NUM_THREADS=1 lake build Lottery649   # no Mathlib; about 6 GB of memory pe
 
 You can also build one folder at a time, for example `lake build LinearTuran`. Each main file ends with `#print axioms`, so the build output shows what the theorems depend on.
 
+Every folder was built in this layout on 30 December 2026 with Lean 4.38.0-rc2, on a 4-core machine with 15 GB of memory. There were no errors, and the axioms were as described below. Mathlib was compiled from source there, so the `cache get` line itself is untested.
+
 ## What each folder proves
 
 "Full" means the file proves the answer to the published statement as we read it. Every proof is free of `sorry`. Unless the table says otherwise, the only axioms are Lean's three standard ones: `propext`, `Classical.choice` and `Quot.sound`.

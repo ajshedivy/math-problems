@@ -30,7 +30,7 @@ lemma drop [IsAlgClosed ℂ] (p : ℂ[X]) (n : ℕ) (hn : p.natDegree ≤ n) (c 
       q ^ (Multiset.card s) * ‖(s.map fun a => z0 - a).prod‖ ≤ ‖(s.map fun a => z1 - a).prod‖ := by
     intro s
     induction s using Multiset.induction_on with
-    | empty => simp
+    | zero => simp
     | cons a s ih =>
       intro hs
       have h1 := ih (fun z hz => hs z (Multiset.mem_cons_of_mem hz))
