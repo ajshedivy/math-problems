@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic).
+The proofs were rebuilt from shorter notes by the session of that AI that wrote this paper, and read once more by a separate session of the same AI, which also rebuilt both examples from the text with its own program.
+No human mathematician has reviewed them. The Lean proof described below is checked by the Lean kernel, but whether the Lean
+statement says what the published statement says was also judged by AI.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\tr}{^{\mathsf T}}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\rank}{rank}
+\hypersetup{pdftitle={A 4-differential poset whose up map has torsion in its cokernel}}
+\title{\texorpdfstring{A $4$-differential poset}{A 4-differential poset} whose up map has torsion in its cokernel:\\ a counterexample with smaller parameter to two conjectures\\ of Miller and Reiner, already refuted by Chen}
+\begin{document}
+\maketitle
+\begin{abstract}
+Miller and Reiner (2009) conjectured that in every $r$-differential poset the matrices $DU_n+tI$ have a Smith form over $\Z[t]$ (Conjecture~1.1) and that the cokernels of the up maps $U_n$ are free (Conjecture~2.4). Both are known to be false: S.~Chen refuted them in a preprint of 22 October 2026 (\url{https://doi.org/10.5281/zenodo.23573381}), and the repository \url{https://github.com/GrapeJuice429/differential-posets} (19 December 2026) proves much more, in Lean as well, among other things that $r=8$ is the least parameter for torsion in $\coker U_2$. We add an example with $r=4$, in which $\coker U_3$ has an element of order~$2$ and $DU_4+tI$ has no Smith form over $\Z[t]$. We found no earlier example with $r<8$, but we could not read the full text of Chen's preprint, so whether it already contains one is not settled here. We also write out, with complete proofs, the known example with $r=8$, and describe a short Lean~4 file that refutes Conjecture~2.4 with it.
+\end{abstract}
+\aistatement
+
+\section{The conjectures and what is known}
+Let $r\ge1$. A graded poset $P$ with a least element $\hat0$ and finite ranks $P_0=\{\hat0\},P_1,P_2,\dots$ is \emph{$r$-differential} \cite{S} if
+\begin{enumerate}[label=(D\arabic*),nosep]
+\item an element that covers exactly $d$ elements is covered by exactly $d+r$ elements;
+\item two different elements that cover exactly $m$ common elements are covered by exactly $m$ common elements.
+\end{enumerate}
+In (D2) only pairs of equal rank matter. Let $p_n=|P_n|$. The \emph{up map} $U_n:\Z^{P_n}\to\Z^{P_{n+1}}$ sends $x$ to the sum of the elements covering $x$, and the \emph{down map} $D_{n+1}:\Z^{P_{n+1}}\to\Z^{P_n}$ sends $y$ to the sum of the elements that $y$ covers. In the bases of poset elements $D_{n+1}=U_n\tr$. Put $DU_n=D_{n+1}U_n$, an endomorphism of $\Z^{P_n}$. Conditions (D1) and (D2) for the elements of rank $n$ say exactly that
+\begin{equation}\label{eq:DU}
+DU_n=U_{n-1}D_n+rI\qquad(n\ge1),\qquad\qquad DU_0=(r).
+\end{equation}
+
+A matrix $A$ over a commutative ring $R$ \emph{has a Smith form over $R$} if there are invertible matrices $X,Y$ over $R$ such that $XAY$ is diagonal with diagonal entries $s_1,s_2,\dots$ and $s_i$ divides $s_{i+1}$ for all $i$. Miller and Reiner \cite{MR} made the following conjectures, among others.
+\begin{description}[leftmargin=1.5em,nosep]
+\item[Conjecture 1.1.] In an $r$-differential poset, for every $n\ge0$, the matrix $DU_n+tI$ has a Smith form over $\Z[t]$. (The paper says that $DU_n$ ``has a parametrized Smith form''.)
+\item[Conjecture 2.4.] For every $n$, the matrix $U_n$ ``has only ones and zeroes in its Smith form over $\Z$''; equivalently, $\coker U_n$ is a free abelian group.
+\end{description}
+Their Proposition~2.5 says that Conjecture~1.1 implies Conjecture~2.4 whenever their Conjecture~2.3, on the differences $p_n-p_{n-1}$, holds.
+
+For important posets Conjecture~1.1 is true. Miller and Reiner proved it for the Young--Fibonacci lattice and its generalisations $Z(r)$; Cai and Stanley \cite{CS} proved it for Young's lattice $Y$; Shah \cite{Shah} proved it for $Y^r$ for all $r\ge1$, and again for $Z(r)$.
+
+\paragraph{Published first by others.} The conjectures for general differential posets have been refuted before.
+\begin{itemize}[nosep]
+\item \textbf{S.~Chen} \cite{Chen}, preprint dated 22 October 2026. According to its public description it constructs ``infinite ordinary differential posets that disprove Miller--Reiner's conjectures'' and realises every non-trivial finite cyclic group, and elementary abelian $2$- and $3$-groups of every rank, as the full torsion of the cokernel of an up map from rank two. We could read only that description. What we say about details of \cite{Chen} is taken from \cite{GJ}.
+\item \textbf{The repository \cite{GJ}} by the GitHub user GrapeJuice429. All its commits are dated 19 December 2026 ($-08{:}00$), and its README dates the drafts to 16--19 December. The draft \emph{A realization theorem for torsion in differential posets} credits Chen with disproving both conjectures and proves (we quote its claims) that every finite abelian group is the torsion of $\coker U_2$ for some $r$, that non-trivial torsion in $\coker U_2$ needs $r\ge8$, and that $r=8$ suffices. The last two statements are formalised there: \lean{least_torsion_parameter} in \lean{lean/SmallExact.lean} says that $8$ is the least $r$ for which some $r$-differential poset has non-zero torsion in $\coker U_2$. It says nothing about $U_n$ with $n\ge3$. In the examples of that draft the ranks above the third come from Lemma~\ref{lem:wagner}, and there $U_n$ contains an identity block for $n\ge3$, so the torsion is in $\coker U_2$ only. We found no example with $r<8$ in the three drafts, the documentation or the Lean statements. The draft \emph{Rank differences} states (Corollary~6) that for $r\ge2$ an $r$-differential poset has free cokernels at all ranks if and only if it satisfies Conjecture~1.1 at all ranks. We read these statements and the proofs around them, but did not check them or run any of the programs or Lean files.
+\end{itemize}
+
+\paragraph{What is added here.}
+\begin{enumerate}[nosep]
+\item An example with $r=4$ (Theorem~\ref{thm:four}). The torsion is in $\coker U_3$, not in $\coker U_2$, which is free here, so this does not contradict the bound $r\ge8$ just quoted. This is the only new example we claim, with the reservation about \cite{Chen} made in the abstract.
+\item A direct proof that Conjecture~1.1 fails in both examples (Proposition~\ref{prop:crit}(b)). That Conjecture~1.1 is false was known, and for posets with $r\ge2$ it follows from the failure of Conjecture~2.4 by the Corollary~6 just quoted, though without naming the rank.
+\item A Lean file of about 300 lines for the failure of Conjecture~2.4. A formal proof of this fact is already in \cite{GJ}, so ours adds only a second, short one.
+\end{enumerate}
+The example with $r=8$ (Theorem~\ref{thm:eight}) is \emph{not} new. By the account in \cite[\emph{A realization theorem}, Section~7]{GJ} it is, up to the choice of a $1$-factorisation, the ``perfect matching'' case there, with the same rank sizes $1,8,44,216$, and goes back to \cite[Section~2.3]{Chen}; only the explicit rank in the statement about $DU_3+tI$ is something we did not see there. We had found it before we knew of \cite{Chen} and \cite{GJ}; only the dates in the public record can be checked, and by these the others are earlier.
+
+\begin{theorem}\label{thm:four}
+There is a $4$-differential poset with $p_0,\dots,p_4=1,4,14,54,204$ in which $\coker U_3$ has an element of order $2$ and $DU_4+tI$ has no Smith form over $\Z[t]$. So Conjectures 2.4 and 1.1 are false for $r=4$.
+\end{theorem}
+\begin{theorem}[the example of {\cite{Chen,GJ}}]\label{thm:eight}
+There is an $8$-differential poset with $p_0,\dots,p_3=1,8,44,216$ in which $\coker U_2$ has an element of order $2$ and $DU_3+tI$ has no Smith form over $\Z[t]$.
+\end{theorem}
+
+\section{Two ways to add a rank}
+A \emph{partial $r$-differential poset of rank $N$} is a finite graded poset with least element and ranks $P_0,\dots,P_N$, all non-empty, in which (D1) and (D2) hold for the elements of rank less than $N$. In what follows, new elements of rank $N+1$ are described by the non-empty set of elements of $P_N$ that they cover. Adding such elements gives a graded poset with the same least element and does not affect (D1) and (D2) in ranks below $N$. Different new elements may cover the same set.
+
+\begin{lemma}[Wagner's construction; {\cite[\S6]{S}}, {\cite[\S4.1]{MR}}]\label{lem:wagner}
+Every partial $r$-differential poset of rank $N\ge1$ is the lower part, consisting of ranks $0,\dots,N$, of an $r$-differential poset.
+\end{lemma}
+\begin{proof}
+For each $w\in P_{N-1}$ add an element $w^*$ of rank $N+1$ covering exactly the elements of $P_N$ that cover $w$. There is at least one such element, because $w$ has at least $r\ge1$ upper covers. For each $y\in P_N$ add $r$ further elements covering only $y$. Then $y\in P_N$ is covered by $w^*$ for each $w$ covered by $y$ and by $r$ further elements, which is (D1). Two different elements $y,y'\in P_N$ are both covered exactly by those $w^*$ for which both cover $w$, which is (D2). So we have a partial $r$-differential poset of rank $N+1$, with the old one as its lower part. Repeating this for ever and taking the union gives a graded poset with least element and finite ranks that satisfies (D1) and (D2) in all ranks.
+\end{proof}
+
+For an element $z$ let $T_z$ be the set of elements that cover $z$, and let $d(x)$ be the number of elements that $x$ covers.
+
+\begin{lemma}[Blocks]\label{lem:block}
+Let $P$ be a partial $r$-differential poset of rank $N\ge1$ in which two different elements of $P_N$ never cover two common elements. For each $z\in P_{N-1}$ let $\mathcal B_z$ be a set of subsets of $T_z$, called \emph{blocks}, each with at least two elements, such that any two different elements of $T_z$ lie together in exactly one block of $\mathcal B_z$. Suppose that each $x\in P_N$ lies in $b(x)\le d(x)+r$ blocks altogether. Add for every $z$ and every block $B\in\mathcal B_z$ one element covering exactly $B$, and for every $x\in P_N$ add $d(x)+r-b(x)$ elements covering only $x$. The result is a partial $r$-differential poset of rank $N+1$, and two different elements of its top rank never cover two common elements.
+\end{lemma}
+\begin{proof}
+(D1) in rank $N$ holds by the choice of the numbers. For (D2) let $x\ne x'$ be in $P_N$. An element covering both comes from a block $B\in\mathcal B_z$ with $x,x'\in B\subseteq T_z$, so $x$ and $x'$ both cover $z$. If they cover no common element, there is no such block. If they cover a common element $z$, it is the only one, and exactly one block of $\mathcal B_z$ contains both. So the numbers of common upper and common lower covers agree. Finally, if two different new elements covered two common elements $x\ne x'$, then $x,x'$ would have two common upper covers, and we have just seen that they have at most one.
+\end{proof}
+This is the method of \cite[Lemma~4]{GJ}, credited there to \cite{Chen}.
+
+\section{A criterion}
+\begin{lemma}\label{lem:eig}
+In an $r$-differential poset every $U_n$ is injective, also over $\Q$. The symmetric matrix $DU_n$ has the eigenvalues $r(j+1)$ for $0\le j\le n$, with multiplicity $p_{n-j}-p_{n-j-1}$, where $p_{-1}=0$ (multiplicity $0$ means that the number is not an eigenvalue).
+\end{lemma}
+\begin{proof}
+This is well known \cite{S}. By \eqref{eq:DU}, $U_n\tr U_n=DU_n$ is the sum of $rI$ and the positive semidefinite matrix $U_{n-1}U_{n-1}\tr$ (or $0$, if $n=0$). So it is positive definite and $U_n$ is injective. The eigenvalues are found by induction. We have $DU_0=(r)$. The matrices $U_n\tr U_n=DU_n$ and $U_nU_n\tr$ have the same non-zero eigenvalues with the same multiplicities. All $p_n$ eigenvalues of $DU_n$ are positive, so $U_nU_n\tr$ has these eigenvalues and in addition $0$ with multiplicity $p_{n+1}-p_n$. Since $DU_{n+1}=U_nU_n\tr+rI$, the claim for $n+1$ follows.
+\end{proof}
+
+\begin{proposition}\label{prop:crit}
+Let $P$ be an $r$-differential poset, $n\ge0$, and let $H\subseteq P_n$ be a non-empty set such that every element of $P_{n+1}$ covers an even number of elements of $H$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\coker U_n$ has an element of order $2$. The matrix $U_n$ has rank at most $p_n-1$ modulo $2$.
+\item If $r$ is even and $p_{n+1}-p_n\ge p_k-p_{k-1}$ for $0\le k\le n$, then $DU_{n+1}+tI$ has no Smith form over $\Z[t]$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Let $h=\sum_{x\in H}x\in\Z^{P_n}$. The coefficient of $U_nh$ at $y\in P_{n+1}$ is the number of elements of $H$ that $y$ covers. So $U_nh=2y_0$ with $y_0\in\Z^{P_{n+1}}$. If $y_0=U_nz$ with $z\in\Z^{P_n}$, then $U_n(h-2z)=0$ and $h=2z$ by injectivity, which is impossible because $h$ has coefficients $1$. So the class of $y_0$ in $\coker U_n$ is not $0$, but twice this class is. Modulo $2$ the non-zero vector $h$ is in the kernel of $U_n$, which gives the statement on the rank.
+
+(b) Put $p=p_n$, $q=p_{n+1}$ and
+\[A=DU_{n+1}=U_nU_n\tr+rI ,\]
+a symmetric $q\times q$ matrix. For an eigenvalue $\lambda$ of $A$ let $m_\lambda$ be its multiplicity. By Lemma~\ref{lem:eig}, the eigenvalues are among $r,2r,\dots,(n+2)r$, $m_r=q-p$, and by hypothesis $m_\lambda\le q-p$ for all $\lambda$.
+
+Suppose that $X(A+tI)Y=\operatorname{diag}(s_1,\dots,s_q)$ with $X,Y\in GL_q(\Z[t])$ and $s_i\mid s_{i+1}$ for all $i$. The ring $\Z[t]$ is not a principal ideal domain, so we use no general theorem on Smith forms, only the following. The determinants of $X$ and $Y$ are units of $\Z[t]$, that is, $\pm1$. Hence
+\begin{equation}\label{eq:det}
+s_1s_2\cdots s_q=\pm\det(A+tI)=\pm\prod_\lambda(t+\lambda)^{m_\lambda}.
+\end{equation}
+The polynomials $t+\lambda$ are pairwise non-associate primes of $\Z[t]$, since $\Z[t]/(t+\lambda)\cong\Z$ is a domain. So by unique factorisation each $s_i$ is $\pm1$ times a product of polynomials $t+\lambda$.
+
+Fix an eigenvalue $\lambda$ and substitute $t=-\lambda$. The matrices $X(-\lambda)$ and $Y(-\lambda)$ have determinant $\pm1$, so the diagonal matrix with entries $s_i(-\lambda)$ has the same rank over $\Q$ as $A-\lambda I$. Since $A$ is symmetric, this rank is $q-m_\lambda$. So exactly $m_\lambda$ of the numbers $s_1(-\lambda),\dots,s_q(-\lambda)$ are $0$. If $s_i(-\lambda)=0$, then $s_{i+1}(-\lambda)=0$ because $s_i\mid s_{i+1}$. So the zeros are in the last $m_\lambda\le q-p$ places, and $s_i(-\lambda)\ne0$ for $i\le p$. This holds for every $\lambda$, so none of the factors $t+\lambda$ divides $s_i$ for $i\le p$, and therefore
+\[s_1,\dots,s_p\in\{1,-1\}.\]
+Now put $t=0$ and reduce modulo $2$. The matrices $X(0),Y(0)$ stay invertible over $\F_2$, so $A$ has rank at least $p$ over $\F_2$. But $r$ is even, so $A\equiv U_nU_n\tr\pmod 2$ has rank at most that of $U_n$ modulo $2$, which is at most $p-1$ by (a). This is a contradiction.
+\end{proof}
+
+\section{The example with $r=4$: proof of Theorem~\ref{thm:four}}
+We begin with $P_0=\{\hat0\}$ and four elements $0,1,2,3$ of rank $1$, called points. This is a partial $4$-differential poset of rank $1$. We apply Lemma~\ref{lem:block} three times.
+
+\paragraph{Rank 2.} The only $z$ is $\hat0$, and $T_{\hat0}=\{0,1,2,3\}$. Take the six pairs as blocks. Each point $i$ lies in $3$ blocks and needs $1+4=5$ upper covers, so there are two further elements $i',i''$ covering only $i$. Thus
+\[P_2=\{01,02,03,12,13,23\}\cup\{i',i'':0\le i\le3\},\qquad p_2=14 .\]
+The \emph{star} $T_i$ of the point $i$ consists of three pairs and $i',i''$, so it has $5$ elements. Two stars $T_i,T_j$ have exactly the element $ij$ in common.
+
+\paragraph{Rank 3.} For $z=0$ take all ten $2$-subsets of $T_0$ as blocks. Write $[ab]$ for the element of $P_3$ covering $a,b\in T_0$, and let
+\[H=\{[ab]:\ a,b\in T_0,\ a\ne b\},\qquad |H|=10 .\]
+For $z=i\in\{1,2,3\}$ take the single block $T_i$, and call the resulting element $s_i$. The numbers of further elements needed are as follows.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$x\in P_2$ & number of such $x$ & needed: $d(x)+4$ & in blocks & to be added over each $x$\\ \midrule
+$0j$ $(j=1,2,3)$ & 3 & 6 & $4+1$ & 1\\
+$0',0''$ & 2 & 5 & $4$ & 1\\
+$ij$ $(1\le i<j\le3)$ & 3 & 6 & $1+1$ & 4\\
+$i',i''$ $(i=1,2,3)$ & 6 & 5 & $1$ & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+So $p_3=10+3+(3+2+12+24)=54$.
+
+\paragraph{Rank 4.} Here $z$ runs through $P_2$.
+
+\emph{Let $z\notin T_0$} (nine elements). Take the single block $T_z$. It has at least two elements and contains no element of $H$, because the elements of $H$ cover only elements of $T_0$.
+
+\emph{Let $z\in T_0$} (five elements). The set $T_z$ contains the four elements $[za]$ with $a\in T_0\setminus\{z\}$. Let $E_z$ be the set of the other elements of $T_z$. By the table, $E_{0j}$ consists of $s_j$ and one element covering only $0j$, and $E_{0'}$, $E_{0''}$ have one element each. The six pairs of the four elements $[za]$ form three perfect matchings $M_1,M_2,M_3$ (each of two disjoint pairs). Number the elements of $E_z$ as $e_1$, or $e_1,e_2$. Take as blocks
+\begin{itemize}[nosep]
+\item $m\cup\{e_t\}$ for $m\in M_t$ and $t\le|E_z|$; \quad $m$ for $m\in M_t$ and $|E_z|<t\le3$;
+\item $E_z$, if $|E_z|=2$.
+\end{itemize}
+Two of the elements $[za]$ lie together in exactly one block. Each $[za]$ lies in exactly one pair of $M_t$, so $[za]$ and $e_t$ lie together in exactly one block. If $|E_z|=2$, then $e_1$ and $e_2$ lie together only in $E_z$. So the hypothesis on pairs holds. The numbers are as follows.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}cccc@{}}
+\toprule
+$x\in P_3$ & number & needed: $d(x)+4$ & in blocks & to be added\\ \midrule
+$[ab]\in H$ & 10 & 6 & $3+3$ & 0\\
+$s_j$ $(j=1,2,3)$ & 3 & 9 & $3+4\cdot1$ & 2\\
+the element covering only $0j$ & 3 & 5 & $3$ & 2\\
+the elements covering only $0'$, only $0''$ & 2 & 5 & $2$ & 3\\
+the elements covering only some $z\notin T_0$ & 36 & 5 & $1$ & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first line, $[ab]$ lies in three blocks for $z=a$ and in three for $z=b$. In the second, $s_j$ lies in three blocks for $z=0j$ (two of the form $m\cup\{e_t\}$ and $E_{0j}$) and in one for each of the other four $z\in T_j$. The third line is counted in the same way as the block count for $z=0j$. In the fourth there is no block $E_z$.
+
+The number of blocks is $9$ for $z\notin T_0$, $3\cdot7$ for $z=0j$, and $2\cdot6$ for $z=0',0''$, together $42$. So $p_4=42+(0+6+6+6+144)=204$. By Lemma~\ref{lem:wagner} the poset extends to a $4$-differential poset.
+
+\paragraph{End of the proof.} Every element of $P_4$ covers $0$ or $2$ elements of $H$. For blocks $m\cup\{e_t\}$ and $m$ the number is $2$, for $E_z$ and for $T_z$ with $z\notin T_0$ it is $0$, and an element covering only one $x$ has $x\notin H$ by the first line of the table. So Proposition~\ref{prop:crit} applies with $n=3$. The differences $p_k-p_{k-1}$ for $k=0,\dots,4$ are $1,3,10,40,150$, and $r=4$ is even. Hence $\coker U_3$ has an element of order $2$ and $DU_4+tI$ has no Smith form over $\Z[t]$.\qed
+
+\section{The known example with $r=8$: proof of Theorem~\ref{thm:eight}}
+We start with $\hat0$ and eight points $0,\dots,7$, and use Lemma~\ref{lem:block} twice.
+
+\paragraph{Rank 2.} The blocks are the $28$ pairs $ij$ of points. Each point lies in $7$ of them and needs $9$ upper covers, so we add $i',i''$ covering only $i$. So $p_2=28+16=44$, and the star $T_i$ consists of $7$ pairs and $i',i''$.
+
+\paragraph{Rank 3.} Let $M=\{01,23,45,67\}$, and let $i^*$ be the partner of $i$ in $M$. For each point $i$ let $V_i$ be the set of the six points other than $i,i^*$. The $15$ pairs of points in $V_i$ can be partitioned into five perfect matchings $F_1,\dots,F_5$: identify $V_i$ with $\{\infty\}\cup\Z/5$ and take $\{\infty,j\},\{j-1,j+1\},\{j-2,j+2\}$ for $j\in\Z/5$. In $T_i$ take the following $16$ blocks: for each pair $jk$ of points in $V_i$ the block
+\[\{ij,ik\}\cup\begin{cases}\{i'\}&\text{if }jk\in F_1,\\ \{i''\}&\text{if }jk\in F_2,\\ \{ii^*\}&\text{if }jk\in F_3,\\ \emptyset&\text{if }jk\in F_4\cup F_5,\end{cases}\]
+and the block $\{i',i'',ii^*\}$. Any two elements of $T_i$ lie together in exactly one of them. For $ij,ik$ with $j,k\in V_i$ it is the block of $jk$. For $ij$ and $i'$ it is the block of the pair of $F_1$ that contains $j$, and similarly for $i''$ and $ii^*$. For two of $i',i'',ii^*$ it is the last block.
+
+A pair $ij\notin M$ lies in $5$ blocks in $T_i$ and $5$ in $T_j$, and needs $2+8=10$ upper covers, so nothing is added. The elements $i',i''$ lie in $3+1=4$ blocks and need $9$; we add $5$ over each. A pair $ii^*$ lies in $4+4=8$ blocks and needs $10$; we add $2$. So $p_3=8\cdot16+16\cdot5+4\cdot2=216$. By Lemma~\ref{lem:wagner} the poset extends to an $8$-differential poset.
+
+\paragraph{End of the proof.} Let $H$ be the set of the $24$ pairs not in $M$. The block of a pair $jk$ in $T_i$ contains exactly two elements of $H$, namely $ij$ and $ik$. All other elements of rank $3$ cover none. The differences $p_k-p_{k-1}$ for $k=0,\dots,3$ are $1,7,36,172$. So Proposition~\ref{prop:crit} applies with $n=2$ and $r=8$.\qed
+
+\section{What Lean proves}
+The file \nolinkurl{lean/NotFirst/DiffPoset.lean} in the repository \url{https://github.com/ajshedivy/math-problems} concerns Conjecture~2.4 and the example with $r=8$ only. It compiles with Lean 4.38.0 (commit \lean{f0762daa}, tagged v4.38.0-rc2) and Mathlib \cite{mathlib} commit \lean{0d82bbd2}. It contains no \lean{sorry}, and its main theorem depends only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. We recompiled it for this paper. The main statement, with symbols transcribed to ASCII, is
+\begin{verbatim}
+theorem miller_reiner_2_4_false :
+  exists (P : DiffPoset 8) (n : N), letI := P.fin n
+    exists y : P.L (n + 1) -> Z,
+      (exists z : P.L n -> Z, (P.U n)^T *v z = 2 . y) /\
+      not exists w : P.L n -> Z, (P.U n)^T *v w = y
+\end{verbatim}
+Here \lean{DiffPoset r} is a structure consisting of finite types \lean{L n} (the ranks), integer matrices \lean{U n} with rows indexed by \lean{L n}, columns indexed by \lean{L (n+1)} and all entries $0$ or $1$ (the entry is $1$ if the column element covers the row element), the condition that \lean{L 0} has one element, and equation \eqref{eq:DU} for every $n$. The matrix of our $U_n$ is the transpose of \lean{U n}, which is why the transpose appears. So the theorem says that $\coker U_n$ has an element of order $2$ for some $n$ in some $8$-differential poset. The poset in the proof is infinite: \lean{Layer.step} is the construction of Lemma~\ref{lem:wagner}.
+
+One condition is not in the structure: that every element of positive rank covers something, without which $\hat0$ need not be the least element of the poset that the matrices describe. The poset used in the proof has this property. In ranks $1$, $2$ and $3$ no column of the matrices is zero (rank $1$ by definition, and we checked the lists for ranks $2$ and $3$ with a program), and in higher ranks it is part of the construction. But this is not proved in the file.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.1cm}@{}}
+\toprule
+Result & Lean name & Status\\ \midrule
+Theorem~\ref{thm:eight}, $\coker U_2$ & \lean{miller_reiner_2_4_false} & in full, for the matrix form above\\
+\eqref{eq:DU} in ranks $0,1,2$, $r=8$ & \lean{r0}, \lean{r1}, \lean{r2} & in full, by kernel computation\\
+Parity of $H$, $r=8$ & \lean{even_rows} & in full, by kernel computation\\
+Lemma~\ref{lem:wagner}, equation \eqref{eq:DU} & \lean{Layer.step_rel} & in full\\
+Injectivity in Lemma~\ref{lem:eig} & \lean{up_injective} & in full (over $\Z$)\\
+Theorem~\ref{thm:eight}, no Smith form over $\Z[t]$ & --- & not at all\\
+Theorem~\ref{thm:four} & --- & not at all\\
+Lemma~\ref{lem:block}, Proposition~\ref{prop:crit}(b) & --- & not at all\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Checks by computer}
+The proofs above do not depend on a computer. Two programs in the folder \nolinkurl{not-first/differential-posets/code/} of the repository, using only integer arithmetic, build the two posets and were run again for this paper.
+\begin{itemize}[nosep]
+\item \nolinkurl{check4.py} ($r=4$): rank sizes $1,4,14,54,204$; equation \eqref{eq:DU} holds in ranks $0$ to $3$, all pairs checked; each element of $P_4$ covers $0$ or $2$ elements of $H$. The rank of $U_3$ is $53$ modulo $2$ and $54$ modulo $10007$. The rank of $DU_4$ modulo $2$ is $52$, while a Smith form over $\Z[t]$ would need at least $54$.
+\item \nolinkurl{check.py} ($r=8$): rank sizes $1,8,44,216$; \eqref{eq:DU} holds in ranks $0$ to $2$, all pairs checked; the parity condition holds. The rank of $U_2$ is $43$ modulo $2$ and $44$ modulo $10007$. The rank of $DU_3$ modulo $2$ is $42$, while $44$ would be needed. One further rank of Wagner's extension is tested on the diagonal and on random pairs.
+\end{itemize}
+The separate session that read this paper wrote a third program, \nolinkurl{papers/differential-posets/check/rebuild.py}, from the text above alone. It builds both posets, checks the hypotheses of Lemma~\ref{lem:block} at each step, both tables for $r=4$, conditions (D1) and (D2) for all pairs in ranks $0$ to $3$ ($r=4$) and $0$ to $2$ ($r=8$), and the parity conditions, and it finds the same ranks as above. It also computes Smith forms over~$\Z$. For $r=4$ that of $U_3$ has $53$ entries $1$ and one entry $2$, and those of $U_0,U_1,U_2$ have only entries $1$. For $r=8$ that of $U_2$ has $43$ entries $1$ and one entry $2$, and those of $U_0,U_1$ have only entries $1$. So, by computation, the torsion of $\coker U_3$ and of $\coker U_2$ respectively is exactly $\Z/2$.
+
+Finally we compared the numerical lists in the Lean file with the poset built by \nolinkurl{check.py}; they are equal. The program for this comparison is not in the repository.
+
+\section{How earlier work was searched for, and limits}
+\paragraph{Search.} The repository \cite{GJ} was found by a web search and read in a clone; it led us to \cite{Chen}. Further web searches for counterexamples, for torsion in cokernels of up maps and for the case $r=4$ found nothing else. We also looked at \cite{NS}, a recent paper on rank growth in differential posets. Its summary does not mention the two conjectures; its full text could not be read.
+
+\paragraph{Limits.} The following should be kept in mind.\nopagebreak
+\begin{itemize}[nosep]
+\item The full text of \cite{Chen} could not be read. Whether it contains an example with $r<8$, or torsion in $\coker U_n$ for $n\ge3$, should be checked there. The drafts and notes in \cite{GJ} that describe it mention neither. If it does, the example of Theorem~\ref{thm:four} is not new.
+\item The conjectures in \cite{MR} were read through a tool that extracts text from the arXiv version. Their wording should be compared with the published paper.
+\item We have nothing on $r=1,2,3$. Whether Conjectures 1.1 and 2.4 hold for these $r$ is open as far as we know. For $n=2$, freeness of $\coker U_2$ for all $r\le7$ is proved in \cite{GJ}.
+\end{itemize}
+
+\begin{thebibliography}{9}\small
+\bibitem{CS} T. W. Cai and R. P. Stanley, The Smith normal form of a matrix associated with Young's lattice, \emph{Proc. Amer. Math. Soc.} \textbf{143} (2015), 4695--4703, \url{https://arxiv.org/abs/1502.00922}. Conjecture 1.1 for Young's lattice.
+\bibitem{Chen} S. Chen, Torsion realization in differential posets and the Miller--Reiner conjectures, preprint, Zenodo, 22 October 2026, \url{https://doi.org/10.5281/zenodo.23573381}. The first refutation known to us. Only the description on the record page was read.
+\bibitem{GJ} GrapeJuice429, \emph{Rank differences, critical groups and torsion in differential posets}, GitHub repository, commits of 19 December 2026, \url{https://github.com/GrapeJuice429/differential-posets}. Read at commit \lean{f9f6a982}. The drafts cited are \nolinkurl{sources/realization.tex} and \nolinkurl{sources/rank-gaps.tex}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381, \url{https://doi.org/10.1145/3372885.3373824}. The library used by the Lean file.
+\bibitem{MR} A. Miller and V. Reiner, Differential posets and Smith normal forms, \emph{Order} \textbf{26} (2009), 197--228, \url{https://arxiv.org/abs/0811.1983}. Source of the conjectures.
+\bibitem{NS} S. Nazir and S. W. A. Shah, Rank growth in differential posets, \url{https://arxiv.org/abs/2612.38670}, December 2026. Only a summary was read.
+\bibitem{Shah} S. W. A. Shah, Smith normal form of matrices associated with differential posets, \emph{Algebraic Combinatorics} \textbf{7} (2024), 1887--1899, \url{https://doi.org/10.5802/alco.393}. Conjecture 1.1 for $Y^r$ (Corollary 6.2) and $Z(r)$ (Corollary 6.3).
+\bibitem{S} R. P. Stanley, Differential posets, \emph{J. Amer. Math. Soc.} \textbf{1} (1988), 919--961. Definition and basic theory; \cite{MR} cites its Section 6 for Wagner's construction.
+\end{thebibliography}
+\end{document}

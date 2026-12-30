@@ -1,0 +1,332 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,graphicx,tikz,xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\aistatement}{\begin{center}\fbox{\begin{minipage}{0.92\textwidth}\small
+\textbf{How this paper was made.} The results, proofs, programs and text were produced by an AI system (Claude, by Anthropic)
+and checked by further sessions of the same AI. Theorem~\ref{thm:A}(i), Proposition~\ref{prop:kone} with its program, and Corollary~\ref{cor:all} were added late; they were read once more by a separate session of the same AI, which also repeated the computation with a program of its own. No human mathematician has reviewed the paper, and no part of it has been checked in Lean.
+\end{minipage}}\end{center}}
+\author{Adam Shedivy \and Claude}
+\date{30 December 2026\\[4pt] {\small Licensed under CC BY 4.0}}
+
+\title{Reading's conjecture on the cd-index of Bruhat intervals:\\ further counterexamples to a disproved conjecture,\\ and a bound by dual cyclic polytopes}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reading conjectured in 2004 that, among Bruhat intervals $[u,v]$ with $\ell(u)=k$ and $\ell(v)=d+k+1$, the cd-index is coefficientwise largest for a dual stacked $d$-polytope with $d+k+1$ facets. This is known to be false: Peter Graham published counterexamples on 12 December 2026 (\url{https://hexagonmath.org/2612.01461}), for $d\ge 5$ and $\binom k2>d-2$. We give other counterexamples, which show that the bound fails for all $d\ge4$, $k\ge2$ and for $k=1$, $d\ge7$, and one in a symmetric group. We then prove, for every Coxeter group and $d\ge2$, the bound obtained by replacing ``dual stacked'' by ``dual cyclic''; we found no earlier source for it. The proof combines known results: the subword complexes of Knutson and Miller, a poset map studied by Armstrong and Hersh, and the subdivision theorem of Ehrenborg and Karu. It follows that Reading's bound is true for $d\le3$. A finite computation shows that it is also true for $k=1$, $d\le6$; as $k=0$ was known, this settles for which $(d,k)$ it holds. We also show that the new bound is not attained when $d\ge4$, $k\ge 1$ and $u$ has only one left descent.
+\end{abstract}
+\aistatement
+
+\section{The conjecture and what is known}
+
+\subsection{Definitions}
+Let $(W,S)$ be a Coxeter system with length function $\ell$ and Bruhat order $\le$: $x\le y$ if and only if some (equivalently, every) reduced word of $y$ has a subword that is a reduced word of $x$. A \emph{subword} is obtained by deleting letters at any positions. For $u<v$ the interval $[u,v]$ is a finite graded poset of rank $\ell(v)-\ell(u)$. We always write
+\[ k=\ell(u),\qquad l=\ell(v),\qquad d=l-k-1 .\]
+
+Let $P$ be a graded poset of rank $d+1$ with least element $\hat0$ and greatest element $\hat1$. For $S\subseteq\{1,\dots,d\}$ let $f_S(P)$ be the number of chains whose set of ranks is $S$, and $h_S=\sum_{T\subseteq S}(-1)^{|S\setminus T|}f_T$. Let $w_S$ be the word of length $d$ in $a,b$ with $b$ exactly at the positions in $S$. If $P$ is Eulerian, then $\sum_S h_S w_S$ can be written in a unique way as a polynomial $\Phi_P(c,d)$ in the non-commuting variables $c=a+b$ and $d=ab+ba$, the \emph{cd-index} of $P$~\cite{BayerSurvey}. (The letter $d$ is used for the variable and for the number; no confusion will arise.) With $\deg c=1$, $\deg d=2$ it is homogeneous of degree $d$. Bruhat intervals are Eulerian. Inequalities between cd-indices are meant coefficientwise. The cd-index of a polytope is that of its face lattice.
+
+A polytope is \emph{dual stacked} if it is obtained from a simplex by successively cutting off vertices. The \emph{dual cyclic} polytope $C_d(n)^*$ is the polar dual of the cyclic $d$-polytope $C_d(n)$ with $n$ vertices, $n\ge d+1\geq 3$.
+
+\subsection{The published statement}
+\begin{conjecture}[Reading {\cite[Conjecture 7.3]{Reading}}; false]\label{conj}
+``The coefficientwise maximum of all cd-indices $\Phi_{[u,v]}$ with $l(u)=k$ and $l(v)=d+k+1$ is attained on a Bruhat interval which is isomorphic to a dual stacked polytope of dimension $d$ with $d+k+1$ facets.''
+\end{conjecture}
+Bayer's survey restates it as the inequality $\Phi_{[u,v]}\le\Phi_Q$ for every Coxeter system, $Q$ a dual stacked $d$-polytope with $d+k+1$ facets~\cite[Conjecture 5.2]{BayerSurvey}. All such $Q$ have the same cd-index (see~\eqref{eq:flag} below), so whether the maximum is taken in one group or over all groups, Conjecture~\ref{conj} implies this inequality for the intervals considered. We disprove the inequality. For $d=1$ and $k\ge1$ the statement is empty, since a $1$-polytope has two facets; every interval of rank $2$ has cd-index $c$. We therefore take $d\ge2$.
+
+Reading proved that dual stacked polytopes do occur, as intervals in universal Coxeter groups~\cite[Proposition 7.2]{Reading}, and that the bound for $k=0$ would follow from non-negativity of the coefficients~\cite[Theorem 7.4]{Reading}; the latter was proved by Karu~\cite{Karu}. So the conjecture was known for $k=0$.
+
+\subsection{Graham's disproof}\label{sec:graham}
+Graham~\cite{Graham} considers the universal Coxeter group on $s_0,s_1,s_2$ and the prefixes $C_j$ of length $j$ of the periodic word $s_1s_2s_0s_1s_2s_0\cdots$. It is shown there that, for $d\ge5$ and $k\ge0$, the coefficient of $c^{d-3}dc$ in $\Phi_{[C_k,C_{d+k+1}]}$ minus the same coefficient for the dual stacked polytope is $\binom k2-d+2$. So the conjecture fails when $d\ge5$ and $\binom k2>d-2$ (hence $k\ge4$); the smallest case is $k=4$, $d=5$, with coefficient $28$ against $25$. For that case the rank sizes and the coefficient identity are checked in Lean. The paper says that it leaves $d=3$ and $d=4$, and bounds for the other coefficients, unresolved, and it gives no replacement for the bound. The paper is also in the public pull request \cite{GrahamPR}, whose text we read.
+
+\subsection{Results}
+\begin{theorem}\label{thm:A}
+The inequality $\Phi_{[u,v]}\le\Phi_Q$ of Conjecture~\ref{conj} fails for some interval with parameters $(d,k)$ in each of these cases:
+\begin{enumerate}[label=(\roman*)]
+\item $k\ge2$ and $d\ge4$ (a right-angled Coxeter group with $d+1$ generators, exactly two of which commute);
+\item $k\ge1$ and $d\ge2k+5$ (universal Coxeter groups);
+\item $(d,k)=(11,4)$ in the symmetric group $S_{16}$.
+\end{enumerate}
+\end{theorem}
+None of the intervals we use is in~\cite{Graham}, and the cases $k\le3$ and $d=4$ are not covered there. Graham's counterexamples lie in a universal Coxeter group, as do ours in (ii); for universal groups the two results cover different pairs $(d,k)$.
+
+\begin{theorem}\label{thm:B}
+Let $(W,S)$ be a Coxeter system, $u<v$ in $W$, and $d=\ell(v)-\ell(u)-1\ge2$. Then
+\[\Phi_{[u,v]}\le\Phi_{C_d(l)^*},\qquad l=\ell(v)=d+k+1 .\]
+\end{theorem}
+
+\begin{corollary}\label{cor:small}
+Reading's bound $\Phi_{[u,v]}\le\Phi_Q$ holds for $d=2$ and $d=3$, for all $k$. (Theorem~\ref{thm:B} also gives it for $k=0$, which was known.)
+\end{corollary}
+
+\begin{proposition}\label{prop:notattained}
+Let $d\ge4$ and $k\ge1$. If $u$ has only one left descent, or only one right descent, then equality does not hold in Theorem~\ref{thm:B}. In particular equality never holds in universal Coxeter groups, nor for $k=1$ in any Coxeter group.
+\end{proposition}
+
+\begin{proposition}[computer-assisted]\label{prop:kone}
+Reading's bound $\Phi_{[u,v]}\le\Phi_Q$ holds for $k=1$ and $d\in\{4,5,6\}$, in every Coxeter group.
+\end{proposition}
+
+Together with the known case $k=0$ this answers for which parameters the bound is true.
+\begin{corollary}\label{cor:all}
+Let $d\ge2$ and $k\ge0$. Reading's bound holds for all intervals with parameters $(d,k)$ in all Coxeter groups if and only if $d\le3$, or $k=0$, or $k=1$ and $d\le6$.
+\end{corollary}
+\begin{proof}
+Corollary~\ref{cor:small} and Proposition~\ref{prop:kone} give the cases where it holds. It fails for $d\ge4$, $k\ge2$ by Theorem~\ref{thm:A}(i), and for $k=1$, $d\ge7$ by Theorem~\ref{thm:A}(ii).
+\end{proof}
+
+\section{Counterexamples}
+
+\begin{lemma}\label{lem:coef}
+Let $P$ be Eulerian of rank $d+1$, $d\ge3$, with $f_i$ elements of rank $i$. The coefficient of $c^{d-3}dc$ in $\Phi_P$ is $f_{d-1}-f_d$.
+\end{lemma}
+\begin{proof}
+This is~\cite[Lemma 2]{Graham}. Among cd-words, $a^{d-1}b$ occurs only in $c^d$ and $c^{d-2}d$, once in each; $a^{d-2}ba$ occurs once in each of $c^d$, $c^{d-2}d$, $c^{d-3}dc$ and in no other. So the coefficient is $h_{\{d-1\}}-h_{\{d\}}=f_{d-1}-f_d$.
+\end{proof}
+
+\begin{lemma}\label{lem:stackedcount}
+Let $Q$ be a dual stacked $d$-polytope with $l=d+k+1$ facets, $d\geq 3$. It has $\binom l2-\binom{k+1}2$ faces of dimension $d-2$, so the coefficient of $c^{d-3}dc$ in $\Phi_Q$ is $\binom l2-\binom{k+1}2-l$.
+\end{lemma}
+\begin{proof}
+A $d$-simplex has $\binom{d+1}2$ faces of dimension $d-2$. Cutting off a vertex of a simple $d$-polytope keeps all old ones and adds the $d$ facets of the new simplex facet. After $l-d-1=k$ cuts there are $\binom{d+1}2+kd$, and
+$\binom{d+k+1}2=\binom{d+1}2+k(d+1)+\binom k2=\binom{d+1}2+kd+\binom{k+1}2$. In the face lattice, faces of dimension $i$ have rank $i+1$. Apply Lemma~\ref{lem:coef}.
+\end{proof}
+
+In $[u,v]$ the numbers $f_d$ and $f_{d-1}$ count the elements of length $l-1$ and $l-2$. Each of these is obtained by deleting one or two letters from a fixed reduced word of $v$.
+
+In a right-angled Coxeter group (all orders $m(s,t)$, $s\neq t$, are $2$ or $\infty$) a word is reduced if and only if no two equal letters can be brought together by commutations, and two reduced words give the same element if and only if they differ by commutations.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(i)]
+Let $d\ge4$, $k\ge2$ and $l=k+d+1$. Let $W$ be generated by $s_0,\dots,s_d$, where $s_0$ and $s_1$ commute and there is no other relation between two generators. Let $v$ be given by the first $l$ letters of the periodic word $s_0s_1\cdots s_d\,s_0s_1\cdots s_d\cdots$, and $u$ by the first $k$ letters. (In the universal group these words give Reading's dual stacked interval; we have added one commutation.) Equal letters are at positions differing by a multiple of $d+1$.
+
+Delete the letters at positions $i<j$ from the word of $v$.
+
+\emph{The remaining word is reduced.} Between two consecutive occurrences of a letter there were $d$ letters, of which at least $d-1\ge3$ do not commute with it, and at least one of these is left. So no two equal letters can be brought together. In the same way the words $v$ and $u$, and those with one letter deleted, are reduced.
+
+\emph{Different pairs give different elements.} Between a pair $s_0s_1$ and the next one there were $d-1\ge3$ other letters, and at least one is left. So each maximal run of letters $s_0,s_1$ in the remaining word is $s_0$, $s_1$ or $s_0s_1$, and commutations can only exchange the two letters of a run $s_0s_1$. Hence the element determines the remaining word: it is the reduced word with $s_0$ before $s_1$ in each run. The word determines the pair. Indeed, let $(i,j)\ne(i',j')$. If $i<i'$, then at place $i$ the first word has the letter of position $i+1$ or $i+2$ and the second that of position $i$; these differ, as $2<d+1$. If $i=i'$ and $j<j'$, then at place $j-1$ the first word has the letter of position $j+1$ and the second that of position $j$.
+
+\emph{Many of the elements are $\ge u$.} This holds in the following cases.
+\begin{enumerate}[label=(\alph*)]
+\item $i>k$. The first $k$ letters are untouched. There are $\binom{d+1}2$ such pairs.
+\item $i\le k$ and $i<j\le i+d$. The positions $1,\dots,i-1$ and $i+d+1,\dots,l$ are untouched; they are $k$ positions, and by periodicity they carry the word of $u$. There are $kd$ such pairs.
+\item $(i,j)=(1,d+3)$; note $d+3\le l$. The positions $2,\ d+2,\ d+4,\ d+5,\dots,l$ are untouched. They are $k$ positions and carry $s_1s_0$ followed by the letters of $u$ from the third on. As $s_1s_0=s_0s_1$, this is a reduced word of $u$.
+\end{enumerate}
+So $f_{d-1}\ge\binom{d+1}2+kd+1$. Also $f_d\le l$, since every element of length $l-1$ in $[u,v]$ is obtained by deleting one letter. By Lemma~\ref{lem:coef} and the count in Lemma~\ref{lem:stackedcount}, the coefficient of $c^{d-3}dc$ is at least $1$ larger than that of $Q$.
+\end{proof}
+
+The next family needs $d\ge k+2$, but the excess is larger.
+\begin{proposition}\label{prop:family}
+For $k\ge2$ and $d\ge k+2$ there is an interval with parameters $(d,k)$ in a right-angled Coxeter group for which the coefficient of $c^{d-3}dc$ exceeds that of $Q$ by $\binom k2$.
+\end{proposition}
+\begin{proof}
+Let $k\ge2$, $m\ge3$ and let $W$ be generated by $a_1,\dots,a_k,b_1,\dots,b_m$, where the $a_i$ commute with each other and no other two generators satisfy a relation. Put
+\[u=a_1\cdots a_k,\qquad v=a_1\cdots a_k\;b_1\cdots b_m\;a_1\cdots a_k .\]
+The words of $u$ and $v$ are reduced, so $\ell(u)=k$, $l=\ell(v)=2k+m$, and $d=k+m-1$ takes every value $\ge k+2$.
+
+Delete at most two letters from the word of $v$, but not both copies of one $a_i$. The result is a word $ABA'$, where $A,A'$ are subwords of $a_1\cdots a_k$ and $B$ is a subword of $b_1\cdots b_m$, not empty because $m\ge3$. The letters of $B$ are distinct, and each fails to commute with every other generator. Hence an $a_i$ in $A$ and an $a_i$ in $A'$ cannot be brought together, and the word is reduced. At least one copy of each $a_i$ remains, so the word contains a reduced word of $u$. The element therefore lies in $[u,v]$. Commutations only permute letters within $A$ and within $A'$, so the element determines the letters of $A$, the word $B$ and the letters of $A'$, that is, the deleted positions. If both copies of some $a_i$ are deleted, the word does not contain the letter $a_i$ and the element is not $\ge u$. Thus
+\[ f_d=l,\qquad f_{d-1}=\tbinom l2-k .\]
+By Lemmas~\ref{lem:coef} and~\ref{lem:stackedcount} the coefficient of $c^{d-3}dc$ exceeds that of $Q$ by $\binom{k+1}2-k=\binom k2\ge1$.
+\end{proof}
+
+\begin{example}
+For $(d,k)=(4,2)$ both constructions give the same interval ($m=3$ in the second), with $l=7$. The rank sizes of $[u,v]$ are $1,12,24,19,7,1$, and the cd-indices are as follows; the last line is the bound of Theorem~\ref{thm:B}.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+& $c^4$ & $c^2d$ & $cdc$ & $dc^2$ & $d^2$\\
+\midrule
+$[a_1a_2,\;a_1a_2b_1b_2b_3a_1a_2]$ & 1 & 5 & 12 & 10 & 14\\
+dual stacked $4$-polytope, $7$ facets & 1 & 5 & 11 & 9 & 12\\
+dual cyclic $C_4(7)^*$ & 1 & 5 & 14 & 12 & 18\\
+\bottomrule
+\end{tabular}
+\end{center}
+These were computed. The program returns the same cd-index when the orders of all $a_ib_j$ are changed to $3$, $4$ or $6$.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(ii)]
+In the universal Coxeter group on a set of generators the only relations are $s^2=1$, reduced words are the words without equal adjacent letters, and each element has one reduced word. Let $k\ge1$ and $j\ge2$, let $u=c_1\cdots c_k$ with distinct letters, and
+\[ v=u\,Z_1\,u\,Z_2\cdots Z_j\,u \]
+with $j+1$ copies of $u$, where all letters of the words $Z_1,\dots,Z_j$ are distinct from each other and from the $c_i$, and $|Z_i|\ge j+1$. Delete any $i\le j$ letters. A letter of each $Z_r$ remains, so letters from different copies of $u$ are not adjacent and the word is reduced. One of the $j+1$ copies of $u$ is untouched, so the element is $\ge u$. The word shows which letters of the $Z_r$ are missing, and the remaining ones separate the copies of $u$; since the letters of $u$ are distinct, the word shows which of them are missing. So the deleted positions are determined, and
+\begin{equation}\label{eq:full}
+\#\{x\in[u,v]:\ell(x)=l-i\}=\tbinom li\qquad(0\le i\le j).
+\end{equation}
+Take $j=2$. The coefficient of $c^{d-3}dc$ exceeds that of $Q$ by $\binom{k+1}2\ge1$. Here $l=3k+|Z_1|+|Z_2|$ is any number $\ge3k+6$, so $d=l-k-1$ is any number $\ge2k+5$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(iii)]
+Let $s_1,s_2,s_3$ be the adjacent transpositions of $S_4$, $u_0=s_2$ and $v_0=s_2s_1s_3s_2$. The interval $[u_0,v_0]$ is Reading's square $[1324,3412]$~\cite[Section 7]{Reading}, with rank sizes $1,4,4,1$. The parabolic subgroup $S_4^4$ of $S_{16}$ has the product order and additive length, so $u=(u_0,u_0,u_0,u_0)$ and $v=(v_0,v_0,v_0,v_0)$ give $k=4$, $l=16$, $d=11$. There are $4\cdot4=16$ elements of length $l-1$ in $[u,v]$, and $4\cdot4+\binom42\cdot4^2=112$ of length $l-2$. The dual stacked polytope has $16$ facets and $\binom{16}2-\binom52=110$ faces of dimension $d-2$. By Lemma~\ref{lem:coef} the coefficient of $c^8dc$ exceeds the bound by~$2$.
+\end{proof}
+With $m$ factors in place of four, the same count gives the excess $4m+16\binom m2-\binom{4m}2+\binom{m+1}2=m(m-3)/2$.
+
+\section{The bound by dual cyclic polytopes}
+
+\subsection{The facts used}\label{sec:facts}
+
+\paragraph{Posets without greatest element.} As in~\cite{EK}, in this section a poset $\Pi$ of rank $n$ is finite and graded, with a least element $\hat0$ of rank $0$, and maximal elements of rank $n$; a greatest element is not included. Its cd-index is that of $\Pi\cup\{\hat1\}$ and has degree $n$. Its order complex $\mathcal O(\Pi)$ consists of the chains in $\Pi\setminus\{\hat0\}$, and has dimension $n-1$. The poset is \emph{Gorenstein*} if $\mathcal O(\Pi)$ is a real homology $(n-1)$-sphere: the link of each face, the empty one included, has the reduced homology of a sphere of the right dimension. A pair $(\Pi,\partial\Pi)$, where $\partial\Pi$ is an order ideal of rank $n-1$, is \emph{near-Gorenstein*} of rank $n$ if $\mathcal O(\Pi)$ is a real homology $(n-1)$-ball with boundary $\mathcal O(\partial\Pi)$: that complex is a homology $(n-2)$-sphere, links of faces outside it have the homology of a sphere of the right dimension, and links of faces in it, the empty face included, have zero reduced homology~\cite[Section 2]{EK}. In rank $0$ we read this as $\Pi=\{\hat0\}$, which is what is needed for the identity map to be a subdivision.
+
+\begin{definition}[{\cite[Definition 2.6]{EK}}]\label{def:sub}
+Let $\hat\Pi$ and $\Pi$ be Gorenstein* posets of rank $n$. An order-preserving surjective map $\phi:\hat\Pi\to\Pi$ (which need not preserve rank) is a \emph{subdivision} if for every $\sigma\in\Pi$ the pair $\bigl(\phi^{-1}[\hat0,\sigma],\,\phi^{-1}[\hat0,\sigma)\bigr)$ is near-Gorenstein* of rank $\rho(\sigma)$.
+\end{definition}
+
+\begin{theorem}[Ehrenborg--Karu {\cite[Theorem 1.5]{EK}}]\label{thm:EK}
+If $\hat\Pi$ is a subdivision of a Gorenstein* poset $\Pi$, then $\Phi_{\hat\Pi}\ge\Phi_\Pi$.
+\end{theorem}
+
+\paragraph{Subword complexes.} Let $Q=(q_1,\dots,q_l)$ be a word in $S$. Its \emph{Demazure product} $\delta(Q)\in W$ is computed by multiplying the letters from left to right and leaving out each letter that would decrease the length. For $x\in W$, the \emph{subword complex} $\Delta(Q,x)$ is the simplicial complex of all $F\subseteq\{1,\dots,l\}$ such that the word $Q\setminus F$, obtained by deleting the positions in $F$, contains a reduced word of $x$ as a subword. If it is not empty, its facets are the complements of the reduced words of $x$ in $Q$, so it is pure of dimension $l-\ell(x)-1$. (Not all of $1,\dots,l$ need be vertices.)
+
+\begin{theorem}[Knutson--Miller \cite{KM}]\label{thm:KM}
+Let $(W,S)$ be any Coxeter system, $Q$ a word in $S$ and $x\in W$ with $\Delta(Q,x)$ non-empty.
+\begin{enumerate}[label=(\alph*)]
+\item \textup{(Lemma 3.4(1))} $\delta(P)\ge x$ if and only if the word $P$ contains a reduced word of $x$.
+\item \textup{(Theorem 3.7, Corollary 3.8)} $\Delta(Q,x)$ is a sphere if $\delta(Q)=x$ and a ball otherwise. A face $F$ is in the boundary if and only if $\delta(Q\setminus F)\ne x$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Simplicial spheres.} Let $B$ be a simplicial $(d-1)$-sphere with $f_{i-1}$ faces having $i$ elements, and $h$-vector $(h_0,\dots,h_d)$, defined by $f_{i-1}=\sum_{j}\binom{d-j}{i-j}h_j$. The face poset of $B$, with the empty face as $\hat0$, is Gorenstein* of rank $d$. Since the faces of a simplex form a Boolean lattice, for $S=\{i_1<\dots<i_r\}$ we have
+\begin{equation}\label{eq:flag}
+f_S=f_{i_r-1}\binom{i_r}{i_{r-1}}\binom{i_{r-1}}{i_{r-2}}\cdots\binom{i_2}{i_1}.
+\end{equation}
+So the cd-index depends linearly on the $h$-vector. Stanley proved that
+\begin{equation}\label{eq:stanley}
+\Phi_B=\sum_{i=0}^{d-1}h_i(B)\,\check\Phi_i^d,
+\end{equation}
+where the cd-polynomials $\check\Phi^d_i$ depend only on $i$ and $d$ and have non-negative coefficients (\cite{StanleyFlag}; we quote the form in~\cite[Theorem 4.4]{BayerSurvey}). Finally, by the Dehn--Sommerville equations and Stanley's upper bound theorem for spheres~\cite{StanleyUBC}, if $B$ has $n$ vertices then
+\begin{equation}\label{eq:ubt}
+h_i(B)=h_{d-i}(B)\le\binom{n-d-1+i}{i}\qquad(0\le i\le d/2),
+\end{equation}
+with equality for all these $i$ when $B$ is the boundary of $C_d(n)$.
+
+\subsection{Proof of Theorem~\ref{thm:B}}
+Fix a reduced word $Q=(q_1,\dots,q_l)$ of $v$. For $F\subseteq\{1,\dots,l\}$ write $\delta(F)$ for $\delta(Q\setminus F)$, and for $x\in[u,v]$ write $D(x)=\Delta(Q,x)$. By Theorem~\ref{thm:KM}(a),
+\begin{equation}\label{eq:D}
+D(x)=\{F:\delta(F)\ge x\}.
+\end{equation}
+We have $\delta(\varnothing)=v$. If $F\subseteq F'$, then $Q\setminus F'$ is a subword of $Q\setminus F$, so a reduced word of $\delta(F')$, which $Q\setminus F'$ contains by Theorem~\ref{thm:KM}(a), is contained in $Q\setminus F$; hence $\delta(F')\le\delta(F)$. In particular $\delta(F)\le v$ for all $F$.
+
+\emph{The two posets.} Since $\delta(\varnothing)=v\ne u$, the complex $D(u)$ is a ball, of dimension $l-k-1=d$. Let $B$ be its boundary, a simplicial $(d-1)$-sphere with at most $l$ vertices. By Theorem~\ref{thm:KM}(b) and~\eqref{eq:D},
+\[ B=\{F:\delta(F)>u\}.\]
+Let $\hat\Pi$ be the face poset of $B$, including the empty face as $\hat0$; it is Gorenstein* of rank $d$. Let $\Pi$ be the set $(u,v]$ with the \emph{reversed} Bruhat order. It has least element $v$, the rank of $x$ is $\rho(x)=l-\ell(x)$, and its maximal elements are the elements of length $k+1$, so its rank is $l-k-1=d$. By Bj\"orner and Wachs~\cite{BW} the order complex of every open Bruhat interval $(x,y)$ is a sphere of dimension $\ell(y)-\ell(x)-2$. Links in $\mathcal O(\Pi)$ are joins of such complexes, so $\Pi$ is Gorenstein*. Adding a greatest element $u$ to $\Pi$ gives the dual poset of $[u,v]$.
+
+\emph{The map.} Define $\phi:\hat\Pi\to\Pi$ by $\phi(F)=\delta(F)$. It has values in $(u,v]$ by the description of $B$, and it preserves order because $F\subseteq F'$ implies $\delta(F)\ge\delta(F')$ in Bruhat order. It is surjective: for $x\in(u,v]$ the word $Q$ contains a reduced word of $x$; if $F$ is the set of the other positions, then $Q\setminus F$ is reduced and $\delta(F)=x$.
+
+\emph{The fibres.} Let $x\in\Pi$. The interval $[\hat0,x]$ of $\Pi$ is $\{y:x\le y\le v\}$ in Bruhat order. If $\delta(F)\ge x$ then $\delta(F)>u$, so $F\in B$ automatically. Therefore
+\[\phi^{-1}[\hat0,x]=\{F:\delta(F)\ge x\}=D(x),\qquad \phi^{-1}[\hat0,x)=\{F:\delta(F)>x\}.\]
+If $x=v$, then $D(v)=\{\varnothing\}$, because $v$ has length $l$; this is the case of rank~$0$. If $x\ne v$, then $\delta(\varnothing)=v\ne x$, so by Theorem~\ref{thm:KM}(b) $D(x)$ is a simplicial ball of dimension $l-\ell(x)-1=\rho(x)-1$, and its boundary complex consists of the faces with $\delta(F)\ne x$, which is $\phi^{-1}[\hat0,x)$. The order complex of the face poset of $D(x)$ is the barycentric subdivision of $D(x)$, again a triangulated ball, and the chains in $\phi^{-1}[\hat0,x)$ triangulate its boundary sphere. In a triangulated ball, links of interior faces have the homology of spheres and links of boundary faces have zero reduced homology. (For $\rho(x)=1$ the ball is a point and its boundary is $\{\varnothing\}$.) So the pair is near-Gorenstein* of rank $\rho(x)$, and $\phi$ is a subdivision. By Theorem~\ref{thm:EK},
+\begin{equation}\label{eq:step1}
+\Phi_\Pi\le\Phi_{\hat\Pi}=\Phi_B .
+\end{equation}
+
+\emph{The upper bound for $B$.} Let $n\le l$ be the number of vertices of $B$; $n\ge d+1$ as $B$ is a $(d-1)$-sphere. For $0\le i\le d/2$, \eqref{eq:ubt} gives $h_i(B)=h_{d-i}(B)\le\binom{n-d-1+i}i\le\binom{l-d-1+i}i$, and the last number is $h_i=h_{d-i}$ of $\partial C_d(l)$. By~\eqref{eq:stanley} and non-negativity of $\check\Phi^d_i$, $\Phi_B\le\Phi_{C_d(l)}$.
+
+\emph{Reversal.} Reversing a poset replaces $f_S$ by $f_{\{d+1-i\,:\,i\in S\}}$, so it reverses all ab-words. As $c$ and $d$ are fixed by this operation, it reverses the cd-words. The dual of $\Pi\cup\{u\}$ is $[u,v]$ and the dual of the face lattice of $C_d(l)$ is that of $C_d(l)^*$, so $\Phi_\Pi\le\Phi_{C_d(l)}$ becomes $\Phi_{[u,v]}\le\Phi_{C_d(l)^*}$.\qed
+
+\begin{remark}
+The map $\delta$, defined on all subsets of $Q$, and the description of the preimage of $[x,v]$ by $\Delta(Q,x)$ and of that of $(x,v)$ by its boundary without the empty face are in Armstrong and Hersh~\cite[Definition 2.1, Proposition 2.3]{AH}, who used them to reprove the homotopy type of Bruhat intervals. What is added here is the observation that this makes $\phi$ a subdivision in the sense of Definition~\ref{def:sub}. Inequality~\eqref{eq:step1} is sharper than Theorem~\ref{thm:B}: for every reduced word $Q$ of $v$, $\Phi_{[u,v]}$ is at most the reversed cd-index of the boundary of $\Delta(Q,u)$.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:small}]
+The dual of a dual stacked $d$-polytope with $l$ facets is simplicial with $l$ vertices, and each cut adds $1$ to each of $h_1,\dots,h_{d-1}$, so its $h$-vector is $(1,l-d,\dots,l-d,1)$. The $h$-vector of $\partial C_d(l)$ has $h_0=1$, $h_1=l-d$ and is symmetric. For $d\le3$, and for $k=0$ (where $l=d+1$), the two agree, and by~\eqref{eq:flag} so do the cd-indices.
+\end{proof}
+
+\subsection{The case \texorpdfstring{$k=1$}{k=1}}
+\begin{proof}[Proof of Proposition~\ref{prop:kone}]
+Now $u=s$ is a generator and $l=d+2$. Let $Q=(q_1,\dots,q_l)$ be a reduced word of $v$ in which $s$ occurs $r\geq1$ times, at the positions in $R$. Then $F\in\Delta(Q,s)$ if and only if $R\not\subseteq F$. So $\Delta(Q,s)$ is the join of the boundary of the simplex on $R$ with the simplex on the other $l-r\ge1$ positions, and its boundary $B$ is the join of the boundaries of these two simplices. Hence
+\[\sum_i h_i(B)x^i=(1+x+\dots+x^{r-1})(1+x+\dots+x^{l-r-1}).\]
+If $r\le2$ or $l-r\le2$, then $h_i(B)\le2$ for $1\le i\le d-1$ and $h_0=h_d=1$. A stacked $d$-polytope with $d+2$ vertices has $h$-vector $(1,2,\dots,2,1)$. So by~\eqref{eq:step1}, \eqref{eq:stanley} and reversal, Reading's bound holds for $[s,v]$ if \emph{some} reduced word of $v$ has $r\le2$ or $l-r\le2$.
+
+What remains are words of length $l\le8$ in which at least three letters are $s$ and at least three are not. Up to renaming the other generators there are $16$, $101$ and $612$ such words without equal adjacent letters for $d=4,5,6$. By Tits' theorem, whether a word is reduced, and whether two reduced words give the same element, can be decided by braid moves. A braid move for a pair $a,b$ needs an alternating factor in $a,b$ of length $m(a,b)$, and no word we meet is longer than $8$. So for each word only finitely many cases for the orders $m(a,b)$ have to be told apart. As every element of $[s,v]$ is given by a subword of $Q$, only the generators in $Q$ matter. The program \texttt{k1.cpp} goes through them: whenever an alternating factor in $a,b$ of length $t$ appears in a word and $m(a,b)$ is not yet fixed, it splits into the possible values $m(a,b)\le t$ and the case $m(a,b)>t$. In each case it computes $[s,v]$ and its cd-index exactly, unless a reduced word of $v$ with $r\le2$ or $l-r\le2$ turns up. It computed the cd-index in $232$, $16\,914$ and $1\,718\,235$ cases for $d=4,5,6$, and none violated Reading's bound.
+\end{proof}
+
+\subsection{When the bound is not attained}
+\begin{proof}[Proof of Proposition~\ref{prop:notattained}]
+Suppose $\Phi_{[u,v]}=\Phi_{C_d(l)^*}$ and put $t=\lfloor d/2\rfloor\ge2$. The rank sizes agree. Since $C_d(l)$ is neighbourly, $[u,v]$ has $\binom li$ elements of length $l-i$ for $0\le i\le t$. Fix a reduced word $Q=(q_1,\dots,q_l)$ of $v$. Each of these elements is given by deleting $i$ letters, and there are $\binom li$ ways to delete $i$ letters. So deleting any $i\le t$ letters from $Q$ leaves a reduced word of an element $\ge u$.
+
+Suppose $u$ has only one left descent $a$ (it has at least one, as $k\ge1$). Then every reduced word of $u$ begins with $a$. If two consecutive occurrences of $a$ in $Q$ had at most $t$ letters between them, deleting those letters would leave two adjacent letters $a$, a word that is not reduced. So consecutive occurrences are at positions differing by at least $t+2$. Delete the first $t$ occurrences of $a$ (or all, if there are fewer). The remaining word contains a reduced word of $u$, so there is a further occurrence of $a$, the $(t+1)$-st in $Q$, and it is at a position $p\ge1+t(t+2)$. The reduced word of $u$ begins with $a$, so it uses only positions $\ge p$. Hence $k\le l-t(t+2)$, that is, $t(t+2)\le l-k=d+1\le2t+2$, so $t^2\le2$, contradicting $t\ge2$. The case of one right descent follows by applying this to $u^{-1}$, $v^{-1}$. In a universal Coxeter group each element has one reduced word, and if $k=1$ then $u$ is a generator.
+\end{proof}
+On the other hand, by~\eqref{eq:full} the numbers of elements of length $l-i$, $i\le j$, in Theorem~\ref{thm:A}(ii) equal those of $C_d(l)^*$, so the bound cannot be improved for these rank sizes. For $d=2,3$ it is attained for every $k$, by Reading's intervals~\cite[Proposition 7.2]{Reading}.
+
+\section{Lean and computer checks}
+Nothing in this paper has been formalised in Lean by us. (The Lean files of~\cite{Graham} concern the case $d=5$, $k=4$ there.)
+
+\begin{sloppypar}
+The first program, \texttt{check\_reading.py}, computes cd-indices of intervals in Coxeter groups with exact integer matrices and those of the polytopes from their face lattices. It gave the table above, and for the universal group on $\{0,1,2,3\}$ with $u=0$, $v=012301230$ (so $d=7$, $k=1$) it finds $36$ elements of length $7$ against $35$; this is not an instance of Theorem~\ref{thm:A}(ii), because letters repeat.
+\end{sloppypar}
+
+A second session of the same AI rechecked the proofs, compared the quoted statements with their sources, added Proposition~\ref{prop:notattained}, and wrote a second set of programs that shares no code with the first (\texttt{bound\_test.py} and five test scripts). They compute the polytope side from $h$-vectors by~\eqref{eq:flag}. Results:
+\begin{itemize}
+\item They reproduce the table above, and the two cd-indices printed in the appendix of~\cite{Graham}.
+\item \emph{Theorem~\ref{thm:B}} held in every interval tested: all intervals with $d\ge2$ in $S_4$ ($68$) and $S_5$ ($2439$); all $73\,580$ intervals of $S_6$ with $2\le d\le6$ and $1028$ random ones with $7\le d\le9$; $454\,249$ random intervals with $d\le7$ in random Coxeter groups with $3$ to $6$ generators and orders $m(s,t)\in\{2,3,4,6,\infty\}$; and $94\,995$ intervals with $4\le d\le7$ chosen so that the number of elements of length $l-2$ is large. No equality was seen with $d\ge4$, $k\ge1$.
+\item \emph{The steps of the proof.} For $230\,614$ random intervals with $l\le9$ the program built $B$ from Demazure products and confirmed that $\delta$ maps $B$ onto $(u,v]$, that $h(B)$ is symmetric, and that $\Phi_\Pi\le\Phi_B\le\Phi_{C_d(l)}$. For up to four elements $x$ per interval it confirmed the dimension of $D(x)$ and that a face of codimension one lies in one facet if $\delta(F)\ne x$ and in two if $\delta(F)=x$.
+\item \emph{Reading's bound} was tested on the same intervals. It was not violated in $S_4$, $S_5$, the intervals of $S_6$ tested, or the $454\,249$ random intervals. Among the $94\,995$ intervals just mentioned it was violated for many $(d,k)$, but not for $(4,5)$ and $(4,6)$, where Theorem~\ref{thm:A}(i) shows that it fails; so such tests are weak evidence. The random tests ran for a fixed time, so a repetition will not give the same counts.
+\end{itemize}
+
+A third session read the whole paper once more, including Proposition~\ref{prop:notattained}, and found these proofs correct. It wrote a third set of programs (\texttt{ref\_*.py}, \texttt{k1.cpp}), again sharing no code with the others, in which elements are normal forms of words or permutations.
+\begin{itemize}
+\item They reproduce the table, the counts in the proof of Theorem~\ref{thm:A}, the cd-indices in~\cite{Graham}, and the results for all intervals of $S_4$ and $S_5$. They confirm for $2\le d\le10$ that $\Phi_B$ is monotone in each $h_i=h_{d-i}$.
+\item A search over right-angled groups found violations of Reading's bound for $d=4$ and each $k$ with $3\le k\le8$. The examples were periodic words, and this led to the proof of Theorem~\ref{thm:A}(i). For the intervals in that proof the excess in the coefficient of $c^{d-3}dc$ was $\lfloor(k+d-1)/(d+1)\rfloor$ in all $26$ cases computed ($d=4$, $k\le12$; $d=5$, $k\le8$; $d=6,7$, $k\le5$).
+\item In universal groups Reading's bound held for all intervals with $(d,k)=(4,1)$, $(4,2)$, $(4,3)$, $(5,1)$, $(5,2)$, $(6,1)$; these were enumerated completely.
+\item As a check on \texttt{k1.cpp}, $29\,599$ random intervals with $k=1$, $d=4,5,6$, with at least three letters $s$ and at least three others, were computed with the second set of programs. No violation was seen, and no coefficient was larger than the maximum found by \texttt{k1.cpp}.
+\end{itemize}
+
+A fourth session read Theorem~\ref{thm:A}(i), Proposition~\ref{prop:kone}, Corollary~\ref{cor:all} and \texttt{k1.cpp} line by line and found them correct. It wrote two programs that share no code with the others.
+\begin{itemize}
+\item \texttt{r4\_k1.cpp} repeats the computation for Proposition~\ref{prop:kone} without braid moves. If $T$ is the length of the longest alternating subword in $a,b$ of $Q$, then by the subword property no braid move for $a,b$ occurs in a reduced word of any $x\le v$ when $m(a,b)>T$; so it is enough to let each $m(a,b)$ run through $2,\dots,T$ and one larger value, and this was done for all pairs at once. Elements are images of a random vector under a reflection representation over a field with about $2^{61}$ elements, so two different elements could in principle be confused, but only with negligible probability. For $d=4,5,6$ this gave $552$, $34\,289$ and $3\,138\,111$ cases in which $Q$ is reduced, for the same $16$, $101$ and $612$ words. No violation was found, and the largest value of every coefficient was the same as with \texttt{k1.cpp}. For $d=4$ it was also run on all $203$ words containing $s$, without the reduction to $r\ge3$, $l-r\ge3$; again there was no violation. As a control, it does report the violation for $d=7$, $v=012301230$ given above.
+\item \texttt{r4\_family.py} recounts $f_d$ and $f_{d-1}$ for the intervals in the proof of Theorem~\ref{thm:A}(i) in $52$ cases with $4\le d\le9$. In all of them $f_d=l$ and the excess is $\lfloor(k+d-1)/(d+1)\rfloor$. We have proved only that it is at least $1$.
+\end{itemize}
+
+The program \texttt{check\_reading.py} is in the repository \url{https://github.com/ajshedivy/math-problems}, under \path{not-first/bruhat-cd-index/code/}. The other programs are in the folder \path{code/} that accompanies the source of this paper.
+
+\section{Related work and how it was searched for}
+The disproof of the conjecture is due, in the public record, to Graham~\cite{Graham,GrahamPR}. According to our working notes that paper came up in a search made after our first counterexamples (Theorem~\ref{thm:A}(ii), (iii) and Proposition~\ref{prop:family}) had been found; Theorem~\ref{thm:A}(i) and Proposition~\ref{prop:kone} were found later, with knowledge of it; only the dates in the public record can be checked. For the bound of Theorem~\ref{thm:B} we found no earlier source. We searched the web for combinations of ``cd-index'', ``Bruhat interval'', ``upper bound'', ``cyclic polytope'', ``subword complex'', ``Demazure product'' and ``Reading's conjecture'', and looked at the results; the third session searched again and found nothing nearer. The nearest are these.
+\begin{itemize}
+\item Billera and Ehrenborg~\cite{BE} proved the analogue for polytopes: the cd-index of a $d$-polytope with $n$ vertices is at most that of $C_d(n)$. Bruhat intervals need not be polytopes, so this does not apply directly.
+\item Murai and Yanagawa~\cite{MY} bound each cd-coefficient of a Gorenstein* poset by a product of coefficients of cd-words with one $d$. They mention Reading's section on bounds; in the parts we read there is no bound for Bruhat intervals in terms of lengths.
+\item Armstrong and Hersh~\cite{AH} have the map $\phi$ and its fibres, as said above, but no cd-indices.
+\item Dornian's thesis~\cite{Dornian} gives a combinatorial proof of Theorem~\ref{thm:EK}, for a wider class of subdivisions; it does not treat Bruhat intervals in the parts we read.
+\item Gu, Guo, Lin and Liu~\cite{GGLL} prove that the \emph{complete} cd-index of a Bruhat interval has non-negative coefficients. We could read only the abstract, which mentions no upper bound.
+\end{itemize}
+The papers were read through a tool that extracts text and answers questions about it, not page by page. This applies in particular to the statements quoted from~\cite{Reading,EK,KM,BayerSurvey}. The original text of~\cite{StanleyFlag,StanleyUBC,BW} was not read; these results are quoted in their well-known form.
+
+\section{Limits}
+A human reader should compare Conjecture~\ref{conj}, Definition~\ref{def:sub} and Theorems~\ref{thm:EK} and~\ref{thm:KM} with the published papers; Theorem~\ref{thm:B} depends on them. Proposition~\ref{prop:kone}, and so the ``if'' part of Corollary~\ref{cor:all} for $k=1$, depends on a computation, made with two independent programs. Two questions remain open here.
+\begin{enumerate}
+\item Is there a proof of Proposition~\ref{prop:kone} without a computer?
+\item Is the bound of Theorem~\ref{thm:B} ever attained for $d\ge4$ and $k\ge1$, when $u$ has several left and several right descents?
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{AH} D. Armstrong and P. Hersh, Sorting orders, subword complexes, Bruhat order and total positivity, \emph{Adv. in Appl. Math.} \textbf{46} (2011), 46--53. \href{https://arxiv.org/abs/0909.2828}{arXiv:0909.2828} (numbering as there).
+\bibitem{BayerSurvey} M. M. Bayer, The cd-index: a survey, in \emph{Polytopes and Discrete Geometry}, Contemp. Math. \textbf{764} (2021), 1--19. \href{https://arxiv.org/abs/1901.04939}{arXiv:1901.04939} (numbering as there).
+\bibitem{BE} L. J. Billera and R. Ehrenborg, Monotonicity of the cd-index for polytopes, \emph{Math. Z.} \textbf{233} (2000), from p.~421 (last page not confirmed).
+\bibitem{BW} A. Bj\"orner and M. Wachs, Bruhat order of Coxeter groups and shellability, \emph{Adv. Math.} \textbf{43} (1982), 87--100.
+\bibitem{Dornian} P. Dornian, \emph{Subdividing the cd-index of Eulerian posets}, Master's thesis, University of Waterloo, 2016. \href{https://arxiv.org/abs/1604.07385}{arXiv:1604.07385}.
+\bibitem{EK} R. Ehrenborg and K. Karu, Decomposition theorem for the cd-index of Gorenstein* posets, \emph{J. Algebraic Combin.} \textbf{26} (2007), 225--251 (year not confirmed at the publisher), \href{https://doi.org/10.1007/s10801-006-0055-y}{doi:10.1007/s10801-006-0055-y}. \href{https://arxiv.org/abs/math/0611440}{arXiv:math/0611440} (numbering as there).
+\bibitem{Graham} P. Graham, Bruhat intervals that disprove Reading's cd-index conjecture, 12 December 2026, \url{https://hexagonmath.org/2612.01461}.
+\bibitem{GrahamPR} Pull request 484 of the repository \texttt{6/clank-lab}, containing the source of~\cite{Graham} and its Lean files; commit \texttt{e2a628a} of 12 December 2026. \url{https://github.com/6/clank-lab/pull/484}.
+\bibitem{GGLL} F. Gu, P. L. Guo, Z. Lin and J. Liu, The complete cd-index of Bruhat intervals, \href{https://arxiv.org/abs/2612.42299}{arXiv:2612.42299}, 25 December 2026.
+\bibitem{Karu} K. Karu, The cd-index of fans and posets, \emph{Compos. Math.} \textbf{142} (2006), 701--718.
+\bibitem{KM} A. Knutson and E. Miller, Subword complexes in Coxeter groups, \emph{Adv. Math.} \textbf{184} (2004), 161--176. \href{https://arxiv.org/abs/math/0309259}{arXiv:math/0309259} (numbering as there).
+\bibitem{MY} S. Murai and K. Yanagawa, Squarefree $P$-modules and the cd-index, \emph{Adv. Math.} (2014), \href{https://doi.org/10.1016/j.aim.2014.07.037}{doi:10.1016/j.aim.2014.07.037}; \href{https://arxiv.org/abs/1310.3888}{arXiv:1310.3888}.
+\bibitem{Reading} N. Reading, The cd-index of Bruhat intervals, \emph{Electron. J. Combin.} \textbf{11} (2004), \#R74. \href{https://arxiv.org/abs/math/0310121}{arXiv:math/0310121}.
+\bibitem{StanleyFlag} R. P. Stanley, Flag $f$-vectors and the cd-index, \emph{Math. Z.} \textbf{216} (1994), 483--500 (pages as in EuDML).
+\bibitem{StanleyUBC} R. P. Stanley, The upper bound conjecture and Cohen--Macaulay rings, \emph{Stud. Appl. Math.} \textbf{54} (1975), 135--142.
+\end{thebibliography}
+\end{document}

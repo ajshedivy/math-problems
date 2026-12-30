@@ -1,5 +1,7 @@
 # Reading's upper-bound conjecture for cd-indices of Bruhat intervals
 
+**This note is older than the paper.** Use [the paper](../../papers/reading-cd-index/reading-cd-index.pdf), which has more results and the comparison with Peter Graham's earlier counterexamples.
+
 **Source.** N. Reading, *The cd-index of Bruhat intervals*, Electron. J. Combin. 11 (2004) #R74, arXiv:math/0310121,
 Conjecture 7.3: "The coefficientwise maximum of all cd-indices Phi_[u,v] with l(u) = k and l(v) = d + k + 1 is attained on a
 Bruhat interval which is isomorphic to a dual stacked polytope of dimension d with d + k + 1 facets."

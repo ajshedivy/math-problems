@@ -57,7 +57,7 @@ others). Over each other z in P_2 put one element covering everything above it. 
 check4.py verifies DU - UD = 4I in ranks 0-3 completely and that every element of P_4 covers 0 or 2 elements of H. So U_3(sum of H) = 2y, and as before y is not in the image of U_3 but 2y is:
 coker U_3 has 2-torsion, and Conjecture 2.4 fails for r = 4, n = 3. Also rank U_3 = 53 mod 2 (54 over Q), rank DU_4 = 52 mod 2 where 54 is needed, so Conjecture 1.1 fails for r = 4, n = 4.
 
-**Priority: the refutation is NOT first.** The README of github.com/GrapeJuice429/differential-posets (dated there 16-19 Dec 2026) states that every finite abelian group is the torsion of
+**Priority: the refutation is NOT first.** S. Chen, "Torsion realization in differential posets and the Miller-Reiner conjectures", Zenodo, 22 Oct 2026, doi 10.5281/zenodo.23573381, refuted both conjectures before anyone else we know of (record page read, not the full text); the r = 8 poset above is essentially a case of that work. The README of github.com/GrapeJuice429/differential-posets (dated there 16-19 Dec 2026) states that every finite abelian group is the torsion of
 the cokernel of U from rank 2 to rank 3 in a suitable r-differential poset, r varying. That already refutes Conjecture 2.4. Whether r = 4 is new was not settled.
 
 **Not claimed.** Nothing here for r = 1, 2, 3 (SAT searches over random posets of small rank found nothing).
