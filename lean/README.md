@@ -12,7 +12,7 @@ lake exe cache get        # downloads a compiled Mathlib; skip it to compile Mat
 lake build                # the eight folders that use Mathlib
 lake build GirthFive Coverings   # no Mathlib
 lake build TernaryCodes          # no Mathlib, about 10 minutes per code
-lake build Lottery649            # no Mathlib, needs about 10 GB of memory
+LEAN_NUM_THREADS=1 lake build Lottery649   # no Mathlib; about 6 GB of memory per file, so build one file at a time
 ```
 
 You can also build one folder at a time, for example `lake build LinearTuran`. Each main file ends with `#print axioms`, so the build output shows what the theorems depend on.
