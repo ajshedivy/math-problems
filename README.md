@@ -62,7 +62,7 @@ We found these on our own, then learned that someone had already made the same a
 
 | Folder | Contents |
 |---|---|
-| [papers](papers) | White papers, LaTeX and PDF |
+| [papers](papers/README.md) | 21 white papers, PDF and LaTeX, with an index |
 | [conjectures](conjectures) | One folder per result: proof or note, `code/`, and the independent report in `check/` |
 | [records](records) | The graphs, codes and designs themselves, search code, and checks |
 | [lean](lean) | All Lean proofs, in one project, with build steps |
