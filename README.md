@@ -12,6 +12,8 @@ Answers to open mathematical questions, and new record objects, found by an AI s
 
 Each row below leads from a claim to its paper, its proof and its check. "Lean" means a machine-checked proof; [lean/README.md](lean/README.md) says exactly what each file proves and what it leaves out.
 
+For the ideas in pictures, see the [animated explainers](explainers/README.md), one for each paper.
+
 ## Conjectures and open questions answered
 
 No earlier answer was found for the results in this table. The search is described in [notes/PRIOR_WORK_SWEEP.md](notes/PRIOR_WORK_SWEEP.md) and in each check report.
@@ -63,6 +65,7 @@ We found these on our own, then learned that someone had already made the same a
 | Folder | Contents |
 |---|---|
 | [papers](papers/README.md) | 21 white papers, PDF and LaTeX, with an index |
+| [explainers](explainers/README.md) | An animated explainer for each paper, as a single HTML file |
 | [conjectures](conjectures) | One folder per result: proof or note, `code/`, and the independent report in `check/` |
 | [records](records) | The graphs, codes and designs themselves, search code, and checks |
 | [lean](lean) | All Lean proofs, in one project, with build steps |
@@ -88,4 +91,5 @@ These licenses do not cover other people's work:
 - **Quotations** from published papers belong to their authors and are cited where they appear.
 - **Values from published tables** are quoted for comparison, each with its source. The tables themselves are not copied here. They stay under their owners' terms: [codetables.de](https://www.codetables.de), [coveringrepository.com](https://www.coveringrepository.com) and the graph sources cited in the [graph paper](papers/girth-five-graphs/paper.pdf).
 - **The ternary codes** are built from a [82,16,42] code whose polynomial is printed on codetables.de.
+- **The fonts in the explainers** come from KaTeX, under its own [MIT license](explainers/KATEX-LICENSE.txt).
 - **Mathlib** and its dependencies are downloaded by the Lean build, under their own licenses. They are not included.
